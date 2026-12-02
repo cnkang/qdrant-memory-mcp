@@ -60,7 +60,11 @@ jobs:
   sonarcloud:
     name: SonarCloud quality gate
     needs: windows-source
-    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: >-
+      always() && (github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]'))
     runs-on: ubuntu-24.04
     # Checkout, analysis and the 300 s quality-gate wait share this budget.
     timeout-minutes: 20
