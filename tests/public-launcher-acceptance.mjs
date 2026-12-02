@@ -168,7 +168,9 @@ async function waitReady(session, label) {
     const result = await session.call('search', { query: 'readiness' });
     if (!result.isError) return;
     const text = String(result.content?.[0]?.text ?? '');
-    assert.ok(text.includes('Preparing'), `${label}: unexpected preparation failure`);
+    // Surface the launcher's bounded failure state (including its stage) so a
+    // cold-install failure is diagnosable from CI logs instead of generic.
+    assert.ok(text.includes('Preparing'), `${label}: unexpected preparation failure: ${text.slice(0, 400)}`);
     assert.ok(performance.now() < deadline, `${label}: preparation still running after ${Math.round(budget / 1000)}s`);
     await new Promise(resolve => setTimeout(resolve, 250));
     return poll();
