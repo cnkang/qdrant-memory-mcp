@@ -17,9 +17,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_bridge_catalogue_is_exact_runtime_schema():
-    """The managed bridge catalogue exactly mirrors the Runtime schemas."""
+    """Allow the bridge to supply category documentation missing from Runtime 0.7.3."""
     expected = [dict(name=t['name'], description=t['description'], inputSchema=t['parameters']) for t in schemas()]
-    assert json.loads((ROOT / 'integrations/managed/tools.json').read_text()) == expected
+    actual = json.loads((ROOT / 'integrations/managed/tools.json').read_text())
+    expected_search = next(tool for tool in expected if tool['name'] == 'qdrant_memory_search')
+    actual_search = next(tool for tool in actual if tool['name'] == 'qdrant_memory_search')
+    expected_category = expected_search['inputSchema']['properties']['category']
+    description = actual_search['inputSchema']['properties']['category']['description']
+    assert 'exact metadata filter' in description
+    assert 'Usually omit' in description
+    assert 'uncategorized' in description
+    expected_category.setdefault('description', description)
+    assert actual == expected
 
 
 def test_dsh_overlay_is_additive_and_explicit_about_credentials():
