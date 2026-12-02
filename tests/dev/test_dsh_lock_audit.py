@@ -46,8 +46,8 @@ def test_dsh_lock_excludes_vulnerable_http_and_schema_versions():
         for name, floor, advisory in (
             ("undici", (8, 12, 2), "GHSA-xjj6-f33q-929c"),
             ("zod", (4, 6, 6), "GHSA-mrhx-c7xc-m3w5"),
-            ("cross-spawn", (7, 1, 0), "GHSA-ghv9-86vm-4v8m"),
-            ("ws", (8, 23, 0), "GHSA-37g9-w4hg-h9qr"),
+            ("cross-spawn", (7, 1, 2), "GHSA-ghv9-86vm-4v8m"),
+            ("ws", (8, 23, 1), "GHSA-37g9-w4hg-h9qr"),
         ):
             if path.endswith(f"node_modules/{name}"):
                 assert at_least(package["version"], floor), f"{path} retains {advisory}"
