@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _workflow(name):
     """Load a workflow while avoiding YAML 1.1's boolean interpretation of `on`."""
-    document = yaml.safe_load((ROOT / ".github/workflows" / name).read_text(encoding="utf-8"))
+    document = yaml.safe_load(
+        (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+    )
     if "on" not in document and True in document:
         document["on"] = document.pop(True)
     return document
@@ -41,8 +43,16 @@ def test_preview_inputs_select_only_optional_compatibility_toolchains():
     required = jobs["connector"]
     assert required["name"] == "WorkBuddy package and stdio acceptance"
     required_steps = required["steps"]
-    python_setup = next(step for step in required_steps if str(step.get("uses", "")).startswith("actions/setup-python@"))
-    node_setup = next(step for step in required_steps if str(step.get("uses", "")).startswith("actions/setup-node@"))
+    python_setup = next(
+        step
+        for step in required_steps
+        if str(step.get("uses", "")).startswith("actions/setup-python@")
+    )
+    node_setup = next(
+        step
+        for step in required_steps
+        if str(step.get("uses", "")).startswith("actions/setup-node@")
+    )
     assert python_setup["with"]["python-version"] == "3.11"
     assert node_setup["with"]["node-version"] == "20"
     required_json = json.dumps(required)
@@ -63,20 +73,32 @@ def test_preview_inputs_select_only_optional_compatibility_toolchains():
     }
     compatibility_steps = compatibility["steps"]
     compatibility_python = next(
-        step for step in compatibility_steps
+        step
+        for step in compatibility_steps
         if str(step.get("uses", "")).startswith("actions/setup-python@")
     )
     compatibility_node = next(
-        step for step in compatibility_steps
+        step
+        for step in compatibility_steps
         if str(step.get("uses", "")).startswith("actions/setup-node@")
     )
-    assert compatibility_python["with"]["python-version"] == "${{ env.WORKBUDDY_TEST_PYTHON_VERSION }}"
-    assert compatibility_node["with"]["node-version"] == "${{ env.WORKBUDDY_TEST_NODE_VERSION }}"
+    assert (
+        compatibility_python["with"]["python-version"]
+        == "${{ env.WORKBUDDY_TEST_PYTHON_VERSION }}"
+    )
+    assert (
+        compatibility_node["with"]["node-version"]
+        == "${{ env.WORKBUDDY_TEST_NODE_VERSION }}"
+    )
 
     # Product pins and npm integrity remain sourced from reviewed immutable files.
     launcher = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
-    mcp = json.loads((ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
-    skill = json.loads((ROOT / "integrations/workbuddy/skill-source.json").read_text(encoding="utf-8"))
+    mcp = json.loads(
+        (ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8")
+    )
+    skill = json.loads(
+        (ROOT / "integrations/workbuddy/skill-source.json").read_text(encoding="utf-8")
+    )
     server = mcp["mcpServers"]["qdrant-memory"]
     assert server["runtime"] == {"type": "node", "version": "20"}
     assert server["args"][1] == f"{launcher['name']}@{launcher['version']}"
@@ -89,5 +111,26 @@ def test_preview_inputs_select_only_optional_compatibility_toolchains():
 def test_release_python_toolchain_remains_fixed():
     workflow = _workflow("workbuddy-release.yml")
     steps = workflow["jobs"]["build"]["steps"]
-    python_setup = next(step for step in steps if str(step.get("uses", "")).startswith("actions/setup-python@"))
+    python_setup = next(
+        step
+        for step in steps
+        if str(step.get("uses", "")).startswith("actions/setup-python@")
+    )
     assert python_setup["with"]["python-version"] == "3.11"
+
+
+def test_workbuddy_release_checks_exact_tag_ci_before_packaging():
+    jobs = _workflow("workbuddy-release.yml")["jobs"]
+    build = jobs["build"]
+    assert build["permissions"] == {"contents": "read", "actions": "read"}
+    steps = build["steps"]
+    gate = next(
+        step
+        for step in steps
+        if step.get("run") == "python scripts/check_release_gate.py"
+    )
+    assert gate["env"] == {"GH_TOKEN": "${{ github.token }}"}
+    package = next(step for step in steps if "build.py" in step.get("run", ""))
+    assert steps.index(gate) < steps.index(package)
+    assert jobs["attach"]["needs"] == "build"
+    assert "actions" not in jobs["attach"]["permissions"]
