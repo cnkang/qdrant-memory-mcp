@@ -2,8 +2,10 @@
   "name": "qdrant-memory-existing-host-acceptance",
   "private": true,
   "overrides": {
+    "cross-spawn": "7.1.2",
+    "minimatch": "11.0.10",
     "undici": "8.12.3",
-    "minimatch": "11.0.1"
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "@earendil-works/pi-ai": "1.5.2",

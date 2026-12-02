@@ -31,6 +31,13 @@
 
 ## Unreleased
 
+- Keep managed `tools.json` and the pinned marketplace Skill byte-identical to
+  Runtime 0.7.3 / Skill `0.4.6`. Category-filter prose waits for the Runtime
+  schema change and a new Skill pin; landing it early closed the managed bridge
+  and failed Codex plugin pin checks.
+- Raise development harness overrides to `cross-spawn 7.1.2`, `ws 8.23.1`, and
+  `minimatch 11.0.10` so DSH / Pi acceptance lockfiles clear current transitive
+  advisories without forcing upstream package bumps.
 - Publish managed launcher `0.1.0-rc.15` with Runtime 0.7.3. Its `runtime.json`
   records the published 0.7.3 wheel URL, SHA-256 and size, and
   `requirements.lock` carries the same wheel and sdist hashes.

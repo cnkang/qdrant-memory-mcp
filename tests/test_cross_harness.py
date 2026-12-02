@@ -17,18 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_bridge_catalogue_is_exact_runtime_schema():
-    """Allow the bridge to supply category documentation missing from Runtime 0.7.3."""
+    """The managed bridge catalogue exactly mirrors the Runtime schemas."""
     expected = [dict(name=t['name'], description=t['description'], inputSchema=t['parameters']) for t in schemas()]
-    actual = json.loads((ROOT / 'integrations/managed/tools.json').read_text())
-    expected_search = next(tool for tool in expected if tool['name'] == 'qdrant_memory_search')
-    actual_search = next(tool for tool in actual if tool['name'] == 'qdrant_memory_search')
-    expected_category = expected_search['inputSchema']['properties']['category']
-    description = actual_search['inputSchema']['properties']['category']['description']
-    assert 'exact metadata filter' in description
-    assert 'Usually omit' in description
-    assert 'uncategorized' in description
-    expected_category.setdefault('description', description)
-    assert actual == expected
+    assert json.loads((ROOT / 'integrations/managed/tools.json').read_text()) == expected
 
 
 def test_dsh_overlay_is_additive_and_explicit_about_credentials():
@@ -78,7 +69,9 @@ def test_dsh_native_bundle_pins_release_and_keeps_automation_disabled():
     assert ci_package['overrides'] == {
         '@deepseek-ai/libreoffice-kit': {'fflate': '0.8.3'},
         '@modelcontextprotocol/client': '2.3.0',
+        'cross-spawn': '7.1.2',
         'undici': '8.12.3',
+        'ws': '8.23.1',
         'zod': '4.6.7',
     }
     assert (ROOT / '.nvmrc').read_text().strip() == '24'

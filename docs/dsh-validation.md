@@ -70,10 +70,11 @@ Core also resolves to `2.3.0`. The three official DSH packages remain at `0.2.1-
 The override affects development tests. It does not add dependencies to the configuration-only Bundle.
 
 A separate Office dependency override selects `fflate 0.8.3` for `@deepseek-ai/libreoffice-kit`.
-Clean installation and `npm audit` reported zero vulnerabilities on 2026-10-20 (UTC).
+The same harness also overrides `cross-spawn 7.1.2` and `ws 8.23.1` for transitive advisories.
+Clean installation and `npm audit` reported zero vulnerabilities on 2026-12-02 (UTC+8).
 The Office parser passed a ZIP roundtrip with Unicode text and binary data.
 It also rejected a malformed ZIP64 archive within the test timeout.
-See [dependency maintenance](ci.md) for the advisory and removal condition.
+See [dependency maintenance](ci.md) for the advisories and removal conditions.
 
 | Layer | Verified behavior |
 | --- | --- |
