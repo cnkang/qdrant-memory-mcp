@@ -89,7 +89,9 @@ def test_required_workflows_exist_and_run_on_main_push():
         assert name in documents, f"missing workflow: {name}"
         trigger = documents[name]["on"]
         assert "push" in trigger, f"{name} has no push trigger"
-        assert "main" in (trigger["push"].get("branches") or []), f"{name} does not run on main"
+        assert "main" in (trigger["push"].get("branches") or []), (
+            f"{name} does not run on main"
+        )
 
 
 def test_dsh_native_push_trigger_has_no_path_filter():
@@ -203,6 +205,23 @@ def test_publish_runs_the_gate_before_building():
     assert len(attestation["uses"].split("@")[1]) == 40
     assert attestation["with"]["subject-path"] == "dist/*"
     assert attestation["if"] == "steps.existing.outputs.exists != 'true'"
+
+
+def test_workbuddy_checks_exact_tag_ci_before_packaging():
+    jobs = _workflow("workbuddy-release.yml")["jobs"]
+    build = jobs["build"]
+    assert build["permissions"] == {"contents": "read", "actions": "read"}
+    steps = build["steps"]
+    gate = next(
+        step
+        for step in steps
+        if step.get("run") == "python scripts/check_release_gate.py"
+    )
+    assert gate["env"] == {"GH_TOKEN": "${{ github.token }}"}
+    package = next(step for step in steps if "build.py" in step.get("run", ""))
+    assert steps.index(gate) < steps.index(package)
+    assert jobs["attach"]["needs"] == "build"
+    assert "actions" not in jobs["attach"]["permissions"]
 
 
 def test_release_workflows_do_not_read_caches():
