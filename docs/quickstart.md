@@ -196,6 +196,10 @@ Check that the client discovers all four `qdrant_memory_*` tools, then ask:
 2. “Search memory for my preferred answer style.”
 3. Completely exit/reopen the client and repeat the search.
 
+Usually omit the optional `category` filter. It matches exact stored category
+metadata. Put subject terms in `query`. Manually saved memories may have no
+category.
+
 Verify an actual tool result, not just a conversational acknowledgement. For
 updates/deletion, search first and use the exact returned ID. Do not store keys
 or passwords. MCP performs explicit operations. It does not automatically
