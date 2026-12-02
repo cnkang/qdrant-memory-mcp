@@ -30,3 +30,23 @@ updates:
     groups:
       github-actions:
         patterns: ['*']
+  - package-ecosystem: npm
+    directories:
+      - /integrations/dsh
+      - /integrations/dsh/bundle
+      - /integrations/dsh/native
+      - /integrations/agent-hosts
+      - /.github/ci-deps/dsh-native
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Singapore
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'ci(deps)'
+    cooldown:
+      default-days: 7
+    groups:
+      npm-dependencies:
+        patterns: ['*']
