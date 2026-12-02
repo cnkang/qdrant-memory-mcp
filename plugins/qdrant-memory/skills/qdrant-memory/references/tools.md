@@ -1,8 +1,5 @@
 # Tools and results
 
-Usually omit `category` from searches. It matches exact stored metadata. Put
-topics in `query`. Manual memories can have no category.
-
 | MCP or Hermes tool | Arguments | Result |
 |---|---|---|
 | `qdrant_memory_search` | Required `query: string` and optional `category: string` | `memories` array, including `id`, `score` and payload provenance |

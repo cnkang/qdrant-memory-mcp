@@ -7,7 +7,9 @@
     "@deepseek-ai/libreoffice-kit": {
       "fflate": "0.8.3"
     },
+    "cross-spawn": "7.1.2",
     "undici": "8.12.3",
+    "ws": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
