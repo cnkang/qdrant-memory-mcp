@@ -142,6 +142,11 @@ def exercise_protocol_crud_restart(sandbox, app_args=None):
         found = await call(session, "search", {"query": "distribution durable fact"})
         assert memory_id in {m["id"] for m in found["memories"]}
         assert not set(foreign) & {m["id"] for m in found["memories"]}
+        # A topic in the query is not an exact stored metadata category.
+        filtered = await call(
+            session, "search", {"query": "distribution durable fact", "category": "distribution"}
+        )
+        assert memory_id not in {m["id"] for m in filtered["memories"]}
         await call(session, "update", {"id": memory_id, "text": "updated durable fact"})
         for memory in foreign:
             await call(

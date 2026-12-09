@@ -190,11 +190,18 @@ Pi requires a separately installed MCP extension.
 
 ## 5. Confirm a save and recall
 
-Check that the client discovers all four `qdrant_memory_*` tools, then ask:
+Use only the new disposable profile from step 3. Test with a made-up fact:
 
-1. “Use the memory tool to remember my test preference: I like concise answers.”
-2. “Search memory for my preferred answer style.”
-3. Completely exit/reopen the client and repeat the search.
+1. “Use the memory tool to save this test fact: Project Marigold labels test builds apricot.”
+   Check that the add tool returned an ID. Keep the ID for cleanup.
+2. Restart the client and open a **new conversation** without copying the old messages.
+   Ask: “Use memory to tell me which label Project Marigold uses for test builds.”
+3. Check the search result contains the original ID and verify that the answer says
+   **apricot**. A correct answer without a matching search result does not verify memory use.
+4. In this disposable profile only, delete the test record by its exact ID if desired.
+
+Listing the tools verifies discovery, not recall. This checks explicit MCP use,
+not automatic Hermes recall.
 
 Usually omit the optional `category` filter. It matches exact stored category
 metadata. Put subject terms in `query`. Manually saved memories may have no
