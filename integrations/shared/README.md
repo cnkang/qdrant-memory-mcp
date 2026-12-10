@@ -3,18 +3,18 @@
 Read [deployment security](../../docs/shared-deployment-security.md) before production use.
 Client bridges receive only Owner tokens.
 The Owner retains database write credentials.
-Destination protection and shared doctor use the published Runtime 0.7.2.
+The setup below uses destination protection and shared doctor from Runtime 0.7.3.
 Runtime 0.4.0 does not provide these features.
 
-**Opt-in.** The distribution remains metadata-only and pins Runtime 0.7.2.
+**Opt-in.** MCP distribution 0.3.7 is metadata-only and pins Runtime 0.7.3.
 Install the published Runtime into a separate virtual environment with `[remote]`, which adds the HTTPS listener dependencies.
-Runtime 0.7.2 provides `shared-serve`, `shared-mcp`, `remote-serve` and `remote-mcp`.
+Runtime 0.7.3 provides `shared-serve`, `shared-mcp`, `remote-serve` and `remote-mcp`.
 
 Install the Runtime in an isolated environment:
 
 ```sh
 python3 -m venv /absolute/path/shared-runtime-env
-/absolute/path/shared-runtime-env/bin/pip install 'hermes-plugin-qdrant-memory[remote]==0.7.2'
+/absolute/path/shared-runtime-env/bin/pip install 'hermes-plugin-qdrant-memory[remote]==0.7.3'
 ```
 
 Follow the [Runtime operations and Hermes/DSH walkthrough](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/shared-memory/README.md).
@@ -37,6 +37,26 @@ In a sibling checkout these are `../hermes-plugin-qdrant-memory/docs/shared-memo
 8. Read the tool schemas.
 9. Supply `request_id` for each shared mutation.
 10. For updates and deletions, also supply the retrieved `expected_version`.
+
+### Verify recall across two clients
+
+Use a disposable space and two credentials granted access to that space.
+Give the first client write access and the second read access. In the first
+client, use `qdrant_memory_add` to save “The synthetic Aster project uses
+apricot for its test label.” Supply a fresh `request_id` and keep the returned
+record ID. Retry the same operation with the same request ID if delivery is
+uncertain.
+
+In a fresh chat on the second client, ask it to call `qdrant_memory_search`
+for “Aster test label.” Check the tool result for the first client's record ID
+and verify that the answer says **apricot**. If search returns no match, check
+both grants' spaces and the Owner endpoint. Keep each credential with its own
+client.
+
+To clean up, have the writer retrieve the current version and delete the test
+record by ID with that `expected_version` and a new `request_id`. To disconnect
+a client, remove its bridge configuration and revoke its credential through
+the Owner policy. Preserve the Owner profile and backups.
 
 The Owner rejects writes that use a read-only grant.
 This rule also applies to direct calls to write tools.
@@ -87,7 +107,7 @@ See [Pi's separately verified lifecycle adapter](../pi/README.md).
 
 ## Summary / 摘要
 
-Install Runtime 0.7.2 in a separate virtual environment.
+Install Runtime 0.7.3 in a separate virtual environment.
 Start one Owner with a separate token for each client.
 One Owner serves one destination.
 Multiple distributed writers remain unsupported.
