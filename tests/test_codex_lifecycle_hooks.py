@@ -1242,20 +1242,26 @@ def test_recall_tolerates_wrong_shape(hook_env, monkeypatch, capsys):
     assert capsys.readouterr().out == ""
 
 
-def test_recall_truncates_long_context(hook_env, monkeypatch, capsys):
-    """Verify recall truncates additional context to the configured limit."""
+@pytest.mark.parametrize("short", ["", "仅限测试环境。"])
+def test_recall_skips_oversized_whole_facts(hook_env, monkeypatch, capsys, short):
+    """Preserve qualifiers and keep a later complete fact when it fits."""
     module = load("session_recall")
     monkeypatch.setattr(module.runtime, "load_scope", lambda: ("u", "a"))
     feed_stdin(monkeypatch, {"cwd": "/tmp/demo"})
 
     def fake(*a, **k):
-        rows = {"memories": [{"text": "z" * 4000}]}
+        rows = {"memories": [{"text": "z" * 4000 + " only in staging"}, {"text": short}]}
         return 0, json.dumps(rows), ""
 
     monkeypatch.setattr(module.runtime, "call_runtime", fake)
     assert module.main() == 0
-    payload = json.loads(capsys.readouterr().out)
-    assert len(payload["hookSpecificOutput"]["additionalContext"]) <= module.runtime.DEFAULT_CONTEXT_CHARS
+    output = capsys.readouterr().out
+    if short:
+        context = json.loads(output)["hookSpecificOutput"]["additionalContext"]
+        assert context.splitlines()[1:] == [f"- {short}"]
+        assert len(context) <= module.runtime.DEFAULT_CONTEXT_CHARS
+    else:
+        assert output == ""
 
 
 def test_remember_fullwidth_colon_is_matched(hook_env, monkeypatch, capsys):
