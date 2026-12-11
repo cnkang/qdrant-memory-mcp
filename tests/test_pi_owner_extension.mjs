@@ -24,6 +24,21 @@ function controlledOutbox(env) {
   return { hooks, entries, calls, release, entered, ctx, turn };
 }
 
+test("context packs whole Owner records including escaped text and provenance", async () => {
+  const hooks = {};
+  const rows = Array.from({ length: 5 }, (_, i) => ({ id: String(i), text: '"'.repeat(498) + "条件", version: "v1" }));
+  const short = { id: "end", text: "仅限测试环境", version: "v2" };
+  const memories = [{ text: "z".repeat(501) }, ...rows, short];
+  createOwnerMemoryExtension({ env: { QDRANT_MEMORY_AUTO_RECALL: "1" }, request: async () => ({ memories }) })({
+    on(name, handler) { hooks[name] = handler; }, appendEntry() {}
+  });
+  await hooks.before_agent_start({ prompt: "test constraints" }, { sessionManager: { getSessionId: () => "s" }, hasUI: false });
+  const { messages } = await hooks.context({ messages: [] });
+  const content = messages[0].content;
+  assert.ok(content.length <= 4000);
+  assert.deepEqual(JSON.parse(content.slice(content.indexOf("\n") + 1)), [...rows.slice(0, 3), short]);
+});
+
 test("inflight recall cannot cross a changed read credential", async () => {
   const hooks = {};
   const env = { QDRANT_MEMORY_AUTO_RECALL: "1", QDRANT_MEMORY_RECALL_TOKEN: "a".repeat(40) };
@@ -182,7 +197,7 @@ test("pending events cannot be replayed after a credential or Owner binding chan
   assert.equal(sends[1].user, "new project");
 });
 
-test("ephemeral recall bounds long text while keeping complete provenance", async () => {
+test("ephemeral recall omits an oversized fact and its provenance together", async () => {
   const hooks = {};
   const pi = { on(name, callback) { hooks[name] = callback; }, appendEntry() {} };
   createOwnerMemoryExtension({ env: { QDRANT_MEMORY_AUTO_RECALL: "1" }, request: async () => ({ memories: [
@@ -190,12 +205,7 @@ test("ephemeral recall bounds long text while keeping complete provenance", asyn
   ] }) })(pi);
   await hooks.before_agent_start({ prompt: "Alpha?" }, { sessionManager: { getSessionId: () => "s" }, hasUI: false });
   const result = await hooks.context({ messages: [] });
-  const content = result.messages[0].content;
-  assert.ok(content.length <= 4100);
-  const rows = JSON.parse(content.split("\n").at(-1));
-  assert.equal(rows[0].version, "v1");
-  assert.equal(rows[0].space_id, "alpha");
-  assert.equal(rows[0].created_by, "hermes-a");
+  assert.deepEqual(result.messages, []);
 });
 
 test("private capture and project recall use independently scoped credentials", async () => {
