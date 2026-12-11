@@ -56,20 +56,18 @@ def main() -> int:
         rows = memories if isinstance(memories, list) else []
         if not rows:
             return 0  # nothing durable to restore; stay silent, not noisy
-        lines = []
+        header = "Durable Qdrant Memory for this project (review before acting):"
+        lines = [header]
+        remaining = runtime.DEFAULT_CONTEXT_CHARS - len(header)
         for row in rows:
             text = str(row.get("text", "")).strip()
-            if text:
+            size = len(text) + len("\n- ")
+            if text and size <= remaining:
                 lines.append(f"- {text}")
-        if not lines:
-            return 0  # rows exist but carry no text; do not inject an empty header
-        context = (
-            "Durable Qdrant Memory for this project (review before acting):\n"
-            + "\n".join(lines)
-        )
-        if len(context) > runtime.DEFAULT_CONTEXT_CHARS:
-            context = context[: runtime.DEFAULT_CONTEXT_CHARS - 1] + "…"
-        return runtime.emit(additional_context=context)
+                remaining -= size
+        if len(lines) == 1:
+            return 0
+        return runtime.emit(additional_context="\n".join(lines))
     except runtime.HookError as error:
         return runtime.emit(system_message=f"Qdrant Memory recall skipped: {error}")
 
