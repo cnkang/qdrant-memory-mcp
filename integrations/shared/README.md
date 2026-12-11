@@ -126,7 +126,7 @@ Protocol tests do not verify host user interfaces or automatic memory.
 The [Runtime guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/shared-memory/README.md)
 covers backup, recovery, rollback, security limits, and troubleshooting.
 
-在独立虚拟环境中安装 Runtime 0.7.2。
+在独立虚拟环境中安装 Runtime 0.7.3。
 启动一个 Owner，并为每个客户端配置独立 token。
 一个 Owner 只服务一个 destination。
 不支持多个分布式 writer。
