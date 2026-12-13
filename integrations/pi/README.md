@@ -104,7 +104,9 @@ Node tests and the HTTPS handoff with both Python MCP SDK 1.30.0 and 2.3.0
 (Python 3.11.15, qdrant-client 1.20.1, Runtime and Hermes as above).
 The 1.10.0 test tree used `minimatch` 11.0.10 rather than the upstream
 11.0.9 pin affected by [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w).
-This local check does not certify every OS or Pi's deferred MCP tool calls.
+The cross-harness test lock uses Pi 1.10.0 for Owner and CLI tests; the
+separate Skill discovery SDK fixture remains 1.1.0. This local check does
+not certify every OS or Pi's deferred MCP tool calls.
 
 Codex, DSH, WorkBuddy, and OpenCode support explicit MCP or assisted use.
 They require separate, verified lifecycle adapters for automatic memory.
