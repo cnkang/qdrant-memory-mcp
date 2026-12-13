@@ -67,3 +67,20 @@ def test_dsh_lock_excludes_vulnerable_zip_parser_versions():
             assert at_least(package["version"], (0, 8, 3)), f"{path} retains GHSA-px8p-9vwx-vf98"
             copies.append(path)
     assert copies, "The actual DSH Office ZIP dependency must be audited"
+
+
+def test_next_dsh_archive_and_server_dependencies_are_patched():
+    """Do not accept the affected dependencies in the resolved 0.3 RC probe."""
+    directory = ROOT / "integrations/dsh"
+    overrides = json.loads((directory / "package.json").read_text(encoding="utf-8"))["overrides"]
+    assert overrides["@deepseek-ai/dsh-cua-mcp@0.3.0-rc.1"] == {"@modelcontextprotocol/server": "2.3.0"}
+    assert overrides["@deepseek-ai/dsh-upstream-skills@0.3.0-rc.1"] == {"tar": "8.1.8"}
+
+    packages = json.loads((directory / "package-lock.json").read_text(encoding="utf-8"))["packages"]
+    if packages["node_modules/@deepseek-ai/dsh"]["version"] != "0.3.0-rc.1":
+        return  # The checked-in stable-host lane does not use this RC's graph.
+
+    for name, floor in (("@modelcontextprotocol/server", (2, 3, 0)), ("tar", (8, 0, 2))):
+        copies = [p["version"] for path, p in packages.items() if path.endswith(f"node_modules/{name}")]
+        assert copies, f"The DSH next graph must include {name}"
+        assert all(at_least(version, floor) for version in copies), (name, copies)

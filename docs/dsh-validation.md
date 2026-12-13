@@ -8,6 +8,16 @@ Earlier baseline checks: 94 Python distribution tests, 22 Node tests and two exp
 official DSH integration tests passed. WorkBuddy's deterministic connector build,
 wheel/sdist build, metadata checks, Ruff and workflow lint also passed.
 
+## DSH 0.3 preview CI dependencies (2026-12-13)
+
+The floating `next` probe resolved DSH 0.3.0-rc.1. Its upstream dependency
+tree included MCP Server 2.2.0 and tar 7.5.24, producing six high-severity
+audit entries (two affected dependencies, four dependent packages).
+The isolated test harness overrides only those two paths for this exact
+preview: MCP Server 2.3.0 and tar 8.1.8. The existing audit still fails
+on unapproved advisories. These overrides do not patch a user's installed
+DSH distribution or declare the preview supported.
+
 ## DSH dependency update (2026-10-17)
 
 The official `next` release [0.2.1-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.1-rc.2)

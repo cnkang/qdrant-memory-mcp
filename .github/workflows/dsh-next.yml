@@ -166,6 +166,7 @@ jobs:
           tests/dev/test_dsh_lock_audit.py::test_dsh_lock_excludes_oauth_vulnerable_sdk_versions
           tests/dev/test_dsh_lock_audit.py::test_dsh_lock_excludes_vulnerable_http_and_schema_versions
           tests/dev/test_dsh_lock_audit.py::test_dsh_lock_excludes_vulnerable_zip_parser_versions
+          tests/dev/test_dsh_lock_audit.py::test_next_dsh_archive_and_server_dependencies_are_patched
       - name: Validate exact supported pnpm version
         env:
           PNPM_VERSION: ${{ github.event.inputs.pnpm_version || '12.14.0' }}
