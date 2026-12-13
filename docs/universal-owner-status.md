@@ -2,14 +2,12 @@
 
 [简体中文](universal-owner-status.zh-CN.md)
 
-This page records Owner preview capabilities verified against Runtime 0.7.2
-and the repository's preview adapters. Runtime 0.7.3 is now public, and the MCP
-0.3.7 candidate selects it. Runtime 0.6.1 introduced versioned Owner events;
-the preview CI pin below remains tied to its verified 0.7.2 source snapshot.
-Preview adapters require a separate installation of the applicable integration.
-Publication and source CI do not establish production acceptance.
-
-Current Owner source CI pins the published Runtime 0.7.2 source at [`0ce83104fefbaecabe6b9e4560d3c83ee4e20438`](https://github.com/cnkang/hermes-plugin-qdrant-memory/tree/0ce83104fefbaecabe6b9e4560d3c83ee4e20438).
+An earlier Owner preview was verified with Runtime 0.7.2. The
+[Hermes-to-Pi CI job](../.github/workflows/cross-harness.yml) now checks out
+[Runtime 0.7.3](https://github.com/cnkang/hermes-plugin-qdrant-memory/tree/62cf418f3de3ab59dd93989eb5f5c40131317605),
+the version selected by MCP 0.3.7. Runtime 0.6.1 introduced versioned Owner events.
+Preview adapters require separate installation. Publication and source CI do
+not establish production acceptance.
 
 ## Capabilities
 
@@ -19,7 +17,7 @@ Current Owner source CI pins the published Runtime 0.7.2 source at [`0ce83104fef
 | Hermes Native Owner | Hermes uses the same Provider, Runtime, and host model. Only explicitly approved rules can automatically save records to a project space. |
 | HTTPS Streamable HTTP | The gateway uses the official Python SDK and listens on a loopback address. This configuration uses a TLS proxy on the same host. Tests use two containers to verify TLS and network separation. |
 | Private memory across devices for one agent | Separate principals, devices, and tokens map to the same logical agent. Existing private records do not migrate automatically. |
-| Pi automatic memory | The adapter uses official Pi 1.3.0 lifecycle hooks. The Owner extracts and persists memories. Tests use real Pi sessions and deterministic models. |
+| Pi automatic memory | The adapter uses public Pi lifecycle hooks. See the [tested versions](../integrations/pi/README.md). The Owner extracts and persists memories. Tests use real Pi sessions and deterministic models. |
 | Hermes-to-Pi automatic handoff | Tests use actual Hermes MemoryManager callbacks, one Owner, verified HTTPS, and a fresh session in a separate Pi process. |
 | Codex, DSH, WorkBuddy, OpenCode | These hosts support explicit MCP or assisted use. Automatic memory requires a separate, verified lifecycle adapter for each host. |
 | OAuth, OIDC, browser authentication | This release does not support these authentication methods. Each client uses a separate service credential configured in advance. |

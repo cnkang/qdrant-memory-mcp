@@ -2,13 +2,11 @@
 
 [English](universal-owner-status.md)
 
-本页记录针对 Runtime 0.7.2 验证的 Owner 预览功能及本仓库的预览适配器。
-Runtime 0.7.3 已公开发布，MCP 0.3.7 候选版固定使用该版本。Runtime 0.6.1 引入了版本化
-Owner 事件；下方预览 CI 仍固定到已验证的 0.7.2 源码快照。
-预览适配器需要单独安装相应集成。
-发布和源码 CI 不代表生产环境验收。
-
-当前 Owner 源码 CI 固定已发布 Runtime 0.7.2 的源码提交 [`0ce83104fefbaecabe6b9e4560d3c83ee4e20438`](https://github.com/cnkang/hermes-plugin-qdrant-memory/tree/0ce83104fefbaecabe6b9e4560d3c83ee4e20438)。
+此前的 Owner 预览验证使用 Runtime 0.7.2。
+[Hermes 到 Pi 的 CI 作业](../.github/workflows/cross-harness.yml)现已固定使用
+[Runtime 0.7.3](https://github.com/cnkang/hermes-plugin-qdrant-memory/tree/62cf418f3de3ab59dd93989eb5f5c40131317605)，
+与 MCP 0.3.7 选用的版本一致。Runtime 0.6.1 引入了版本化 Owner 事件。
+预览适配器需要单独安装，发布和源码 CI 不代表生产环境验收。
 
 ## 功能
 
@@ -18,7 +16,7 @@ Owner 事件；下方预览 CI 仍固定到已验证的 0.7.2 源码快照。
 | Hermes Native Owner | Hermes 使用同一个 Provider、Runtime 和宿主模型。只有明确批准的规则才能将记录自动保存到 project 空间。 |
 | HTTPS Streamable HTTP | 网关使用官方 Python SDK，并监听环回地址。该配置使用同机 TLS 代理。双容器测试验证 TLS 和网络隔离。 |
 | 同一 Agent 跨设备的 private 记忆 | 独立的 principal、device 和 token 映射到同一个 logical agent。已有 private 记录不会自动迁移。 |
-| Pi 自动记忆 | 适配器使用官方 Pi 1.3.0 生命周期钩子。Owner 负责提取和持久化。测试使用真实 Pi 会话和确定性模型。 |
+| Pi 自动记忆 | 适配器使用 Pi 公开的生命周期钩子，参见[已测试的版本](../integrations/pi/README.md)。Owner 负责提取和持久化。测试使用真实 Pi 会话和确定性模型。 |
 | Hermes-to-Pi 自动交接 | 测试使用真实 Hermes MemoryManager 回调、同一个 Owner、经过验证的 HTTPS 和独立 Pi 进程中的新会话。 |
 | Codex、DSH、WorkBuddy、OpenCode | 这些宿主支持显式 MCP 或辅助使用方式。自动记忆需要各自独立、经过验证的生命周期适配器。 |
 | OAuth、OIDC、浏览器认证 | 本版本不支持这些认证方式。各客户端使用预先配置的独立服务凭据。 |
