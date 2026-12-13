@@ -54,10 +54,10 @@ def test_dsh_native_bundle_pins_release_and_keeps_automation_disabled():
     assert package['scripts']['validate:host'] == 'node ./scripts/validate-host.mjs'
     assert not any(key.startswith('validate:host:') for key in package['scripts'])
     assert package['dependencies'] == {
-        '@deepseek-ai/dsh-llm': '0.2.2-rc.1',
+        '@deepseek-ai/dsh-llm': '0.2.2-rc.5',
         '@deepseek-ai/schemastery': '3.19.0',
     }
-    assert package['peerDependencies'] == {'@deepseek-ai/dsh-session': '0.2.2-rc.1'}
+    assert package['peerDependencies'] == {'@deepseek-ai/dsh-session': '0.2.2-rc.5'}
     assert package['peerDependenciesMeta']['@deepseek-ai/dsh-session']['optional'] is True
     assert '@deepseek-ai/dsh' not in package.get('dependencies', {})
     assert '@deepseek-ai/dsh' not in package.get('devDependencies', {})
@@ -65,7 +65,7 @@ def test_dsh_native_bundle_pins_release_and_keeps_automation_disabled():
         (ROOT / '.github/ci-deps/dsh-native/package.json').read_text()
     )
     assert ci_package['private'] is True
-    assert ci_package['dependencies'] == {'@deepseek-ai/dsh': '0.2.2-rc.1'}
+    assert ci_package['dependencies'] == {'@deepseek-ai/dsh': '0.2.2-rc.5'}
     assert ci_package['overrides'] == {
         '@deepseek-ai/libreoffice-kit': {'fflate': '0.8.3'},
         '@modelcontextprotocol/client': '2.3.0',
