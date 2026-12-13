@@ -1,5 +1,6 @@
 """Keep manual upstream-version probes bounded and reproducible."""
 
+import base64
 import json
 from pathlib import Path
 
@@ -15,20 +16,42 @@ def _workflow(name):
     )
 
 
+def _assert_codex_archive(package, version):
+    assert package["version"] == version
+    assert package["resolved"] == (
+        f"https://registry.npmjs.org/@openai/codex/-/codex-{version}.tgz"
+    )
+    algorithm, digest = package["integrity"].split("-", 1)
+    assert algorithm == "sha512"
+    assert len(base64.b64decode(digest, validate=True)) == 64
+
+
 def test_codex_cli_probe_accepts_only_hash_locked_stable_versions():
     workflow = _workflow("codex-plugin.yml")
     version_input = workflow["on"]["workflow_dispatch"]["inputs"]["codex_cli_version"]
     assert version_input["default"] == "0.170.0"
     assert version_input["required"] == "false"
     assert version_input["type"] == "choice"
-    assert version_input["options"] == ["0.170.0", "0.167.2", "0.165.0"]
+    assert version_input["options"] == ["0.170.0", "0.177.4", "0.167.2", "0.165.0"]
     for version in version_input["options"]:
         lock_dir = ROOT / ".github" / "codex-cli-locks" / version
         manifest = json.loads((lock_dir / "package.json").read_text(encoding="utf-8"))
         lock = json.loads((lock_dir / "package-lock.json").read_text(encoding="utf-8"))
         assert manifest["dependencies"]["@openai/codex"] == version
-        assert lock["packages"]["node_modules/@openai/codex"]["version"] == version
-        assert lock["packages"]["node_modules/@openai/codex"].get("integrity")
+        packages = lock["packages"]
+        cli = packages["node_modules/@openai/codex"]
+        _assert_codex_archive(cli, version)
+        # A lock generated in an existing node_modules can silently lose other runners.
+        for platform in ("darwin", "linux", "win32"):
+            for arch in ("arm64", "x64"):
+                suffix = f"{platform}-{arch}"
+                key = f"@openai/codex-{suffix}"
+                assert cli["optionalDependencies"][key] == (
+                    f"npm:@openai/codex@{version}-{suffix}"
+                )
+                binary = packages[f"node_modules/{key}"]
+                _assert_codex_archive(binary, f"{version}-{suffix}")
+                assert binary["os"] == [platform] and binary["cpu"] == [arch]
     for job_name in ("portable", "lifecycle-e2e"):
         step = next(
             step
@@ -100,7 +123,8 @@ def test_codex_toolchain_versions_are_optional_and_have_validated_defaults():
     )
     assert "22|24" in validation["run"]
     assert "3.11|3.14" in validation["run"]
-    assert "0.170.0|0.167.2|0.165.0" in validation["run"]
+    allowed = "|".join(inputs["codex_cli_version"]["options"])
+    assert f"{allowed}) ;;" in {line.strip() for line in validation["run"].splitlines()}
     node_setup = next(
         step
         for step in compatibility["steps"]
