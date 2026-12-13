@@ -110,11 +110,37 @@ independent Connector, MCP, Runtime, launcher-integrity and immutable Skill
 versions.
 
 The [DSH bundle](../integrations/dsh/bundle/README.md) has its own
-`dsh-bundle-v*` tag flow in `dsh-bundle-release.yml`. It packs the
-configuration-only bundle, verifies the payload against the reviewed source,
+`dsh-bundle-v*` tag flow in `dsh-bundle-release.yml`. It stages the
+Native module with the Bundle, checks the payload against the reviewed source,
 prepares the tarball checksum and attaches both files to a Draft Release.
-Publishing the npm package `@cnkang/qdrant-memory-dsh-bundle` is a maintainer
-step after a successful pack and test run.
+That workflow **does not publish to npm**.
+
+Do not announce or reuse npm Bundle `0.2.0-rc.6`. The public tarball
+(SHA-256 `96a17cda9af31b3204a71e4587cdbfddaa7b1d1bd384ba86009e8bebbb641cea`)
+omits `package/native/index.js`, required even in Legacy mode. Packing just
+the source directory reproduces the omission: the file lives in a sibling
+directory. This does not establish which command the publisher ran.
+
+For a newly authorized version of `@cnkang/qdrant-memory-dsh-bundle`:
+
+1. Use the reviewed Draft tarball from the exact source commit. The
+   `prepack` guard stops accidental directory packing, but `--ignore-scripts`
+   bypasses it. Only the canonical Python packer uses that flag **after**
+   staging all six files. Never publish from a directory or repack the tarball.
+2. On the exact checkout, verify the tarball against the approved Draft
+   checksum (not a hash supplied by the download under test):
+
+   ```sh
+   python scripts/pack_dsh_bundle.py --verify-archive "$TGZ" "$APPROVED_SHA256"
+   ```
+
+3. npm publication requires separate maintainer authorization for those exact
+   bytes. Before recommending installation or promoting tags, fetch the new
+   pinned version from the public registry, verify its `dist.integrity`, then
+   repeat the check above on that download using the **same** approved SHA-256.
+   Smoke-test module loading from the downloaded archive in isolation with
+   the pinned Host dependencies. Stop on any mismatch or startup failure.
+   A local source build or a matching registry integrity alone is insufficient.
 
 Keep the existing protected PyPI/Registry environments, OIDC gates and public
 acceptance unchanged. The adapter workflows do not upload PyPI or Registry
