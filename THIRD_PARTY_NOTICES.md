@@ -25,9 +25,9 @@ never committed and these packages are not part of any release artifact.
 | @deepseek-ai/dsh | 0.2.0-rc.2 | MIT |
 | @deepseek-ai/dsh-mcp-client | 0.2.0-rc.2 | MIT |
 | @deepseek-ai/dsh-skill-filesystem | 0.2.0-rc.2 | MIT |
-| @opencode/cli | 2.0.24 | MIT |
-| @earendil-works/pi-coding-agent | 1.5.2 (Owner and CLI), 1.1.0 (Skill SDK fixture) | MIT |
-| @earendil-works/pi-ai | 1.5.2 (Owner) | MIT |
+| @opencode/cli | 2.5.1 | MIT |
+| @earendil-works/pi-coding-agent | 1.10.0 (Owner and CLI), 1.1.0 (Skill SDK fixture) | MIT |
+| @earendil-works/pi-ai | 1.10.0 (Owner) | MIT |
 | sharp | 0.35.5 | Apache-2.0 |
 | @img/sharp-libvips-* (platform binaries) | 1.3.4 | LGPL-3.0-or-later |
 

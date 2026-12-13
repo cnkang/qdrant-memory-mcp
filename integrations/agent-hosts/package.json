@@ -4,12 +4,12 @@
   "overrides": {
     "cross-spawn": "7.1.2",
     "minimatch": "11.0.10",
-    "undici": "8.12.3",
-    "ws": "8.23.1"
+    "undici": "8.12.4",
+    "ws": "8.23.2"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "1.5.2",
-    "@earendil-works/pi-coding-agent": "1.5.2",
-    "@opencode/cli": "2.3.2"
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@opencode/cli": "2.5.1"
   }
 }
