@@ -115,6 +115,7 @@ QDRANT_MEMORY_RUNTIME_PYTHON=/absolute/path/to/compatible-runtime/bin/python
 ## 生命周期与恢复限制
 
 - 召回在 `agent/pre-step` 看到新的直接用户消息时执行一次。它通过 Owner 调用现有 `qdrant_memory_search`，再向当前 step 添加标记为 `qdrant-memory` 的日志用户消息。文本会 JSON 转义并标明为不可信历史数据。
+- 每个符合条件的轮次都会向 Owner 重新查询，即使问题相同。旧配置 `auto_recall.cache` 和 `auto_recall.cache_ttl_ms` 仍可解析，但不再复用上轮结果。过去命中缓存的查询会多一次 Owner 读取。没有结果、被拒绝或读取失败时，不注入记忆。这不会删除 DSH 会话日志中的历史消息。
 - 捕获只处理已完成轮次。适配器使用记录的 provider/model route 将用户和助手轮次文本提交给 DSH LLM facade，以生成严格候选 JSON，再把版本化候选交给 Python Owner。Owner event 没有独立的 assistant 字段，但候选可能包含从助手文本提取的事实，并会发送给 Runtime。涉及替换时还会提供一段精确的用户文本摘录（最多 2 KiB）。Runtime 执行授权、scope、关系审查、去重、ledger 恢复和 Qdrant 写入。
 - 工具输出、非用户注入消息、被中断的助手输出及未完成的 turn 不会进入捕获。凭证样式的 transcript 或候选会被跳过。
 - 捕获前会等待 DSH session flush，再读取经过校验的 session log。重启恢复会按每批八个 turn 检查保存激活边界之后的所有完成 turn 的 Owner receipt，并跳过由持久 recovery-progress 记录标记为已解决的轮次。对于 `ACCEPTED`、`PENDING` 和 `FAILED` receipt，适配器仅按事件 ID 请求重试；Runtime 复用原先保存的不可变候选计划，并且只重试失败操作。若 retry 返回 `PENDING`，该 turn 会保留待后续恢复；`QUARANTINED` receipt 仍由 Owner 操作员显式恢复。候选内容不会进入 DSH session log，也不会在同一 ID 下重新提取。
@@ -140,7 +141,7 @@ dsh plugin --profile <profile> remove @cnkang/qdrant-memory-dsh-native
 
 ## 诊断指标
 
-插件在进程内维护召回请求/命中/失败/缓存命中、注入记忆数量与字符数、捕获 turn 的 seen/eligible/committed、捕获失败、backlog 丢弃、恢复次数与累计召回延迟等计数器。`apply()` 返回的 disposer 通过 `metrics()` 暴露快照，供程序化宿主与测试使用；DSH 没有读取它的原生状态命令。计数器不包含对话文本或凭证。Runtime receipt 只返回状态，因此无法提供 mutation 类型拆分和 dedupe rate。
+插件在进程内维护召回请求/命中/失败、注入记忆数量与字符数、捕获 turn 的 seen/eligible/committed、捕获失败、backlog 丢弃、恢复次数与累计召回延迟等计数器。`apply()` 返回的 disposer 通过 `metrics()` 暴露快照，供程序化宿主与测试使用；DSH 没有读取它的原生状态命令。为兼容旧接口，`recall_cache_hits` 保持为零。计数器不包含对话文本或凭证。Runtime receipt 只返回状态，因此无法提供 mutation 类型拆分和 dedupe rate。
 
 ## 验证状态
 

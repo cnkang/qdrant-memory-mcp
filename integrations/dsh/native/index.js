@@ -724,7 +724,6 @@ export function apply(ctx, config, runtimeRequest = runRuntimeRequest) {
   const recoveryReady = new WeakSet()
   const captureBoundaries = new WeakMap()
   const recallTurn = new WeakMap()
-  const recallCache = new Map()
   const queues = new Map()
   const unresolvedEligibleTurns = new Map()
   const progressCandidates = new Map()
@@ -788,10 +787,6 @@ export function apply(ctx, config, runtimeRequest = runRuntimeRequest) {
       controller?.abort()
       agentLifetimes.delete(agent)
       return
-    }
-    const cachePrefix = `dsh-recall-v1:${hash(id)}:`
-    for (const key of recallCache.keys()) {
-      if (key.startsWith(cachePrefix)) recallCache.delete(key)
     }
     const queue = queues.get(id)
     if (queue?.agent === agent && (queue.running || queue.pending.length)) {
@@ -1315,7 +1310,7 @@ export function apply(ctx, config, runtimeRequest = runRuntimeRequest) {
     const decision = await next()
     if (disposed || decision.kind !== 'enter' || isSubagent(agent)
       || !config.auto_recall.enabled || !config.memory_injection.enabled) return decision
-    if (recallTurn.get(agent) === turn) return decision
+    if (!isActiveAgent(agent, signal) || closingAgents.has(agent) || recallTurn.get(agent) === turn) return decision
     const direct = Array.isArray(messages)
       ? messages.filter((message) => message?.role === 'user' && message.source?.kind === 'user')
       : []
@@ -1324,35 +1319,22 @@ export function apply(ctx, config, runtimeRequest = runRuntimeRequest) {
     recallTurn.set(agent, turn)
     const requestSignal = signal ? AbortSignal.any([signal, lifetime.signal]) : lifetime.signal
     try {
-      const cacheKey = `dsh-recall-v1:${hash(agent.session.id)}:${hash(query)}`
-      const cached = config.auto_recall.cache ? recallCache.get(cacheKey) : undefined
-      const cacheValid = cached && cached.expiresAt > Date.now()
+      // Owner is authoritative on every turn: identical queries may have different
+      // answers after a correction, deletion or grant change. Never replay a snapshot.
       metrics.recall_requests += 1
+      metrics.recall_owner_calls += 1
+      const started = Date.now()
       let result
-      if (cacheValid) {
-        metrics.recall_cache_hits += 1
-        result = cached.result
-      } else {
-        metrics.recall_owner_calls += 1
-        const started = Date.now()
-        try {
-          result = await runtimeRequest('remote-call', { query }, {
-            signal: requestSignal,
-            timeoutMs: config.auto_recall.timeout_ms,
-          })
-        } finally {
-          metrics.recall_latency_ms_total += Date.now() - started
-          metrics.recall_latency_ms_count += 1
-        }
-      }
-      if (config.auto_recall.cache && !cacheValid && !requestSignal.aborted && !disposed) {
-        recallCache.set(cacheKey, {
-          result,
-          expiresAt: Date.now() + config.auto_recall.cache_ttl_ms,
+      try {
+        result = await runtimeRequest('remote-call', { query }, {
+          signal: requestSignal,
+          timeoutMs: config.auto_recall.timeout_ms,
         })
-        while (recallCache.size > 128) recallCache.delete(recallCache.keys().next().value)
+      } finally {
+        metrics.recall_latency_ms_total += Date.now() - started
+        metrics.recall_latency_ms_count += 1
       }
-      if (disposed || requestSignal.aborted || activeAgents.get(agent.session.id) !== agent) return decision
+      if (!isActiveAgent(agent, requestSignal) || closingAgents.has(agent)) return decision
       const recalled = newRecallMessage(result, query, {
         ...config.auto_recall,
         ...config.memory_injection,

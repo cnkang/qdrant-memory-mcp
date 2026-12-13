@@ -25,7 +25,9 @@ export type NativeConfig = {
     top_k: number
     min_score?: number
     dedupe: boolean
+    /** @deprecated Accepted for compatibility; recall always queries the Owner. */
     cache: boolean
+    /** @deprecated No cross-turn result reuse. */
     cache_ttl_ms: number
   }>
   auto_capture: Readonly<{

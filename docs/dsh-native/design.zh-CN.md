@@ -73,4 +73,4 @@ Owner URL、token、Runtime Python 路径和可选 CA 文件是进程环境变�
 
 ## 验证范围
 
-`integrations/dsh/native/test/native.test.js` 使用合成 session 和 Runtime 响应，覆盖候选校验、默认关闭、过滤、注入格式、缓存隔离、事件提交和 receipt replay。它不是 DSH AgentLoop 运行、真实模型评估、Owner 联网、桌面 GUI 或已发布 Runtime 验收。精确平台矩阵和本地/CI 证据见[验证报告](validation.zh-CN.md)。
+`integrations/dsh/native/test/native.test.js` 使用合成 session 和 Runtime 响应，覆盖候选校验、默认关闭、过滤、注入格式、跨轮次重新查询、事件提交和 receipt replay。它不是 DSH AgentLoop 运行、真实模型评估、Owner 联网、桌面 GUI 或已发布 Runtime 验收。精确平台矩阵和本地/CI 证据见[验证报告](validation.zh-CN.md)。
