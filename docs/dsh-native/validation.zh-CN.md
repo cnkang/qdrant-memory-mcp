@@ -2,6 +2,10 @@
 
 [English](validation.md) · [中文](validation.zh-CN.md)
 
+> 以下是历史验证结果，不是安装指南。[当前源码](../../integrations/dsh/native/README.zh-CN.md)
+> 每个符合条件的轮次都会重新查询 Owner，不再复用下文所述的缓存，也不会删除会话中的历史消息。
+> 配置前请先阅读 [Bundle 风险提示](../dsh-integration.zh-CN.md)。
+
 本报告区分本地合成测试、GitHub CI 和真实模型/桌面证据。某一层通过不代表更高一层也通过。
 
 ## 兼容性矩阵
