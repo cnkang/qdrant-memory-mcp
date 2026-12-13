@@ -128,10 +128,14 @@ For a newly authorized version of `@cnkang/qdrant-memory-dsh-bundle`:
    bypasses it. Only the canonical Python packer uses that flag **after**
    staging all six files. Never publish from a directory or repack the tarball.
 2. On the exact checkout, verify the tarball against the approved Draft
-   checksum (not a hash supplied by the download under test):
+   checksum (not a hash supplied by the download under test). In a trusted
+   staging directory, redirect the regular file directly. The verifier takes
+   no filename argument and rejects pipes and terminals. Repacking with
+   another toolchain can change gzip bytes even if the payload is unchanged:
 
    ```sh
-   python scripts/pack_dsh_bundle.py --verify-archive "$TGZ" "$APPROVED_SHA256"
+   test -f "$TGZ" && test ! -L "$TGZ" &&
+     python scripts/pack_dsh_bundle.py --verify-archive "$APPROVED_SHA256" < "$TGZ"
    ```
 
 3. npm publication requires separate maintainer authorization for those exact

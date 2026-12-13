@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -214,7 +215,7 @@ def test_dsh_direct_source_pack_fails_before_creating_an_archive(tmp_path):
     assert not list(tmp_path.glob("*.tgz"))
 
 
-@pytest.mark.parametrize("condition", ["approved", "missing-native", "different-digest", "large", "expanded", "directory"])
+@pytest.mark.parametrize("condition", ["approved", "missing-native", "different-digest", "large", "expanded", "non-file"])
 def test_verify_dsh_archive_checks_approved_bytes_and_reviewed_payload(
     tmp_path, monkeypatch, capsys, condition,
 ):
@@ -234,17 +235,42 @@ def test_verify_dsh_archive_checks_approved_bytes_and_reviewed_payload(
         verifier.ARCHIVE_LIMIT = len(data) - 1
     if condition == "expanded":
         verifier.EXPANDED_LIMIT = 32
-    target = tmp_path if condition == "directory" else archive
-    monkeypatch.setattr(sys, "argv", ["pack_dsh_bundle.py", "--verify-archive", str(target), approved])
-    if condition == "approved":
-        verifier.main()
-        assert json.loads(capsys.readouterr().out) == {"archive": str(archive), "sha256": approved}
-    else:
-        with pytest.raises(SystemExit) as error:
+    monkeypatch.setattr(sys, "argv", ["pack_dsh_bundle.py", "--verify-archive", approved])
+    with open(os.devnull if condition == "non-file" else archive, "r", encoding="utf-8") as stream:
+        monkeypatch.setattr(sys, "stdin", stream)
+        if condition == "approved":
             verifier.main()
-        assert error.value.code == 2
-        captured = capsys.readouterr()
-        assert not captured.out
-        if condition == "expanded":
-            assert "Expanded bundle archive exceeds size limit" in captured.err
+            assert json.loads(capsys.readouterr().out) == {"sha256": approved}
+        else:
+            with pytest.raises(SystemExit) as error:
+                verifier.main()
+            assert error.value.code == 2
+            captured = capsys.readouterr()
+            assert not captured.out
+            if condition == "expanded":
+                assert "Expanded bundle archive exceeds size limit" in captured.err
+            if condition == "non-file":
+                assert "regular file" in captured.err
     assert archive.read_bytes() == data
+
+
+def test_dsh_verify_cli_takes_a_digest_not_a_path(tmp_path):
+    module = load("pack_dsh_bundle")
+    archive = tmp_path / "approved.tgz"
+    write_archive(archive, module, SCRIPTS["pack_dsh_bundle"]["source"], None)
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    command = [sys.executable, str(ROOT / "scripts/pack_dsh_bundle.py"), "--verify-archive"]
+    with archive.open("rb") as stream:
+        stream.seek(1)  # The child must verify the whole file, not just the unread suffix.
+        result = subprocess.run([*command, digest], stdin=stream, capture_output=True, timeout=20)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {"sha256": digest}
+    rejected = subprocess.run([*command, str(archive), digest], stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=20)
+    assert rejected.returncode == 2
+    assert not rejected.stdout
+
+
+def test_dsh_internal_archive_path_must_be_a_regular_file(tmp_path):
+    with pytest.raises(ValueError, match="regular file"):
+        load("pack_dsh_bundle").inspect(tmp_path, SCRIPTS["pack_dsh_bundle"]["source"])
