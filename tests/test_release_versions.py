@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+BLOCKED_DSH_BUNDLE = "0.2.0-rc.6"
 
 
 def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
@@ -137,6 +138,27 @@ def test_current_workbuddy_and_dsh_instructions_track_project_version():
     assert f"| Runtime | {runtime_version} |" in architecture
 
 
+@pytest.mark.parametrize("relative", [
+    "README.md", "README.zh-CN.md",
+    "docs/dsh-integration.md", "docs/dsh-integration.zh-CN.md",
+    "integrations/dsh/README.md", "integrations/dsh/bundle/README.md",
+])
+def test_dsh_incomplete_npm_bundle_is_not_an_install_target(relative):
+    """Reject instructions for the missing-module archive, including aliases."""
+    contents = (ROOT / relative).read_text(encoding="utf-8")
+    package = "@cnkang/qdrant-memory-dsh-bundle"
+    current = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text())["version"]
+    if current == BLOCKED_DSH_BUNDLE:
+        assert "BLOCKED" in contents and "native/index.js" in contents
+        assert f"{package}@{BLOCKED_DSH_BUNDLE}" in contents
+    assert not re.search(
+        rf"dsh plugin [^\n]* (?:add|update) {re.escape(package)}"
+        rf"(?:@(?:{re.escape(BLOCKED_DSH_BUNDLE)}|latest|next))?(?:\s|$)",
+        contents,
+    )
+    assert f"qdrant-memory-dsh-bundle-{BLOCKED_DSH_BUNDLE}.tgz" not in contents
+
+
 def test_dsh_documented_install_commands_match_pinned_bundle():
     """Keep each documented DSH install command tied to the prepared launcher."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
@@ -161,6 +183,10 @@ def test_dsh_documented_install_commands_match_pinned_bundle():
         "integrations/dsh/bundle/README.md",
     ):
         contents = (ROOT / relative).read_text(encoding="utf-8")
+        if bundle["version"] == BLOCKED_DSH_BUNDLE:
+            assert launcher["version"] in contents, relative
+            assert " prepare dsh" not in contents, relative
+            continue
         assert (
             f"@cnkang/qdrant-memory-launcher@{launcher['version']} prepare dsh"
             in contents
@@ -205,6 +231,10 @@ def test_dsh_tarball_fallback_uses_the_npm_registry():
         "integrations/dsh/bundle/README.md",
     ):
         contents = (ROOT / relative).read_text(encoding="utf-8")
+        if version == BLOCKED_DSH_BUNDLE:
+            assert tarball not in contents, relative
+            assert "dist.tarball" not in contents, relative
+            continue
         assert tarball in contents, relative
         assert "dist.tarball dist.integrity" in contents, relative
         assert "repository release" not in contents.lower(), relative

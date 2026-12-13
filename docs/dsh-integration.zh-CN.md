@@ -7,66 +7,19 @@
 
 [English](dsh-integration.md) · [验证范围](dsh-validation.md)
 
-## 安装 Bundle（托管 CPU）
+## 托管 Bundle：暂停安装
 
-纯配置 Bundle 通过官方 `@deepseek-ai/dsh-mcp-client` 连接已发布的托管启动器。
-需要 Node.js（DSH 本身依赖），不需要系统 Python、uvx、Ollama 或 Qdrant Server。
+**BLOCKED：请勿安装或更新到 npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`。**
+公开压缩包缺少 `native/index.js`。入口在选择运行模式前就会导入此文件，
+因此即使默认的 Legacy 模式也无法加载。换镜像、直接安装同一压缩包或准备
+launcher `0.1.0-rc.15` 都无法补齐文件。新版本通过独立验证前，请勿使用
+未固定版本的安装命令、`latest` 或 `next`。
 
-准备后端前先选择 Bundle。已发布的 `0.2.0-rc.6` 预发布版要求 Node.js 24.9 或更新版本，
-并使用 launcher `0.1.0-rc.15` 与 Runtime 0.7.3。较旧的 Host 应继续使用 Bundle
-`0.1.6`，它配套 launcher `0.1.0-rc.8` 和 Runtime 0.6.0。不要用一个 launcher
-准备后端后再安装另一版本的 Bundle。
+保留现有可用安装及数据。不要为绕过此问题降级、切换提供方或迁移 profile。
 
-较旧 Host 请使用匹配的准备和安装命令：
-
-```sh
-npx -y @cnkang/qdrant-memory-launcher@0.1.0-rc.8 prepare dsh
-dsh plugin --profile <name> add @cnkang/qdrant-memory-dsh-bundle@0.1.6
-```
-
-对于已发布的预发布版，请先准备共享后端：
-
-```sh
-npx -y @cnkang/qdrant-memory-launcher@0.1.0-rc.15 prepare dsh
-```
-
-等待输出 `{"ready":true,"host":"dsh"}`。准备过程会下载私有 Python 环境、固定版本的
-Runtime wheel 和经过校验的 CPU 嵌入模型，可能需要数分钟并需要网络。然后把 Bundle
-安装到一个 profile：
-
-```sh
-dsh plugin --profile <name> add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6
-```
-
-若所用 npm 镜像尚未同步该包，请通过 npm 公共 Registry 解析 tarball 和完整性元数据。
-下面两个环境变量会同时覆盖默认 registry 和 `@cnkang` scope registry：
-
-```sh
-env \
-  npm_config_registry=https://registry.npmjs.org \
-  'npm_config_@cnkang:registry=https://registry.npmjs.org' \
-  npm view @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6 dist.tarball dist.integrity --json
-```
-
-下载 `dist.tarball`，用 `dist.integrity` 校验实际字节，再用文件路径安装：
-
-```sh
-dsh plugin --profile <name> add ./qdrant-memory-dsh-bundle-0.2.0-rc.6.tgz
-```
-
-官方 tarball 为
-`https://registry.npmjs.org/@cnkang/qdrant-memory-dsh-bundle/-/qdrant-memory-dsh-bundle-0.2.0-rc.6.tgz`。
-这是 Registry 备用路径，不是完全离线准备：launcher 准备与模型下载仍可能需要网络。
-不启动即可先验证层：
-
-```sh
-dsh --profile <name> --dump-config
-```
-
-DSH 会先运行临时探测进程，再启动常驻连接。探测进程不会执行安装或下载模型；
-准备始终是上面的显式步骤。后端就绪前，工具会明确提示没有执行任何操作，
-写入不会被排队。DSH 的数据目录（`<managed-root>/profiles/dsh/local`）与 WorkBuddy、
-Hermes 相互独立。更新、卸载与恢复说明见 [Bundle 说明](../integrations/dsh/bundle/README.md)。
+如已另行授权配置显式工具，可参阅下方 Python/uvx overlay 方案。
+它不提供原生自动记忆。不要在同一 profile 同时启用 overlay 和 Bundle。
+现有安装的恢复方法见 [Bundle 说明](../integrations/dsh/bundle/README.md)。
 
 ## 原生生命周期适配器（未发布预览）
 
@@ -76,7 +29,7 @@ Hermes 相互独立。更新、卸载与恢复说明见 [Bundle 说明](../integ
 `auto_recall.enabled` 和 `memory_injection.enabled`。
 
 该适配器针对 `@deepseek-ai/dsh@0.2.2-rc.1`，要求 Runtime 0.6.2 或更高版本提供失败操作的 receipt 级恢复。Runtime 0.7.3 已公开发布到 PyPI，但原生适配器包仍为 private，真实模型和 GUI 验收也未完成。
-上方 Bundle 仍在发布验收中。下方 Python/uvx overlay 使用已发布的 MCP 0.3.7。
+上方已发布的 Bundle 无法加载。下方 Python/uvx overlay 使用已发布的 MCP 0.3.7。
 原生包尚未发布，也没有真实模型或 GUI 验收结论。详见
 [原生设计与支持状态](dsh-native/design.md)。配置、回退和验证边界见
 [英文设置指南](../integrations/dsh/native/README.md)、

@@ -1,19 +1,25 @@
 """Build and inspect the DSH bundle archive without publishing it."""
 
 import argparse
+import gzip
 import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import tarfile
 import tempfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_JSON = "package.json"
 FILES = {PACKAGE_JSON, "cordis.patch.yml", "README.md", "LICENSE", "index.js", "native/index.js"}
 PAYLOAD_LIMIT = 1024 * 1024
+ARCHIVE_LIMIT = 4 * 1024 * 1024
+# Six bounded files plus tar headers, padding and metadata.
+EXPANDED_LIMIT = 8 * 1024 * 1024
 
 
 def bounded_bytes(source, name):
@@ -43,9 +49,29 @@ def payload_path(source, name):
     return path
 
 
-def inspect(archive, source):
+def archive_bytes(archive, expected_sha256):
+    """Bound compressed and expanded bytes before parsing any tar metadata."""
+    if archive.is_symlink() or not archive.is_file():
+        raise ValueError("Bundle archive must be a regular file without symlinks")
+    with archive.open("rb") as stream:
+        data = stream.read(ARCHIVE_LIMIT + 1)
+    if len(data) > ARCHIVE_LIMIT:
+        raise ValueError("Bundle archive exceeds size limit")
+    digest = hashlib.sha256(data).hexdigest()
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise ValueError("Bundle archive differs from approved SHA-256")
+    # Verify the very bytes we hashed, not a second read of a replaceable path.
+    with gzip.GzipFile(fileobj=io.BytesIO(data), mode="rb") as stream:
+        expanded = stream.read(EXPANDED_LIMIT + 1)
+    if len(expanded) > EXPANDED_LIMIT:
+        raise ValueError("Expanded bundle archive exceeds size limit")
+    return expanded, digest
+
+
+def inspect(archive, source, *, expected_sha256=None):
     """Require the exact reviewed payload and a valid dsh.bundle manifest."""
-    with tarfile.open(archive, "r:gz") as package:
+    expanded, digest = archive_bytes(archive, expected_sha256)
+    with tarfile.open(fileobj=io.BytesIO(expanded), mode="r:") as package:
         members = package.getmembers()
         expected = {"package/" + name for name in FILES}
         if len(members) != len(expected) or {m.name for m in members} != expected:
@@ -71,7 +97,7 @@ def inspect(archive, source):
     validate_identity(meta)
     if meta.get('main') != './index.js' or meta.get('imports') != {'#qdrant-native': './native/index.js'}:
         raise ValueError('Unexpected bundle Host module')
-    return hashlib.sha256(archive.read_bytes()).hexdigest()
+    return digest
 
 
 def normalize(report):
@@ -87,9 +113,20 @@ def normalize(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", required=True, type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output-dir", type=Path)
+    mode.add_argument("--verify-archive", nargs=2, metavar=("TGZ", "APPROVED_SHA256"),
+                      help="Check an existing archive against the approved digest and this checkout")
     args = parser.parse_args()
     source = ROOT / "integrations/dsh/bundle"
+    if args.verify_archive:
+        filename, approved = args.verify_archive
+        try:
+            digest = inspect(Path(filename), source, expected_sha256=approved)
+        except (ValueError, OSError, EOFError, zlib.error, tarfile.TarError) as error:
+            parser.error(str(error))
+        print(json.dumps({"archive": filename, "sha256": digest}))
+        return
     output = args.output_dir.absolute()
     if output.is_relative_to(ROOT) and output != ROOT / "dist/dsh-bundle":
         raise ValueError("Repository output must be dist/dsh-bundle")

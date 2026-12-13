@@ -1,8 +1,11 @@
 """The npm pack steps keep their output policy and identity checks."""
 
+import hashlib
 import importlib.util
 import io
 import json
+import shutil
+import subprocess
 import sys
 import tarfile
 from pathlib import Path
@@ -196,3 +199,52 @@ def test_main_keeps_in_repository_outputs_at_the_reviewed_path(name, tmp_path, m
                         [name + ".py", "--output-dir", str(tmp_path / script["output"])])
     with pytest.raises(ValueError):
         module.main()
+
+
+def test_dsh_direct_source_pack_fails_before_creating_an_archive(tmp_path):
+    npm = shutil.which("npm")
+    if not npm:
+        pytest.skip("npm is needed to exercise prepack")
+    result = subprocess.run(
+        [npm, "pack", "--offline", "--ignore-scripts=false", "--pack-destination", str(tmp_path)],
+        cwd=SCRIPTS["pack_dsh_bundle"]["source"], capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode != 0
+    assert "scripts/pack_dsh_bundle.py" in result.stdout + result.stderr
+    assert not list(tmp_path.glob("*.tgz"))
+
+
+@pytest.mark.parametrize("condition", ["approved", "missing-native", "different-digest", "large", "expanded", "directory"])
+def test_verify_dsh_archive_checks_approved_bytes_and_reviewed_payload(
+    tmp_path, monkeypatch, capsys, condition,
+):
+    module = load("pack_dsh_bundle")
+    archive = tmp_path / "artifact.tgz"
+    source = SCRIPTS["pack_dsh_bundle"]["source"]
+    if condition == "missing-native":
+        # Model a raw source pack even if its own integrity metadata matches.
+        monkeypatch.setattr(module, "FILES", module.FILES - {"native/index.js"})
+    write_archive(archive, module, source, None)
+    verifier = load("pack_dsh_bundle")
+    data = archive.read_bytes()
+    approved = hashlib.sha256(data).hexdigest()
+    if condition == "different-digest":
+        approved = "0" * 64
+    if condition == "large":
+        verifier.ARCHIVE_LIMIT = len(data) - 1
+    if condition == "expanded":
+        verifier.EXPANDED_LIMIT = 32
+    target = tmp_path if condition == "directory" else archive
+    monkeypatch.setattr(sys, "argv", ["pack_dsh_bundle.py", "--verify-archive", str(target), approved])
+    if condition == "approved":
+        verifier.main()
+        assert json.loads(capsys.readouterr().out) == {"archive": str(archive), "sha256": approved}
+    else:
+        with pytest.raises(SystemExit) as error:
+            verifier.main()
+        assert error.value.code == 2
+        captured = capsys.readouterr()
+        assert not captured.out
+        if condition == "expanded":
+            assert "Expanded bundle archive exceeds size limit" in captured.err
+    assert archive.read_bytes() == data

@@ -4,6 +4,9 @@
   "type": "module",
   "description": "DSH Qdrant Memory: legacy MCP tools and opt-in unified Owner lifecycle",
   "main": "./index.js",
+  "scripts": {
+    "prepack": "node -e \"console.error('Do not pack the DSH source directory. Use scripts/pack_dsh_bundle.py at the repository root.'); process.exit(1)\""
+  },
   "imports": {
     "#qdrant-native": "./native/index.js"
   },

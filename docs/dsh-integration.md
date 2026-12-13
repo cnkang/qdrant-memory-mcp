@@ -9,74 +9,22 @@ every conversation.
 
 [中文](dsh-integration.zh-CN.md) · [Validation and limitations](dsh-validation.md)
 
-## Install the Bundle (managed CPU)
+## Managed Bundle: installation blocked
 
-The configuration-only Bundle connects the public launcher through the
-official `@deepseek-ai/dsh-mcp-client`. It needs Node.js (which DSH already
-uses) and no system Python, uvx, Ollama or Qdrant Server.
+**BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`.**
+The registry archive lacks `native/index.js`. The entry point imports this module
+before selecting a mode, so even the default Legacy mode fails to load.
+Changing mirrors, installing the same tarball or preparing launcher
+`0.1.0-rc.15` cannot fix missing files. Avoid unpinned installs, `latest`
+and `next` until a new version is independently verified.
 
-Choose the Bundle before preparing the backend. The published `0.2.0-rc.6`
-prerelease requires Node.js 24.9 or newer and uses launcher `0.1.0-rc.15` with Runtime
-0.7.3. Older Hosts should stay on Bundle `0.1.6`, which uses launcher
-`0.1.0-rc.8` and Runtime 0.6.0. Do not prepare with one launcher and install
-the other Bundle.
+Keep working installations and their data in place. Do not downgrade, change
+providers or migrate a profile to work around this packaging issue.
 
-For an older Host, run the matching preparation and install commands:
-
-```sh
-npx -y @cnkang/qdrant-memory-launcher@0.1.0-rc.8 prepare dsh
-dsh plugin --profile <name> add @cnkang/qdrant-memory-dsh-bundle@0.1.6
-```
-
-For the published prerelease, prepare the shared backend first:
-
-```sh
-npx -y @cnkang/qdrant-memory-launcher@0.1.0-rc.15 prepare dsh
-```
-
-Wait for `{"ready":true,"host":"dsh"}`. Preparation downloads the private
-Python environment, the pinned Runtime wheel and a verified CPU embedding
-model. It can take several minutes and needs network access. Then install the
-Bundle into one profile:
-
-```sh
-dsh plugin --profile <name> add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6
-```
-
-If your npm mirror has not served the package yet, resolve the exact tarball
-and integrity metadata from the public registry. These environment overrides
-bypass both the default registry and the `@cnkang` scope registry:
-
-```sh
-env \
-  npm_config_registry=https://registry.npmjs.org \
-  'npm_config_@cnkang:registry=https://registry.npmjs.org' \
-  npm view @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6 dist.tarball dist.integrity --json
-```
-
-Download `dist.tarball`, verify the downloaded bytes against `dist.integrity`,
-then install the local file:
-
-```sh
-dsh plugin --profile <name> add ./qdrant-memory-dsh-bundle-0.2.0-rc.6.tgz
-```
-
-The official tarball is
-`https://registry.npmjs.org/@cnkang/qdrant-memory-dsh-bundle/-/qdrant-memory-dsh-bundle-0.2.0-rc.6.tgz`.
-This is a registry fallback, not an offline setup: launcher preparation and
-model download can still need network access. Verify the layer without booting:
-
-```sh
-dsh --profile <name> --dump-config
-```
-
-DSH starts a temporary probe before the persistent connection. The probe never
-runs installation or model downloads. Preparation is always the explicit step
-above. Until the backend is ready, tools report that no operation occurred.
-Writes are never queued. The DSH profile
-(`<managed-root>/profiles/dsh/local`) is separate from WorkBuddy and Hermes
-profiles. See the [Bundle README](../integrations/dsh/bundle/README.md) for
-update, uninstall and recovery details.
+For a separately authorized explicit-tool setup, see the Python/uvx overlay
+below. It does not provide native automatic memory. Never enable the overlay
+alongside the Bundle in one profile. See the [Bundle README](../integrations/dsh/bundle/README.md)
+for recovery of existing installations.
 
 ## Native lifecycle adapter (unreleased preview)
 
@@ -89,7 +37,7 @@ Python Owner. All three switches default to `false`. Recall requires both
 This adapter targets `@deepseek-ai/dsh@0.2.2-rc.1` and requires Runtime 0.6.2
 or newer for receipt-scoped recovery of failed operations. Runtime 0.7.3 is
 published on PyPI, but the native adapter package remains private and real-model
-or GUI acceptance is incomplete. The Bundle above is under release validation.
+or GUI acceptance is incomplete. The published Bundle above cannot load.
 The Python/uvx overlay below uses the published MCP 0.3.7 package.
 See [native design and support status](dsh-native/design.md).
 See the [English setup guide](../integrations/dsh/native/README.md),

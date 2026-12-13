@@ -27,7 +27,7 @@ MCP 0.3.7 已发布到 PyPI 和 MCP Registry。客户端应使用精确参数前
 |---|---|---|
 | [稳定 stdio MCP](docs/quickstart.zh-CN.md) | PyPI `qdrant-memory-mcp==0.3.7`，Runtime 0.7.3 | 已发布到 PyPI 和 MCP Registry；发布验收使用隔离 profile 和确定性 embedding fixture，不代表所有真实模型/Provider 组合均已验收 |
 | [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 候选版 0.1.4；MCP 0.3.5、Runtime 0.7.1（`cc5cac025f5d18afb5c698b2b5db444e30fc240e`）、Skill 0.4.6（`2cb0b4d61ba2aae9a04c9eaf571f804918e151ce`） | 尚未提交公共插件目录；有官方 Codex CLI 检查，Desktop GUI 与原生记忆接管另行验证 |
-| [DSH Bundle](docs/dsh-integration.zh-CN.md) | 已公开发布 npm 预发布版 `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`；DSH 0.2.2-rc.1、launcher 0.1.0-rc.15、Runtime 0.7.3 | 真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
+| [DSH Bundle](docs/dsh-integration.zh-CN.md) | **BLOCKED：请勿安装或更新** npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`（缺少 `native/index.js`）；DSH 0.2.2-rc.1、launcher 0.1.0-rc.15、Runtime 0.7.3 | 真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`；launcher 0.1.0-rc.10、Runtime 0.6.2、Skill 0.4.4 | 精确 tag 打包与协议门禁通过；Marketplace GUI 导入、干净机器配置和完整重启仍未验证 |
 
 宿主适配包各自独立版本。候选版或可从 npm 安装不等于真实模型、Cloud、Desktop 或市场验收完成；选择前请读各自宿主指南和证据。
@@ -63,12 +63,12 @@ Skill 仅提供可选指导，不是运行依赖。Hermes 的自动提取和 pre
 | Hermes | 是 | 是（通过 standalone） | 是 | 是 | 可选 | 是 | 真实宿主测试 |
 | OpenCode | 否 | 是 | 否 | 否 | 通过 Owner | 是 | 真实宿主测试（双设备） |
 | Pi | 否 | 是（扩展） | 可选适配器 | 可选适配器 | 通过 Owner | 是 | 真实宿主测试 |
-| DeepSeek Harness | 否（生命周期适配器） | 是（DSH bundle） | 可选预览 | 可选预览 | 通过 Owner | 是 | Bundle 0.2.0-rc.6 已发布到 npm；真实模型/Cloud/Desktop 验收未完成 |
+| DeepSeek Harness | 否（生命周期适配器） | 是（Python overlay） | 可选预览 | 可选预览 | 通过 Owner | 是 | npm Bundle 0.2.0-rc.6 无法加载；真实模型/Cloud/Desktop 验收未完成 |
 | WorkBuddy | 否 | 是（connector） | 否 | 否 | 通过 Owner | 是 | Connector 0.2.6 打包/协议通过；GUI Marketplace、干净机器和重启未验证 |
 | Codex | 否 | 是 | 否 | 否 | 通过 Owner | 是 | 候选版 0.1.4；官方 CLI 已测，尚未提交公共目录 |
 | VS Code Copilot | 否 | 是（四个 MCP 工具） | 否 | 否 | 通过 Owner | 是 | [CI 配置/协议 PASS](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/44061227907)；Copilot CLI 1.0.112 PASS；VS Code 1.146.0 Copilot 桌面新增/重启召回 PASS；GitHub Registry 一键安装 NOT VERIFIED |
 
-本分发不对任何 MCP 宿主自动提取对话。自动捕获与召回需要原生 Provider 或生命周期适配器。DSH 自动功能为可选启用；npm 预发布包可安装，但真实模型/Cloud 与 Desktop GUI 验收仍待完成。
+本分发不对任何 MCP 宿主自动提取对话。自动捕获与召回需要原生 Provider 或生命周期适配器。DSH 自动功能为可选预览，不包含在 Python overlay 中。真实模型/Cloud 与 Desktop GUI 验收仍待完成。
 已测试的 CLI、源码修订和模型提供方见 [Codex 验证记录](docs/codex-plugin-verification.md)；
 桌面 GUI 与原生记忆接管需要分别验证。
 
@@ -171,6 +171,6 @@ WorkBuddy 请使用[连接器说明](integrations/workbuddy/README.md)，DSH 请
 [中文接入指南](docs/dsh-integration.zh-CN.md)。两者复用同一套 Runtime、四个 MCP
 工具和权威 Skill，提供明确的记忆操作。已发布的[托管启动器](integrations/managed/README.md)
 可通过 Node.js 准备私有 Python 环境、Runtime 与 CPU 模型，托管路线不需要系统
-Python、uvx 或 Ollama。DSH Bundle 以 `@cnkang/qdrant-memory-dsh-bundle` 分发。
+Python、uvx 或 Ollama。DSH npm Bundle 暂不可用，Python/uvx overlay 需要单独配置。
 Hermes 原有 profile 和默认配置保持不变。详见[架构与版本矩阵](docs/cross-harness-architecture.md)
 和[验证范围](docs/dsh-validation.md)。
