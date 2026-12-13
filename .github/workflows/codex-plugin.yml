@@ -28,6 +28,7 @@ on:
         type: choice
         options:
           - '0.170.0'
+          - '0.177.4'
           - '0.167.2'
           - '0.165.0'
 permissions:
@@ -255,7 +256,7 @@ jobs:
             *) echo "::error::python_version must be 3.11 or 3.14"; exit 1 ;;
           esac
           case "$CODEX_CLI_VERSION" in
-            0.170.0|0.167.2|0.165.0) ;;
+            0.170.0|0.177.4|0.167.2|0.165.0) ;;
             *) echo "::error::codex_cli_version must select a checked-in dependency lock"; exit 1 ;;
           esac
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
