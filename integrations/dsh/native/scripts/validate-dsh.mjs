@@ -8,4 +8,4 @@ const packageJson = JSON.parse(readFileSync(
   'utf8',
 ))
 const version = packageJson.version
-assert.equal(version, '0.2.2-rc.5', 'the native validation lane must use DSH 0.2.2-rc.5')
+assert.equal(version, '0.3.0-rc.1', 'the native validation lane must use DSH 0.3.0-rc.1')

@@ -9,7 +9,7 @@ export const inject = ['agents', 'llm', 'sessionQuery', 'sessions']
 
 export const CANDIDATE_SCHEMA = 'qdrant-memory/extraction-v1'
 const RETRYABLE_OWNER_EVENT_STATUSES = new Set(['ACCEPTED', 'PENDING', 'FAILED'])
-export const SUPPORTED_DSH_RELEASE = '0.2.2-rc.5'
+export const SUPPORTED_DSH_RELEASE = '0.3.0-rc.1'
 /** Session plugin record carrying the last durably captured turn number. */
 export const RECOVERY_PROGRESS_RECORD = 'plugin:qdrant-memory/recovery-progress'
 
@@ -616,7 +616,10 @@ async function retryRequest(request, signal) {
  * closed for its lifetime rather than guessing a consent boundary.
  */
 async function resolveCaptureBoundary(ctx, config, agent, id, activationSeq, controller, lifetimeSignal) {
-  if (!config.auto_capture.enabled && typeof agent.session.append !== 'function') return Infinity
+  // A missing offset or write interface cannot establish consent. Do not
+  // substitute zero; that could include an already stored conversation.
+  if (!Number.isSafeInteger(activationSeq) || activationSeq < 0
+    || typeof agent.session.append !== 'function') return Infinity
   const timeout = new AbortController()
   const deadline = Date.now() + config.auto_capture.timeout_ms
   const timer = setTimeout(
@@ -626,7 +629,7 @@ async function resolveCaptureBoundary(ctx, config, agent, id, activationSeq, con
   const signal = AbortSignal.any([controller.signal, lifetimeSignal, timeout.signal])
   try {
     let previous
-    if (activationSeq > 0 || typeof agent.session.append !== 'function') {
+    if (activationSeq > 0) {
       if (await awaitDurableFlush(ctx, agent, signal, deadline, timeout.signal) !== true) {
         safeLog(ctx, 'warn', 'Qdrant Memory capture boundary is unavailable; automatic capture is disabled for this agent.')
         return Infinity
@@ -642,10 +645,10 @@ async function resolveCaptureBoundary(ctx, config, agent, id, activationSeq, con
     const enabled = config.auto_capture.enabled
     const afterSeq = enabled && previous?.data.enabled === true
       ? previous.data.after_seq : activationSeq
-    if (!Number.isInteger(afterSeq) || afterSeq < 0) return Infinity
-    if (typeof agent.session.append === 'function' && previous?.data.enabled !== enabled) {
+    if (!Number.isSafeInteger(afterSeq) || afterSeq < 0 || afterSeq > activationSeq) return Infinity
+    if (previous?.data.enabled !== enabled) {
       const { appendPluginRecord } = await awaitWithSignal(
-        () => import('@deepseek-ai/dsh-session'), signal, 'Qdrant Memory capture marker write was cancelled',
+        () => import('@deepseek-ai/dsh-session-store'), signal, 'Qdrant Memory capture marker write was cancelled',
       )
       if (signal.aborted) return Infinity
       appendPluginRecord(agent.session, 'plugin:qdrant-memory/capture-state', {
@@ -826,7 +829,7 @@ export function apply(ctx, config, runtimeRequest = runRuntimeRequest) {
     agentLifetimes.set(agent, controller)
     // Capture the activation position synchronously, before the Host can start
     // a new turn. The marker is metadata, never a model-visible message.
-    const activationSeq = Number.isInteger(agent.session.seq) ? agent.session.seq : 0
+    const activationSeq = agent.session.seq
     const boundary = resolveCaptureBoundary(ctx, config, agent, id, activationSeq, controller, lifetime.signal).catch(() => {
       safeLog(ctx, 'warn', 'Qdrant Memory activation watermark is unavailable; automatic capture is disabled for this agent.')
       return Infinity
@@ -1019,9 +1022,11 @@ export function apply(ctx, config, runtimeRequest = runRuntimeRequest) {
     // it on every resume would only repeat the same empty extraction.
     if (!turn) return true
     const boundary = await captureBoundaries.get(agent)
-    if (!Number.isFinite(boundary)) return false
+    if (stopped() || !Number.isFinite(boundary)) return false
+    const inherited = session.inheritedEventCount
+    if (!Number.isSafeInteger(inherited) || inherited < 0) return false
     const start = events.find((event) => event.type === 'turn/start' && event.data?.turn === turnNumber)
-    if (!start || start.seq < boundary) return true
+    if (!Number.isSafeInteger(start?.seq) || start.seq < Math.max(boundary, inherited)) return true
     metrics.capture_turns_eligible += 1
 
     const status = await retryRequest(
@@ -1105,7 +1110,7 @@ export function apply(ctx, config, runtimeRequest = runRuntimeRequest) {
     const signal = AbortSignal.any([lifetime.signal, queue.controller.signal, queue.agentSignal])
     try {
       const { appendPluginRecord } = await awaitWithSignal(
-        () => import('@deepseek-ai/dsh-session'), signal, 'Qdrant Memory progress write was cancelled',
+        () => import('@deepseek-ai/dsh-session-store'), signal, 'Qdrant Memory progress write was cancelled',
       )
       if (disposed || signal.aborted || activeAgents.get(sessionId) !== queue.agent
         || !recoveryReady.has(queue.agent)) return
@@ -1271,9 +1276,12 @@ export function apply(ctx, config, runtimeRequest = runRuntimeRequest) {
       const boundary = await captureBoundaries.get(agent)
       const resolvedTurn = latestResolvedTurn(snapshot, id)
       durableProgress.set(id, Math.max(durableProgress.get(id) ?? -1, resolvedTurn))
-      const eligible = snapshot.events.filter((event) => Number.isInteger(event?.seq)
-        && (!Number.isInteger(session.inheritedEventCount) || event.seq > session.inheritedEventCount)
-        && event.seq >= boundary)
+      // SessionLogOffset is an exclusive inherited cut in DSH 0.3.
+      // Missing or malformed fork metadata must not widen automatic capture.
+      const inherited = session.inheritedEventCount
+      if (!Number.isSafeInteger(inherited) || inherited < 0) return
+      const eligible = snapshot.events.filter((event) => Number.isSafeInteger(event?.seq)
+        && event.seq >= inherited && event.seq >= boundary)
       const turns = eligible
         .filter((event) => event.type === 'turn/end' && event.data?.reason?.kind === 'completed')
         .map((event) => event.data.turn)
