@@ -69,6 +69,8 @@ def test_dsh_native_bundle_pins_release_and_keeps_automation_disabled():
     assert ci_package['overrides'] == {
         '@deepseek-ai/libreoffice-kit': {'fflate': '0.8.3'},
         '@modelcontextprotocol/client': '2.3.0',
+        '@deepseek-ai/dsh-cua-mcp@0.3.0-rc.1': {'@modelcontextprotocol/server': '2.3.0'},
+        '@deepseek-ai/dsh-upstream-skills@0.3.0-rc.1': {'tar': '8.1.8'},
         'cross-spawn': '7.1.2',
         'undici': '8.12.3',
         'ws': '8.23.1',

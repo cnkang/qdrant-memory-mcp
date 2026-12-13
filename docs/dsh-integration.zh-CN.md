@@ -28,7 +28,7 @@ launcher `0.1.0-rc.15` 都无法补齐文件。新版本通过独立验证前，
 再把候选交给现有 Python Owner。三个开关默认都为 `false`。召回需要同时启用
 `auto_recall.enabled` 和 `memory_injection.enabled`。
 
-候选源码仅针对 `@deepseek-ai/dsh@0.2.2-rc.5`，要求 Runtime 0.6.2 或更高版本提供失败操作的 receipt 级恢复。Runtime 0.7.3 已公开发布到 PyPI，但原生适配器包仍为 private，真实模型和 GUI 验收也未完成。暂不支持 DSH `0.3.0-rc.1`。修正后的公开 Bundle 必须另行授权并使用新版本号。
+候选源码仅针对 `@deepseek-ai/dsh@0.3.0-rc.1`，要求 Runtime 0.6.2 或更高版本提供失败操作的 receipt 级恢复。Runtime 0.7.3 已公开发布到 PyPI，但原生适配器包仍为 private，真实模型和 GUI 验收也未完成。此处仅验证该 0.3 预览版源码，不代表公开发行包已支持。修正后的公开 Bundle 必须另行授权并使用新版本号。
 上方已发布的 Bundle 无法加载。下方 Python/uvx overlay 使用已发布的 MCP 0.3.7。
 原生包尚未发布，也没有真实模型或 GUI 验收结论。详见
 [原生设计与支持状态](dsh-native/design.md)。配置、回退和验证边界见
