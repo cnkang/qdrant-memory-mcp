@@ -264,12 +264,28 @@ jobs:
             .scratch/canonical-skills/tests/test_shared_memory_mcp.py --junitxml=existing-hosts-results.xml
       - name: Reject skipped existing-host acceptance
         run: python .scratch/canonical-skills/scripts/check_test_report.py existing-hosts-results.xml --minimum-tests 3
+      # Retain the canonical Skill and tests, not their historical vulnerable npm tree.
+      - name: Check out the security-fixed Pi 1.1.0 test manifests only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: cnkang/skills
+          ref: e87aeb1f9157970caca21c147b6a68bfa49f0453
+          path: .scratch/pi-deps
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tests/agent-hosts/pi/package.json
+            tests/agent-hosts/pi/package-lock.json
+          persist-credentials: false
       - name: Install locked Pi SDK Skill acceptance
-        run: npm ci --prefix .scratch/canonical-skills/tests/agent-hosts/pi --ignore-scripts --no-audit --no-fund
+        run: |
+          npm ci --prefix .scratch/pi-deps/tests/agent-hosts/pi --ignore-scripts --no-audit --no-fund
+          mv .scratch/pi-deps/tests/agent-hosts/pi/node_modules .scratch/canonical-skills/tests/agent-hosts/pi/
       - name: Pi Skill discovery, reference loading and actual tool loop
         run: |
           mkdir -p .scratch/canonical-skills/reports
           npm test --prefix .scratch/canonical-skills/tests/agent-hosts/pi
+      - name: Reject skipped or empty Pi SDK acceptance
+        run: python .scratch/canonical-skills/scripts/check_test_report.py .scratch/canonical-skills/reports/pi-host.xml --minimum-tests 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
