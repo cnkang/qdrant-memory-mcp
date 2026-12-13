@@ -11,7 +11,7 @@ Keep working installations and their data in place. Do not downgrade, change
 providers or migrate a profile to work around this packaging issue.
 
 The following describes the source candidate, not the broken npm archive.
-Candidate `0.2.0-rc.6` retains
+The staged build retains
 Legacy MCP by default and adds explicitly selected Owner modes. It contains
 no memory engine, embeddings or Python code. The Python Runtime owns writes,
 scope, ledger and recovery. The private `native/` directory is canonical source
@@ -62,13 +62,13 @@ Only the staged build from `python scripts/pack_dsh_bundle.py --output-dir
 dist/dsh-bundle` (repository root) includes the sibling Native module.
 A direct directory pack is not a release artifact. See the
 [release verification procedure](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/publishing.md#adapter-attachments).
-A corrected public package requires a **new** version. Protected Cloud and
-Desktop acceptance remain incomplete.
+A corrected public package requires a separately authorized **new version**.
+Protected Cloud and Desktop acceptance remain incomplete.
 
 ## Requirements
 
-- DeepSeek Harness `0.2.2-rc.1`, enforced by `engines.dsh`. Earlier Hosts
-  remain on Bundle 0.1.6 until explicitly upgraded.
+- DeepSeek Harness `0.2.2-rc.5` exactly, enforced by the staged
+  `engines.dsh`. The `0.3.0-rc.1` preview is not supported.
 - Node.js 24.9.0 or newer. This is a compatibility boundary of candidate 0.2.
 - `pnpm` on `PATH` for `dsh plugin --profile <name> add`: the official DSH
   plugin manager forwards installation to pnpm.

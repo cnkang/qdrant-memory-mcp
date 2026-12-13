@@ -30,7 +30,7 @@ Both jobs reject skipped tests.
   It installs the packed Bundle through the real `dsh plugin` command.
   It runs the exact public `npx` launcher commands on Linux, macOS, and Windows.
   Tests cover the initial handshake, preparation, memory operations, and persistence.
-- DSH native adapter runs the pinned `0.2.2-rc.1` native fixtures, installs and
+- DSH native adapter runs the pinned `0.2.2-rc.5` native fixtures, installs and
   composes the plugin in a disposable profile, asserts the three default-off
   switches, removes it, and prints the pack file list on Linux, macOS, and Windows.
   It runs on every `main` push and is required by the tag release gate.
@@ -89,7 +89,8 @@ packages from `next` weekly, manually, and when relevant integration sources
 change. It runs the same acceptance tests for the real client, CLI, and Bundle.
 It rejects skipped tests and high or critical advisories.
 It retains the resolved dependency tree, generated lockfile, and audit report.
-These results show compatibility. Release checks still use exact package versions.
+A rejected incompatible Bundle can be the expected result of the probe; a green
+probe does not prove installability. Release checks still use exact package versions.
 
 To adopt a tested `next` version, update all three version pins.
 Update the committed lockfile.
@@ -105,7 +106,7 @@ It fixes the [malformed ZIP64 parser advisory](https://github.com/advisories/GHS
 Additional test-only overrides pin `cross-spawn 7.1.2` and `ws 8.23.1` for
 [Windows batch injection](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and
 [WebSocket pong exhaustion](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
-The three official DSH packages stay at `0.2.2-rc.1`.
+The three official DSH packages stay at `0.2.2-rc.5`.
 Remove these overrides after upstream packages resolve fixed transitive copies.
 Then repeat the clean installation, audit, and actual DSH acceptance tests.
 Do not use `npm audit fix --force`.
