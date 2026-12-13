@@ -272,5 +272,7 @@ def test_dsh_verify_cli_takes_a_digest_not_a_path(tmp_path):
 
 
 def test_dsh_internal_archive_path_must_be_a_regular_file(tmp_path):
+    verifier = load("pack_dsh_bundle")
+    source = SCRIPTS["pack_dsh_bundle"]["source"]
     with pytest.raises(ValueError, match="regular file"):
-        load("pack_dsh_bundle").inspect(tmp_path, SCRIPTS["pack_dsh_bundle"]["source"])
+        verifier.inspect(tmp_path, source)
