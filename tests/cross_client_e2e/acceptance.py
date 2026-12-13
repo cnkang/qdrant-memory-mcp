@@ -329,7 +329,7 @@ def test_dsh_capture_and_mcp_recall_with_scoped_https_owner(tmp_path, monkeypatc
             report = {'model': os.environ['SOAK_LLM_MODEL'] if os.environ.get('QM_DSH_CLOUD') == '1' else 'deterministic',
                       'embedding': 'deterministic-3d',
                       'dsh_process_seconds': round(dsh_seconds, 3),
-                      'runtime_version': version('hermes-plugin-qdrant-memory'), 'dsh_version': '0.2.2-rc.1',
+                      'runtime_version': version('hermes-plugin-qdrant-memory'), 'dsh_version': '0.2.2-rc.5',
                       'qdrant_client_version': version('qdrant-client'),
                       'commit_sha': os.environ.get('GITHUB_SHA', 'local checkout'),
                       'model_metrics': model_metrics,

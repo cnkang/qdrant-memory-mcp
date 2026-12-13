@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   native-contract:
-    name: DSH 0.2.2-rc.1 (${{ matrix.os }} / ${{ matrix.arch }} / node ${{ matrix.node }})
+    name: DSH 0.2.2-rc.5 (${{ matrix.os }} / ${{ matrix.arch }} / node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
