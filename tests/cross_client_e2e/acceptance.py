@@ -297,6 +297,11 @@ def test_dsh_capture_and_mcp_recall_with_scoped_https_owner(tmp_path, monkeypatc
             install_env = _minimal_child_environment(os.environ)
             install_env.update(HOME=str(tmp_path), DSH_HOME=str(tmp_path / 'packed-home'))
             cli = ROOT / '.github/ci-deps/dsh-native/node_modules/@deepseek-ai/dsh/lib/bin.js'
+            dsh_package = json.loads((cli.parents[1] / 'package.json').read_text(encoding='utf-8'))
+            dsh_version = dsh_package['version']
+            expected_dsh = json.loads((ROOT / 'integrations/dsh/bundle/package.json').read_text(encoding='utf-8'))
+            assert dsh_package['name'] == '@deepseek-ai/dsh'
+            assert dsh_version == expected_dsh['engines']['dsh'], dsh_version
             installed = subprocess.run(['node', str(cli), 'plugin', '--profile', 'packed-native', 'add', archive],
                                        cwd=ROOT, env=install_env, capture_output=True, text=True, timeout=300)
             assert installed.returncode == 0, installed.stdout + installed.stderr
@@ -329,7 +334,7 @@ def test_dsh_capture_and_mcp_recall_with_scoped_https_owner(tmp_path, monkeypatc
             report = {'model': os.environ['SOAK_LLM_MODEL'] if os.environ.get('QM_DSH_CLOUD') == '1' else 'deterministic',
                       'embedding': 'deterministic-3d',
                       'dsh_process_seconds': round(dsh_seconds, 3),
-                      'runtime_version': version('hermes-plugin-qdrant-memory'), 'dsh_version': '0.2.2-rc.5',
+                      'runtime_version': version('hermes-plugin-qdrant-memory'), 'dsh_version': dsh_version,
                       'qdrant_client_version': version('qdrant-client'),
                       'commit_sha': os.environ.get('GITHUB_SHA', 'local checkout'),
                       'model_metrics': model_metrics,

@@ -2,7 +2,7 @@
 
 这是一个仅运行于 DSH Host 的 Cordis 插件源码预览，为 DeepSeek Harness 提供可选的自动召回、记忆注入和完整轮次捕获。它通过已认证的 HTTPS Owner endpoint 使用现有 Python Runtime，不直接连接 Qdrant，不创建第二套 ledger，也不更改四个公开 MCP 工具。
 
-插件针对 DSH `0.2.2-rc.1`、Node.js `24.9.0` 或更高版本，以及 Python Runtime 0.6.2 或更高版本。Runtime 0.6.2 提供此适配器使用的版本化候选事件，以及按 receipt 重试失败操作的能力。本 DSH 插件仍以私有源码 bundle 分发；MCP Bundle 和 Cordis overlay 是独立的公开支持路径。
+插件针对 DSH `0.2.2-rc.5`、Node.js `24.9.0` 或更高版本，以及 Python Runtime 0.6.2 或更高版本。Runtime 0.6.2 提供此适配器使用的版本化候选事件，以及按 receipt 重试失败操作的能力。原生插件仍为私有源码，由受审打包脚本纳入候选 Bundle，不单独发布。已发布的 [Bundle](../bundle/README.md) `0.2.0-rc.6` 无法加载，不在本次源码验证范围内。
 
 ## 安装
 

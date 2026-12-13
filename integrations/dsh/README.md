@@ -16,13 +16,13 @@ See the [English guide](../../docs/dsh-integration.md) or
 - `qdrant-memory-mcp-0.3.7.cordis.yml`: published overlay pinned to public
   Runtime 0.7.3 for MCP 0.3.7.
 - `native/`: unpublished, opt-in Cordis lifecycle adapter for the exact
-  `@deepseek-ai/dsh@0.2.2-rc.1` lane. It requires the companion Runtime
+  `@deepseek-ai/dsh@0.2.2-rc.5` lane. It requires the companion Runtime
   candidate-event support and keeps automatic recall, capture, and memory
   injection disabled by default. See [native setup](native/README.md),
   [中文设置](native/README.zh-CN.md), and the
   [validation report](../../docs/dsh-native/validation.md).
 - `package.json` / `package-lock.json`: exact official DSH packages for
-  the official `0.2.2-rc.1` integration tests, not a second server.
+  the official `0.2.2-rc.5` integration tests, not a second server.
 
 Use one published MCP route per profile. Never enable the Bundle and the
 overlay together. Defer Native upgrades until a replacement is verified. Keep the

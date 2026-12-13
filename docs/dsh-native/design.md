@@ -6,15 +6,16 @@
 
 This is an opt-in source preview. The native package source is merged to `main`
 but the npm package remains private and unpublished. It targets DSH
-`0.2.2-rc.1`, Node.js `>=24.9.0`, and Python Runtime 0.6.2 or newer for
+`0.2.2-rc.5`, Node.js `>=24.9.0`, and Python Runtime 0.6.2 or newer for
 versioned candidate events and receipt-scoped failed-operation retries. Runtime 0.6.2 is
-published on PyPI. API review used the
-official DSH release tag commit
+published on PyPI. The original API review used the
+DSH `0.2.2-rc.1` release tag commit
 `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db` and checked the merged source at
 `fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159`.
 
-The existing published MCP Bundle and Python/uvx overlay stay on their current
-supported route. The native package calls the companion Python Runtime's
+The published [Bundle](../dsh-integration.md) `0.2.0-rc.6` cannot load.
+The Python/uvx overlay remains a separate explicit-tool route.
+The native package calls the companion Python Runtime's
 versioned `qdrant-memory/extraction-v1` Owner event endpoint; it neither bundles
 nor installs the Runtime.
 No DSH Core source changes are needed or included.
