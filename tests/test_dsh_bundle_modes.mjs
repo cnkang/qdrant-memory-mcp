@@ -30,8 +30,9 @@ after(async () => {
 const recordingContext = () => {
   const plugins = []
   const listeners = new Set()
-  const mcpRuntime = { fibers: new Set() }
+  const mcpRuntime = { name: 'mcp-client', fibers: new Set() }
   const register = (fiber) => {
+    fiber.runtime ??= mcpRuntime
     mcpRuntime.fibers.add(fiber)
     for (const listener of listeners) listener(fiber)
   }
@@ -39,18 +40,19 @@ const recordingContext = () => {
     plugins,
     register,
     ctx: {
-      tools: { definitions: () => [] },
-      root: {
-        on: (event, listener) => {
-          assert.equal(event, 'internal/plugin')
-          listeners.add(listener)
-          return () => listeners.delete(listener)
-        },
+      tools: { getAll: () => [] },
+      on: (event, listener, options) => {
+        assert.equal(event, 'internal/plugin')
+        assert.equal(options.global, true)
+        listeners.add(listener)
+        return () => listeners.delete(listener)
       },
-      registry: { get: () => mcpRuntime },
-      effect: (effect) => effect(),
+      registry: { values: () => [mcpRuntime] },
       plugin: async (module, settings) => {
-        if (settings?.serverName === 'qdrant-memory') register({ config: settings })
+        if (settings?.serverName === 'qdrant-memory') {
+          mcpRuntime.callback = module.apply
+          register({ config: settings })
+        }
         plugins.push({ module, settings })
       },
     },
@@ -114,7 +116,7 @@ withOwnerTargetEnv(() => {
   test('an existing qdrant-memory tool route blocks both Owner modes', async () => {
     const plugins = []
     const ctx = {
-      tools: { definitions: () => [{ name: 'mcp__qdrant-memory__qdrant_memory_search' }] },
+      tools: { getAll: () => [{ name: 'mcp__qdrant-memory__qdrant_memory_search' }] },
       plugin: async (module, settings) => { plugins.push({ module, settings }) },
     }
     for (const mode of ['native-owner', 'unified-owner']) {
@@ -126,11 +128,25 @@ withOwnerTargetEnv(() => {
     assert.equal(plugins.length, 0)
   })
 
+  test('unavailable tool or plugin registries fail closed before either Owner mode starts', async () => {
+    for (const mode of ['native-owner', 'unified-owner']) {
+      const { ctx, plugins } = recordingContext()
+      ctx.tools.getAll = () => { throw new Error('root registry unavailable') }
+      await assert.rejects(bundle.apply(ctx, { ...bundle.Config({}), mode }), /root registry unavailable/u)
+      ctx.tools.getAll = () => []
+      delete ctx.registry
+      await assert.rejects(bundle.apply(ctx, { ...bundle.Config({}), mode }), /Cannot verify the DSH plugin registry/u)
+      assert.equal(plugins.length, 0)
+    }
+  })
+
   test('a reconnecting legacy route without current tools also blocks Owner activation', async () => {
-    const reconnecting = { get: () => ({ fibers: [{ config: { serverName: 'qdrant-memory' } }] }) }
+    const reconnecting = {
+      values: () => [{ name: 'mcp-client', fibers: [{ config: { serverName: 'qdrant-memory' } }] }],
+    }
     await assert.rejects(
       bundle.apply(
-        { tools: { definitions: () => [] }, registry: reconnecting },
+        { tools: { getAll: () => [] }, registry: reconnecting },
         { ...bundle.Config({}), mode: 'native-owner' },
       ),
       /Remove the existing qdrant-memory MCP route/u,
@@ -162,6 +178,19 @@ withOwnerTargetEnv(() => {
       () => register({ config: { serverName: 'qdrant-memory', transport: 'stdio' } }),
       /only one qdrant-memory MCP route/u,
     )
+  })
+
+  test('a second MCP module cannot impersonate the allowed registration', async () => {
+    const { ctx, plugins, register } = recordingContext()
+    ctx.plugin = async (module, settings) => {
+      register({ runtime: { name: module.name, callback: () => {} }, config: settings })
+      plugins.push(module)
+    }
+    await assert.rejects(
+      bundle.apply(ctx, { ...bundle.Config({}), mode: 'unified-owner' }),
+      /only one qdrant-memory MCP route/u,
+    )
+    assert.equal(plugins.length, 0)
   })
 
   test('unified-owner compares the registered route with the normalized Owner endpoint', async () => {
