@@ -76,15 +76,22 @@ try {
 
 if (process.env.QDRANT_TEST_SKILL_ROOT) {
   const controller = new AbortController();
-  const provider = new FileSystemSkillProvider({ get() { return undefined; }, logger: { warn() {}, debug() {} } },
-    { signal: controller.signal, invalidate() {} },
-    { includeDefaultRoots: false, customSkillDirs: [process.env.QDRANT_TEST_SKILL_ROOT], watch: false });
+  // DSH 0.3 registers optional execution-host discovery through Cordis inject.
+  // Exercise the real host context even for local-only Skill discovery.
+  const ctx = new Context();
+  let provider;
   try {
+    provider = new FileSystemSkillProvider(ctx,
+      { signal: controller.signal, invalidate() {} },
+      { includeDefaultRoots: false, customSkillDirs: [process.env.QDRANT_TEST_SKILL_ROOT], watch: false });
     const candidates = await provider.list({ cwd: process.cwd() });
     const candidate = candidates.find(x => x.name === 'qdrant-memory');
     assert.ok(candidate, 'Canonical Skill must be discovered');
     const skill = await provider.get(candidate, { signal: controller.signal });
     assert.ok(skill);
-  } finally { controller.abort(); await provider.dispose(); }
+  } finally {
+    controller.abort();
+    try { await provider?.dispose(); } finally { await ctx.fiber.dispose(); }
+  }
 }
 console.log('DSH official client: probe/unload, crash/reconnect, four tools, rendering, errors, pre-cancel, CRUD and fresh-process persistence passed. AgentLoop/GUI/permissions require separate acceptance.');
