@@ -1,6 +1,7 @@
 """Keep WorkBuddy CI compatibility selectors separate from release pins."""
 
 import json
+import tomllib
 from pathlib import Path
 
 import yaml
@@ -91,3 +92,15 @@ def test_release_python_toolchain_remains_fixed():
     steps = workflow["jobs"]["build"]["steps"]
     python_setup = next(step for step in steps if str(step.get("uses", "")).startswith("actions/setup-python@"))
     assert python_setup["with"]["python-version"] == "3.11"
+
+
+def test_workbuddy_ci_installs_the_runtime_declared_by_the_mcp_package():
+    """A no-deps install must not run candidate protocol tests against an older wheel."""
+    version = json.loads((ROOT / "runtime-source.json").read_text(encoding="utf-8"))["version"]
+    requirement = f"hermes-plugin-qdrant-memory[mcp]=={version}"
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["dependencies"] == [requirement]
+    source = (ROOT / ".github/requirements-workbuddy-ci.in").read_text(encoding="utf-8")
+    lock = (ROOT / ".github/requirements-workbuddy-ci.txt").read_text(encoding="utf-8")
+    assert requirement in source.splitlines()
+    assert f"hermes-plugin-qdrant-memory=={version}" in lock.split()

@@ -46,6 +46,7 @@ jobs:
       - run: |
           python -m pip install --require-hashes --only-binary=:all: -r .github/requirements-workbuddy-ci.txt
           python -m pip install --only-binary=:all: --no-deps .
+          python -m pip check
       - run: python integrations/workbuddy/build.py --check
       - run: python integrations/workbuddy/build.py
       - name: Package, release guards and candidate stdio acceptance
@@ -101,6 +102,7 @@ jobs:
       - run: |
           python -m pip install --require-hashes --only-binary=:all: -r .github/requirements-workbuddy-ci.txt
           python -m pip install --only-binary=:all: --no-deps .
+          python -m pip check
       - run: python integrations/workbuddy/build.py --check
       - run: python integrations/workbuddy/build.py
       - name: Package, release guards and candidate stdio compatibility
