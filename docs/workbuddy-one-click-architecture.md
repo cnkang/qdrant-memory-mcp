@@ -8,15 +8,23 @@ advanced users and is not part of the ZIP.
 
 ## How the managed connector works
 
-WorkBuddy documents a managed Node runtime for stdio connectors from version
-5.0.0. The connector declares:
+[WorkBuddy's connector specification](https://open.workbuddy.cn/en/docs/connector)
+requires at least 5.0.0 for managed Node.js and npm registry fields on stdio
+servers. This is a schema minimum, not a GUI acceptance result. The
+[published 0.2.6 ZIP](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.6)
+declares:
 
 ```json
 "command": "npx",
-"args": ["-y", "@cnkang/qdrant-memory-launcher@0.1.0-rc.3", "mcp", "workbuddy", "--auto-setup"],
+"args": ["-y", "@cnkang/qdrant-memory-launcher@0.1.0-rc.10", "mcp", "workbuddy", "--auto-setup"],
 "runtime": {"type": "node", "version": "20"},
 "npmRegistries": ["https://registry.npmjs.org"]
 ```
+
+That ZIP uses Runtime 0.6.2 and Skill 0.4.4. The [source preview](../integrations/workbuddy/mcp.json)
+uses launcher `0.1.0-rc.15`, Runtime 0.7.3 and Skill 0.4.8. Check the ZIP's
+`provenance.json` and `mcp.json` together; the connector version alone does
+not identify the tested bytes.
 
 The Node front end promptly completes MCP initialization and exposes the four
 fixed memory schemas. It then prepares dependencies in the background. Until
@@ -34,8 +42,9 @@ artifact policy. This change does not republish existing connector assets.
 The managed connector now allows 60 seconds for the cold `npx` launch and MCP
 handshake. Earlier acceptance measurements were within the former 30-second
 budget; the larger limit leaves more room for a slow first npm download. The
-worst earlier cold measurements were 15.5 seconds on Windows for
-`0.1.0-rc.1` and 21.5 seconds for `0.1.0-rc.3`.
+[historical probes](workbuddy-one-click-validation.md#historical-evidence)
+recorded cold handshakes of 15.5 and 21.5 seconds on Windows. They do not
+certify the current launcher.
 
 The same program installer serves DSH, but DSH preparation is explicit and
 separate from its temporary MCP probe. Shared installation does not mean shared
@@ -61,8 +70,8 @@ and collection files remain in place. Incompatible data must fail closed.
 ## Release boundary
 
 The Runtime wheel and the canonical Skill pins are public artifacts. The
-launcher pin (`0.1.0-rc.3`) is published with matching integrity
-(2026-10-16). The release workflow refuses unpublished pins. The public
+historical `0.1.0-rc.3` launcher passed its publication and integrity check
+on 2026-10-16. The release workflow refuses unpublished pins. The public
 acceptance records `NOT VERIFIED` until a pinned version is available. The
 connector pins each artifact exactly. Marketplace ZIP import and managed-Node
 GUI acceptance remain maintainer gates before marketplace submission. The

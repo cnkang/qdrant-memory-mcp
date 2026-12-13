@@ -1,6 +1,6 @@
 # WorkBuddy managed connector release checklist
 
-Connector 0.2.0 pins the published launcher (`@cnkang/qdrant-memory-launcher`,
+The connector pins the published launcher (`@cnkang/qdrant-memory-launcher`,
 exact version plus npm integrity), the released Runtime wheel and the canonical
 Skill at an exact commit. Marketplace ZIP import and managed-Node acceptance
 remain maintainer gates. Use the
@@ -27,7 +27,17 @@ results do not certify a different platform or a marketplace installation flow.
 | Native platforms | Linux x64, Windows x64 and macOS Apple Silicon CI. GUI claims require that client and OS |
 | Hermes | Full native regression gate before a shared Runtime release |
 
-## Current evidence
+## The same connector version does not mean the same ZIP
+
+Record the host build and OS separately from the connector version. The
+[published connector](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.6)
+and the [source preview](../integrations/workbuddy/README.md#how-installation-works)
+both declare 0.2.6 but have different launcher, Runtime and Skill pins.
+Verify each ZIP checksum, then record its provenance and configuration.
+A Python SDK run exercises the explicit stdio route; it cannot validate
+Marketplace import, the managed Node runtime or a full desktop restart.
+
+## Historical evidence
 
 - Launcher `0.1.0-rc.1` and the pinned `0.1.0-rc.2` are public on the npm
   registry. At both releases, a clean `npm pack` of `integrations/managed/`
@@ -45,7 +55,7 @@ results do not certify a different platform or a marketplace installation flow.
   publication on 2026-10-16 and passed on Linux, macOS and Windows plus a
   local macOS run. All runs reported `passed: true`. The worst cold handshake
   was 21.5 seconds on Windows, inside the 30-second budget. The rc.1 and rc.2
-  results above are historical acceptance evidence. The current `0.1.0-rc.3` pin
+  results above are historical acceptance evidence. The later `0.1.0-rc.3` pin
   passed the publication and integrity check in the release workflow. A separate
   full acceptance run for rc.3 is not recorded.
 - The uvx alternative is exercised against the actual public PyPI pin once a
