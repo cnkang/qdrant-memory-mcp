@@ -149,7 +149,8 @@ def test_dsh_incomplete_npm_bundle_is_not_an_install_target(relative):
     package = "@cnkang/qdrant-memory-dsh-bundle"
     current = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text())["version"]
     if current == BLOCKED_DSH_BUNDLE:
-        assert "BLOCKED" in contents and "native/index.js" in contents
+        assert "BLOCKED" in contents
+        assert "native/index.js" in contents
         assert f"{package}@{BLOCKED_DSH_BUNDLE}" in contents
     assert not re.search(
         rf"dsh plugin [^\n]* (?:add|update) {re.escape(package)}"
