@@ -80,10 +80,34 @@ PyPI 文件并对之测试，然后重跑 Registry 校验/发布。此过程不�
 匹配的 integrity 公开时，该 tag 构建拒绝准备资产。其 ZIP 与校验和文件分别记录
 Connector、MCP、Runtime、launcher 完整性以及不可变 Skill 的版本。
 
-[DSH Bundle](../integrations/dsh/bundle/README.md)在 `dsh-bundle-release.yml` 中有自己的
-`dsh-bundle-v*` tag 流程。它打包仅含配置的 bundle，对照已审核源码校验 payload，准备
-tarball 校验和，并把两个文件附加到 Draft Release。在 pack 和测试成功运行后，发布
-npm 包 `@cnkang/qdrant-memory-dsh-bundle` 属于维护者步骤。
+[DSH Bundle](../integrations/dsh/bundle/README.md) 的 `dsh-bundle-release.yml`
+由 `dsh-bundle-v*` tag 触发。它将 Native 模块与 Bundle 一起暂存，对照已审核的
+源码核验内容，生成 tarball 及其校验和，并将两者附加到 Draft Release。
+**此工作流不会发布到 npm。**
+
+请勿推荐或重复使用 npm Bundle `0.2.0-rc.6`。公开 tarball
+（SHA-256：`96a17cda9af31b3204a71e4587cdbfddaa7b1d1bd384ba86009e8bebbb641cea`）
+缺少 `package/native/index.js`，即使是 Legacy 模式也需要该文件。直接打包源码
+目录会遗漏位于同级目录的 Native 模块，但这不能证明当初发布时使用了哪条命令。
+
+另行获准发布 `@cnkang/qdrant-memory-dsh-bundle` 的**新版本**时：
+
+1. 只使用与审核提交对应的 Draft tarball，不要从目录发布或重新打包。
+   `prepack` 仅防止意外打包，`--ignore-scripts` 可以绕过它。仅由标准 Python
+   打包脚本在暂存全部六个文件后使用此选项。
+2. 在对应提交上，对照已批准的 Draft 校验和核验 tarball，不要用待测下载自行
+   计算的值代替批准值。在可信暂存目录中直接重定向普通文件；验证器不接受
+   文件名、管道或终端输入。工具链不同可能改变 gzip 字节，即使包内文件未变：
+
+   ```sh
+   test -f "$TGZ" && test ! -L "$TGZ" &&
+     python scripts/pack_dsh_bundle.py --verify-archive "$APPROVED_SHA256" < "$TGZ"
+   ```
+
+3. 维护者须另行批准发布这些确切字节。推荐安装或更新 npm 标签前，从公开
+   registry 重新下载固定的新版本，核验 `dist.integrity`，再用**同一批准值**
+   重复上述检查。在隔离环境中使用固定的宿主依赖验证下载包能否正常加载。
+   任何不匹配或启动失败都必须停止。仅有本地构建或 registry 完整性通过并不足够。
 
 保持现有受保护 PyPI/Registry 环境、OIDC 门禁和公开验收不变。适配器 workflow 不上传
 PyPI 或 Registry 条目。不回溯改造已有发行。手动发布对应 Draft 之前，先等待发布和

@@ -160,6 +160,18 @@ def test_dsh_incomplete_npm_bundle_is_not_an_install_target(relative):
     assert f"qdrant-memory-dsh-bundle-{BLOCKED_DSH_BUNDLE}.tgz" not in contents
 
 
+@pytest.mark.parametrize("guide", ["publishing.md", "publishing.zh-CN.md"])
+def test_dsh_release_guides_verify_the_exact_draft_archive(guide):
+    """Keep the byte-for-byte release guard actionable in both languages."""
+    text = (ROOT / "docs" / guide).read_text(encoding="utf-8")
+    assert BLOCKED_DSH_BUNDLE in text
+    assert "package/native/index.js" in text
+    assert "96a17cda9af31b3204a71e4587cdbfddaa7b1d1bd384ba86009e8bebbb641cea" in text
+    assert 'test -f "$TGZ" && test ! -L "$TGZ" &&' in text
+    assert 'python scripts/pack_dsh_bundle.py --verify-archive "$APPROVED_SHA256" < "$TGZ"' in text
+    assert "dist.integrity" in text
+
+
 def test_dsh_documented_install_commands_match_pinned_bundle():
     """Keep each documented DSH install command tied to the prepared launcher."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
