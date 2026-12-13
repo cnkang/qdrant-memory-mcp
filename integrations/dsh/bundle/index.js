@@ -2,9 +2,11 @@ import Schema from '@deepseek-ai/schemastery'
 import * as McpClient from '@deepseek-ai/dsh-mcp-client'
 import * as Native from '#qdrant-native'
 
-const [major, minor] = process.versions.node.split('.').map(Number)
-if (major < 24 || (major === 24 && minor < 9)) {
-  throw new Error('Qdrant Memory Bundle 0.2 requires Node.js >=24.9.0; use Bundle 0.1.6 on older Hosts')
+const [major, minor, patch] = process.versions.node.split('.').map(Number)
+const supportedNode = (major === 24 && (minor > 22 || (minor === 22 && patch >= 3)))
+  || major > 26 || (major === 26 && (minor > 13 || (minor === 13 && patch >= 1)))
+if (!supportedNode) {
+  throw new Error('Qdrant Memory for DSH 0.3 requires Node.js ^24.22.3 or >=26.13.1')
 }
 
 export const name = 'qdrant-memory-dsh-bundle'

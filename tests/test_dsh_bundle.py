@@ -39,8 +39,8 @@ def test_bundle_manifest_and_patch_contract():
     assert meta.get("private") is not True
     assert meta["dsh"] == {"bundle": {"patch": "./cordis.patch.yml"}}
     assert set(meta["files"]) == packer().FILES - {'package.json'}
-    assert meta['dependencies']['@deepseek-ai/dsh-mcp-client'] == '0.2.2-rc.5'
-    assert meta['engines']['node'] == '>=24.9.0'
+    assert meta['dependencies']['@deepseek-ai/dsh-mcp-client'] == '0.3.0-rc.1'
+    assert meta['engines']['node'] == '^24.22.3 || >=26.13.1'
     assert meta["repository"]["directory"] == "integrations/dsh/bundle"
     patch = (ROOT / "integrations/dsh/bundle/cordis.patch.yml").read_text(encoding="utf-8")
     assert patch.count("- insert:") == 1

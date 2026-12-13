@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   native-contract:
-    name: DSH 0.2.2-rc.5 (${{ matrix.os }} / ${{ matrix.arch }} / node ${{ matrix.node }})
+    name: DSH 0.3.0-rc.1 (${{ matrix.os }} / ${{ matrix.arch }} / node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -40,7 +40,7 @@ jobs:
             node: '24'
           - os: ubuntu-24.04
             arch: x64
-            node: '24.9.0'
+            node: '24.22.3'
           - os: macos-latest
             arch: arm64
             node: '24'

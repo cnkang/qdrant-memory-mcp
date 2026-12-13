@@ -7,7 +7,10 @@ import { tmpdir } from 'node:os'
 import { PassThrough } from 'node:stream'
 import test from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { appendPluginRecord } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import SessionData from '@deepseek-ai/dsh-session-data-persisted'
+import SessionStore, { Session, appendPluginRecord } from '@deepseek-ai/dsh-session-store'
 import { killProcessTree } from '../scripts/kill-process-tree.mjs'
 import {
   Config,
@@ -19,6 +22,23 @@ import {
   parseCandidates,
   runRuntimeRequest,
 } from '../index.js'
+
+// Direct tests use a real 0.3 Session even where the flush/query/Owner
+// are controlled doubles. A plain object cannot hold a branded record.
+function fixtureSession(rawId) {
+  const id = SessionId(rawId)
+  const log = checkSessionLog(id, buildSessionHeader(id), [], 0, 'create')
+  return Session.fromData(new ArraySessionData(log, undefined), { mode: 'create' })
+}
+
+async function enteredFixture(root, id) {
+  await root.plugin(SessionData)
+  const data = await root.sessionData.create(SessionId(id))
+  const session = root.sessions.prepare(data, { mode: 'create' })
+  root.sessions.enter(session)
+  root.sessions.announce(session)
+  return session
+}
 
 const candidate = {
   text: 'The DSH project uses the existing Python Runtime.',
@@ -520,7 +540,7 @@ test('opt-in recall enters the current pre-step decision once and keeps session 
 })
 
 test('completed capture flushes the DSH log and retries from its stable Owner receipt', async () => {
-  const session = { id: 'capture-session' }
+  const session = fixtureSession('capture-session')
   const events = [
     { type: 'turn/start', seq: 1, data: { turn: 1 } },
     { type: 'user/message', seq: 2, data: {
@@ -684,7 +704,10 @@ test('completed capture flushes the DSH log and retries from its stable Owner re
 })
 
 test('disabled auto-capture leaves queued turns unresolved for the next resume', async () => {
-  const session = { id: 'capture-disabled-session', seq: 0 }
+  const session = fixtureSession('capture-disabled-session')
+  appendPluginRecord(session, 'plugin:qdrant-memory/capture-state', {
+    session_id: session.id, enabled: false, after_seq: 0,
+  })
   const makeTurnEvents = (turn, firstSeq, text) => [
     { type: 'turn/start', seq: firstSeq, data: { turn } },
     { type: 'user/message', seq: firstSeq + 1, data: {
@@ -729,10 +752,8 @@ test('disabled auto-capture leaves queued turns unresolved for the next resume',
     sessionQuery: {
       async readSession() {
         readCount += 1
-        const result = snapshot
-        // agent/created reads the session twice: first for the capture
-        // boundary (this session has no append handler), then for the
-        // recovery scan scheduled after that boundary resolves.
+        const result = { events: [...session.snapshotEvents(), ...snapshot.events] }
+        // First read restores the persisted consent state; the second is recovery.
         if (readCount === 2) resolveInitialRecoveryRead()
         return result
       },
@@ -863,7 +884,8 @@ test('fork recovery captures only child-owned turns', async () => {
     } },
     { type: 'turn/end', seq: 8, data: { turn: 2, reason: { kind: 'completed' } } },
   ]
-  const session = { id: 'fork-session', inheritedEventCount: 4 }
+  const session = fixtureSession('fork-session')
+  Object.defineProperty(session, 'inheritedEventCount', { value: 5 })
   const snapshot = { events: [...parentEvents, ...childEvents] }
   const agent = {
     session,
@@ -939,7 +961,7 @@ test('fork recovery captures only child-owned turns', async () => {
 
 for (const takeoverTurn of [1, 2]) {
 test(`agent takeover on turn ${takeoverTurn} recovers the executing capture once`, { timeout: 5000 }, async () => {
-  const session = { id: 'dispose-drain-session' }
+  const session = fixtureSession('dispose-drain-session')
   const events = [
     { type: 'turn/start', seq: 1, data: { turn: 1 } },
     { type: 'user/message', seq: 2, data: {
@@ -1053,7 +1075,10 @@ test(`agent takeover on turn ${takeoverTurn} recovers the executing capture once
 }
 
 test('recovery takeover preserves the slice for a different executing turn', { timeout: 5000 }, async () => {
-  const session = { id: 'different-turn-takeover-session' }
+  const session = fixtureSession('different-turn-takeover-session')
+  appendPluginRecord(session, 'plugin:qdrant-memory/capture-state', {
+    session_id: session.id, enabled: false, after_seq: 0,
+  })
   const events = [...turnEvents(1), ...turnEvents(2)]
   const handlers = new Map()
   let cleanup
@@ -1081,7 +1106,7 @@ test('recovery takeover preserves the slice for a different executing turn', { t
         readCalls += 1
         if (readCalls === 1 || readCalls === 2 || readCalls === 4) {
           if (readCalls === 2) signalInitialRecoveryRead()
-          return { events: [] }
+          return { events: session.snapshotEvents() }
         }
         if (readCalls === 3) return { events }
         if (readCalls === 5) {
@@ -1176,7 +1201,7 @@ test('accepted, pending and failed Owner receipts retry the stored plan while qu
     let cleanup
     let extractionCalls = 0
     let retryCalls = 0
-    const session = { id: `retained-${status.toLowerCase()}` }
+    const session = fixtureSession(`retained-${status.toLowerCase()}`)
     const ctx = {
       on(event, handler) {
         handlers.set(event, handler)
@@ -1248,7 +1273,7 @@ test('failed Owner receipt retries its stored plan without re-extracting the tur
   let extractionCalls = 0
   let retryCalls = 0
   let retryPayload
-  const session = { id: 'failed-receipt-retry' }
+  const session = fixtureSession('failed-receipt-retry')
   const ctx = {
     on(event, handler) {
       handlers.set(event, handler)
@@ -1302,7 +1327,7 @@ test('failed Owner receipt retries its stored plan without re-extracting the tur
 })
 
 test('an accepted receipt that remains failed is counted without re-extraction', async () => {
-  const session = { id: 'accepted-failed-session' }
+  const session = fixtureSession('accepted-failed-session')
   const events = [
     { type: 'turn/start', seq: 1, data: { turn: 1 } },
     { type: 'user/message', seq: 2, data: {
@@ -1367,7 +1392,7 @@ test('an accepted receipt that remains failed is counted without re-extraction',
 })
 
 test('a non-committed submit is counted and disabled retry is replayed later', async () => {
-  const session = { id: 'submit-failed-session' }
+  const session = fixtureSession('submit-failed-session')
   const events = [
     { type: 'turn/start', seq: 1, data: { turn: 1 } },
     { type: 'user/message', seq: 2, data: {
@@ -1484,7 +1509,7 @@ test('disposing an agent that was never registered is harmless', () => {
 })
 
 test('stalled DSH extraction times out and releases the capture worker', async () => {
-  const session = { id: 'capture-timeout-session' }
+  const session = fixtureSession('capture-timeout-session')
   const events = []
   const firstTurnEvents = [
     { type: 'turn/start', seq: 1, data: { turn: 1 } },
@@ -1619,7 +1644,7 @@ test('disposing an agent cancels delayed recovery before it can enqueue Owner wo
     { type: 'turn/end', seq: 4, data: { turn: 1, reason: { kind: 'completed' } } },
   ]
   const agent = {
-    session: { id: 'disposed-recovery-session' },
+    session: fixtureSession('disposed-recovery-session'),
     model: { current: () => ({ provider: 'provider-a', model: 'model-a' }) },
   }
   let cleanup
@@ -1888,7 +1913,7 @@ const candidateStream = (text) => ({ async *stream() {
 } })
 
 test('the closing agent cannot reopen its own capture queue', async () => {
-  const session = { id: 'self-reclaim-session' }
+  const session = fixtureSession('self-reclaim-session')
   const events = turnEvents(1)
   const handlers = new Map()
   let cleanup
@@ -1950,7 +1975,7 @@ test('the closing agent cannot reopen its own capture queue', async () => {
 })
 
 test('a replacement agent flushes its own queued captures', async () => {
-  const oldSession = { id: 'replacement-session' }
+  const oldSession = fixtureSession('replacement-session')
   const events = [...turnEvents(1), ...turnEvents(2)]
   const handlers = new Map()
   let cleanup
@@ -2001,7 +2026,7 @@ test('a replacement agent flushes its own queued captures', async () => {
     })
     await new Promise((resolve) => setImmediate(resolve))
     handlers.get('agent/disposed')({ agent })
-    const newSession = { id: 'replacement-session' }
+    const newSession = fixtureSession('replacement-session')
     replacementAgent.session = newSession
     handlers.get('agent/created')({ agent: replacementAgent })
     await replacementSeen
@@ -2042,7 +2067,7 @@ test('a pending capture boundary never blocks pre-step', { timeout: 6000 }, asyn
     agents: { get() { return undefined }, list() { return [] } },
   }
   const agent = {
-    session: { id: 'stalled-boundary-session' },
+    session: fixtureSession('stalled-boundary-session'),
     model: { current: () => ({ provider: 'provider-a', model: 'model-a' }) },
   }
   const config = {
@@ -2089,7 +2114,7 @@ test('turn cancellation preserves the pending capture boundary', { timeout: 8000
     agents: { get() { return undefined }, list() { return [] } },
   }
   const agent = {
-    session: { id: 'cancelled-boundary-session' },
+    session: fixtureSession('cancelled-boundary-session'),
     model: { current: () => ({ provider: 'provider-a', model: 'model-a' }) },
   }
   const config = {
@@ -2140,7 +2165,7 @@ test('plugin disposal releases pending capture-boundary and recovery waiters', {
     agents: { get() { return undefined }, list() { return [] } },
   }
   const agent = {
-    session: { id: 'disposed-boundary-session' },
+    session: fixtureSession('disposed-boundary-session'),
     model: { current: () => ({ provider: 'provider-a', model: 'model-a' }) },
   }
   const config = {
@@ -2163,7 +2188,7 @@ test('plugin disposal releases pending capture-boundary and recovery waiters', {
 test('capture boundary initialization retries a missing durability handler', { timeout: 8000 }, async () => {
   const root = new Context()
   await root.plugin(SessionStore)
-  const session = root.sessions.create('late-durability-session')
+  const session = await enteredFixture(root, 'late-durability-session')
   appendPluginRecord(session, 'plugin:qdrant-memory/capture-state', {
     session_id: session.id, enabled: false, after_seq: 0,
   })
@@ -2242,7 +2267,7 @@ test('capture boundary initialization retries a missing durability handler', { t
 test('startup recovery tracks older turns before checkpointing a live capture', { timeout: 12000 }, async () => {
   const root = new Context()
   await root.plugin(SessionStore)
-  const session = root.sessions.create('startup-progress-session')
+  const session = await enteredFixture(root, 'startup-progress-session')
   const history = [...turnEvents(1), ...turnEvents(2)]
   const handlers = new Map()
   const runtimeCalls = []
@@ -2338,7 +2363,7 @@ test('startup recovery tracks older turns before checkpointing a live capture', 
 test('capture persists recovery progress across queues and resumes after that record', { timeout: 12000 }, async () => {
   const root = new Context()
   await root.plugin(SessionStore)
-  const session = root.sessions.create('progress-session')
+  const session = await enteredFixture(root, 'progress-session')
   const history = []
   let persistedEvents = []
   let readCalls = 0
@@ -2454,7 +2479,7 @@ test('capture persists recovery progress across queues and resumes after that re
 test('plugin disposal cancels a stalled recovery-progress flush', { timeout: 8000 }, async () => {
   const root = new Context()
   await root.plugin(SessionStore)
-  const session = root.sessions.create('cancel-progress-session')
+  const session = await enteredFixture(root, 'cancel-progress-session')
   const handlers = new Map()
   const history = []
   let readCalls = 0
@@ -2524,7 +2549,7 @@ test('plugin disposal cancels a stalled recovery-progress flush', { timeout: 800
 test('boundary initialization fails closed when durability arrives after its deadline', { timeout: 8000 }, async () => {
   const root = new Context()
   await root.plugin(SessionStore)
-  const session = root.sessions.create('deadline-session')
+  const session = await enteredFixture(root, 'deadline-session')
   appendPluginRecord(session, 'plugin:qdrant-memory/capture-state', {
     session_id: session.id, enabled: true, after_seq: 0,
   })
@@ -2618,7 +2643,7 @@ test('a consent marker write failure leaves the activation watermark bound to In
     { type: 'plugin:qdrant-memory/capture-state', seq: 5, ignorable: true,
       data: { session_id: 'marker-session', enabled: false, after_seq: 2 } },
   ]
-  const session = { id: 'marker-session', append() {} }
+  const session = { id: 'marker-session', seq: 6, append() {} }
   const ctx = {
     on(event, handler) {
       handlers.set(event, handler)
@@ -2668,7 +2693,7 @@ test('capture skips a turn once the durable session flush handler disappears', a
   const submitted = []
   const flushed = []
   let durable = true
-  const session = { id: 'handoff-session' }
+  const session = fixtureSession('handoff-session')
   const events = turnEvents(1)
   const ctx = {
     on(event, handler) {
@@ -2709,7 +2734,7 @@ test('the disposal grace timer releases a stuck queue and a replacement rebuilds
   // the grace timer aborts both lifetimes, yet a replacement agent must still
   // inherit and finish every queued turn.
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const session = { id: 'grace-session' }
+  const session = fixtureSession('grace-session')
   const oldSession = session
   const events = [...turnEvents(1), ...turnEvents(2)]
   const handlers = new Map()
@@ -2758,7 +2783,7 @@ test('the disposal grace timer releases a stuck queue and a replacement rebuilds
     // The drain promise is held by the status gate, so the disposal timer and
     // the aborted controller must not lose the queued work.
     t.mock.timers.tick(6000)
-    replacement.session = { ...session }
+    replacement.session = fixtureSession(session.id)
     handlers.get('agent/created')({ agent: replacement })
     const replacementDrain = handlers.get('session/event')(replacement.session, {
       type: 'turn/end',
@@ -2781,7 +2806,7 @@ test('recovery logs a failed durable read without dropping the agent', async () 
   let cleanup
   const warnings = []
   let reads = 0
-  const session = { id: 'recovery-read-session' }
+  const session = fixtureSession('recovery-read-session')
   const ctx = {
     on(event, handler) {
       handlers.set(event, handler)
@@ -2814,4 +2839,42 @@ test('recovery logs a failed durable read without dropping the agent', async () 
     dispose()
   }
   assert.equal(handlers.size, 0)
+})
+
+test('invalid activation offsets or fork cuts cannot admit a stored turn', async () => {
+  for (const invalid of [
+    { seq: undefined }, { seq: -1 }, { seq: Number.MAX_SAFE_INTEGER + 1 },
+    { inheritedEventCount: undefined }, { inheritedEventCount: -1 },
+  ]) {
+    const session = fixtureSession('invalid-boundary-session')
+    for (const [key, value] of Object.entries(invalid)) Object.defineProperty(session, key, { value })
+    const agent = { session, model: { current: () => ({ provider: 'provider-a', model: 'model-a' }) } }
+    const handlers = new Map()
+    const events = turnEvents(1)
+    let ownerCalls = 0
+    const dispose = apply({
+      on(event, handler) {
+        handlers.set(event, handler)
+        return () => handlers.delete(event)
+      },
+      effect(register) { register() },
+      logger: { warn() {} },
+      llm: candidateStream('Remember turn 1 fact.'),
+      sessions: { flush: async () => true },
+      sessionQuery: { readSession: async () => ({ events }) },
+      agents: { list: () => [] },
+    }, {
+      ...DEFAULT_CONFIG,
+      auto_capture: { ...DEFAULT_CONFIG.auto_capture, enabled: true },
+    }, async () => {
+      ownerCalls += 1
+      return { status: 'NOT_FOUND' }
+    })
+    try {
+      await handlers.get('agent/created')({ agent })
+      await handlers.get('session/event')(session, events.at(-1))
+      await new Promise(setImmediate)
+      assert.equal(ownerCalls, 0)
+    } finally { dispose() }
+  }
 })
