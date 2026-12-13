@@ -1,10 +1,14 @@
 # Pi Owner lifecycle adapter
 
-This adapter requires Runtime 0.5.2, which provides `remote-call` and `remote-event`.
-Current Owner lifecycle CI pins Runtime 0.5.4.
+This adapter uses the `remote-call` and `remote-event` commands available in Runtime 0.5.2 and later.
+The [Owner lifecycle job](../../.github/workflows/cross-harness.yml) tests
+[Runtime 0.7.3](https://github.com/cnkang/hermes-plugin-qdrant-memory/tree/62cf418f3de3ab59dd93989eb5f5c40131317605)
+with [Hermes](https://github.com/NousResearch/hermes-agent/tree/8f5693af418256b89da17ddda18a9242f113dcf6)
+and the [locked Pi SDK](../agent-hosts/package.json) on Node.js 24.
+
 This adapter is off by default. It uses Pi's public `session_start`,
 `before_agent_start`, `context`, `turn_end` and `session_shutdown` extension hooks.
-Tests use the actual Pi 1.5.2 session runtime and deterministic model responses.
+Tests use an actual Pi session and deterministic model responses.
 These tests do not verify the user interface or production model quality.
 
 Install `owner-memory.mjs` through Pi's extension configuration.
@@ -68,10 +72,11 @@ It does not add recalled content to the host transcript.
 
 These hooks do not require a Skill instruction or an explicit user call to a memory tool.
 
-Run the extension and Pi session tests:
+From the repository root, install the test dependencies and run the Pi checks:
 
 ```sh
-node --test tests/test_pi_owner_extension.mjs tests/test_pi_owner_host.mjs
+npm ci --prefix integrations/agent-hosts --ignore-scripts --no-audit --no-fund
+node --test tests/test_pi_owner_extension.mjs tests/test_pi_owner_host.mjs tests/test_pi_owner_transport.mjs
 ```
 
 Run the separate Hermes-to-Pi acceptance test:
@@ -81,15 +86,26 @@ QDRANT_OWNER_RUNTIME_ROOT=/path/to/runtime PYTHONPATH=/path/to/hermes-agent \
   /path/to/runtime/.venv/bin/python -m pytest tests/test_native_pi_handoff.py -q
 ```
 
-The first command tests the extension and an actual Pi session with a simulated Owner response.
-The second command invokes actual Hermes MemoryManager callbacks through one Native Owner Runtime and verified HTTPS MCP.
+The Node tests exercise the extension and a real Pi session with a simulated Owner response.
+The Python test invokes actual Hermes MemoryManager callbacks through one Native Owner Runtime and verified HTTPS MCP.
 It uses a separate Pi process with a fresh session.
 Both tests use deterministic model and embedding fixtures.
 They do not verify production extraction accuracy.
 The separate Runtime tests use two containers to verify TLS and network separation.
 
-The test manifest and lockfile use Pi 1.5.2 with compatible dependencies.
-Pi 1.1.0 selected incompatible 1.2.0 subpackages and could not import them.
+Keep Pi packages on the same version. A mixed 1.1.0/1.2.0 tree previously
+failed to import. The separate Skill discovery test uses a locked Pi 1.1.0
+family and does not test the Owner adapter.
+
+On 2026-12-13, a macOS arm64 compatibility check compared Pi 1.5.2 with
+[Pi 1.10.0](https://github.com/earendil-works/pi/releases/tag/v1.10.0) on
+Node.js 24.22.3 (both declare a minimum of 22.19.0). Each passed 14/14
+Node tests and the HTTPS handoff with both Python MCP SDK 1.30.0 and 2.3.0
+(Python 3.11.15, qdrant-client 1.20.1, Runtime and Hermes as above).
+The 1.10.0 test tree used `minimatch` 11.0.10 rather than the upstream
+11.0.9 pin affected by [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w).
+This local check does not certify every OS or Pi's deferred MCP tool calls.
+
 Codex, DSH, WorkBuddy, and OpenCode support explicit MCP or assisted use.
 They require separate, verified lifecycle adapters for automatic memory.
 The Pi tests do not verify these other hosts.
