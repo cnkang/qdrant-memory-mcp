@@ -72,7 +72,8 @@ by the [shared security guide](https://github.com/cnkang/qdrant-memory-mcp/blob/
   query. The legacy `auto_recall.cache` and `auto_recall.cache_ttl_ms` settings
   still parse but no longer reuse replies. A previously cached query now costs
   one Owner read. A missing, denied or failed read adds no memory. This does
-  not remove earlier messages from the DSH session log.
+  not remove earlier messages from the DSH session log. The model may still
+  see that history in later requests in the same session.
 - Capture accepts only completed turns. It uses the recorded provider/model
   route, asks DSH's own LLM facade for strict candidate JSON, then sends only
   versioned candidates to the Python Owner. If a candidate explicitly replaces
