@@ -2,6 +2,10 @@
 
 [English](validation.md) · [中文](validation.zh-CN.md)
 
+> Historical results only, not installation guidance. The [current source](../../integrations/dsh/native/README.md)
+> rechecks the Owner each eligible turn instead of reusing the cache described below.
+> It does not erase earlier session messages. See the [Bundle advisory](../dsh-integration.md) before setup.
+
 This report separates local fixtures, GitHub CI, and real-model/desktop evidence. A passing layer does not establish the next layer.
 
 ## Compatibility matrix

@@ -153,7 +153,7 @@ export async function harness(t, config = {}, directory) {
   } else ctx.llm.registerAdapter(['acceptance'], provider)
   const receipts = []
   const calls = []
-  const ownerState = { unavailable: false }
+  const ownerState = { unavailable: false, memories: [{ id: 'synthetic-memory-iris', text: fact, score: 1 }] }
   const ownerLatency = []
   const runtime = async (mode, payload, options) => {
     calls.push({ mode, payload, action: options?.action })
@@ -172,7 +172,7 @@ export async function harness(t, config = {}, directory) {
         return result
       } finally { ownerLatency.push({ mode, action: options?.action, ms: performance.now() - start }) }
     }
-    if (mode === 'remote-call') return { memories: [{ id: 'synthetic-memory-iris', text: fact, score: 1 }] }
+    if (mode === 'remote-call') return { memories: ownerState.memories }
     if (options.action === 'status') return { status: receipts.some((r) => r.event_id === payload.event_id) ? 'COMMITTED' : 'NOT_FOUND' }
     assert.equal(options.action, 'submit')
     receipts.push(payload)
@@ -365,12 +365,27 @@ test('failed real Provider turn is not captured', { timeout: 15000 }, async (t) 
 })
 
 test('tool continuation does not recall twice in the same real turn', { timeout: 15000 }, async (t) => {
-  const h = await harness(t)
+  const h = await harness(t, {
+    auto_recall: { ...Native.DEFAULT_CONFIG.auto_recall, enabled: true, cache: true, cache_ttl_ms: 60000 },
+  })
+  const agent = await h.create('iris-tools')
   h.provider.toolOnce = true
-  await h.send(await h.create('iris-tools'), captureFact)
+  await h.send(agent, captureFact)
   await until(() => h.receipts.length === 1, 'tool turn capture')
   assert.equal(h.provider.requests.filter((r) => r.purpose !== 'qdrant-memory-extraction').length, 2)
   assert.equal(h.metrics().recall_owner_calls, 1)
+
+  // A new turn with the identical query must consult the Owner again. Check
+  // new injections, not historical messages already stored by the Host.
+  const injected = () => agent.session.snapshotEvents().filter(
+    (event) => event.type === 'user/message' && event.data.source?.kind === 'qdrant-memory',
+  )
+  assert.equal(injected().length, 1)
+  h.ownerState.memories = []
+  await h.send(agent, captureFact)
+  await until(() => h.receipts.length === 2, 'repeated turn capture')
+  assert.equal(h.metrics().recall_owner_calls, 2)
+  assert.equal(injected().length, 1)
 })
 
 test('cancelled real turn never triggers extraction or capture', { timeout: 15000 }, async (t) => {
