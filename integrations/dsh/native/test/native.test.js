@@ -441,7 +441,54 @@ test('recall options enforce score, result count, provenance and duplicate handl
   assert.doesNotMatch(result.text, /duplicate copy/u)
 })
 
-test('opt-in recall enters the current pre-step decision once and keeps session cache isolated', async () => {
+for (const cache of [false, true]) {
+  test(`repeated recall uses only the current Owner reply (legacy cache: ${cache})`, async (t) => {
+    const handlers = new Map()
+    const agent = { session: { id: 'current-recall' } }
+    const messages = [{
+      role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: 'Current label?' }],
+    }]
+    const decision = { kind: 'enter', messages }
+    const config = Config({
+      auto_recall: { enabled: true, cache, cache_ttl_ms: 60000 },
+      memory_injection: { enabled: true },
+    })
+    assert.equal(config.auto_recall.cache, cache)
+    let calls = 0
+    const dispose = apply({
+      on(name, handler) { handlers.set(name, handler); return () => handlers.delete(name) },
+      effect(register) { register() },
+      logger: { warn() {} },
+    }, config, async () => {
+      calls += 1
+      if (calls === 1) return { memories: [{ id: 'label', text: 'Original label' }] }
+      if (calls === 2) return { memories: [{ id: 'label', text: 'Corrected label' }] }
+      if (calls === 3) return { memories: [] }
+      throw new Error('Owner unavailable')
+    })
+    t.after(dispose)
+    const run = (turn, signal) => handlers.get('agent/pre-step')(
+      { agent, messages, turn, signal }, async () => decision,
+    )
+    handlers.get('agent/created')({ agent })
+    assert.match((await run(1)).messages[1].content[0].text, /Original label/u)
+    assert.equal(await run(1), decision)
+    const current = await run(2)
+    assert.match(current.messages[1].content[0].text, /Corrected label/u)
+    assert.doesNotMatch(current.messages[1].content[0].text, /Original label/u)
+    assert.equal(await run(3), decision) // deleted
+    assert.equal(await run(4), decision) // unavailable
+    assert.equal(await run(4), decision) // no same-turn retry
+    assert.equal(await run(5, AbortSignal.abort()), decision)
+    handlers.get('agent/disposed')({ agent })
+    assert.equal(await run(6), decision)
+    assert.equal(calls, 4)
+    assert.equal(dispose.metrics().recall_cache_hits, 0)
+    assert.equal(dispose.metrics().recall_failures, 1)
+  })
+}
+
+test('opt-in recall enters the current pre-step decision once and keeps session reads independent', async () => {
   const handlers = new Map()
   let cleanup
   const calls = []
@@ -509,20 +556,20 @@ test('opt-in recall enters the current pre-step decision once and keeps session 
     assert.equal(skippedCredential.result, skippedCredential.decision)
     assert.equal(calls.length, 1)
 
-    const cached = await run(firstAgent, 2)
-    assert.equal(cached.result.messages.length, 2)
-    assert.equal(calls.length, 1)
+    const repeated = await run(firstAgent, 2)
+    assert.equal(repeated.result.messages.length, 2)
+    assert.equal(calls.length, 2)
 
     const otherAgent = { session: { id: 'profile-b-session' } }
     handlers.get('agent/created')({ agent: otherAgent })
     await run(otherAgent, 1)
-    assert.equal(calls.length, 2)
+    assert.equal(calls.length, 3)
 
     handlers.get('agent/disposed')({ agent: firstAgent })
     const resumedAgent = { session: { id: 'profile-a-session' } }
     handlers.get('agent/created')({ agent: resumedAgent })
     await run(resumedAgent, 3)
-    assert.equal(calls.length, 3)
+    assert.equal(calls.length, 4)
     assert.ok(calls.every((call) => call.mode === 'remote-call' && call.payload.query === 'How should DSH access project memory?'))
   } finally {
     dispose()
@@ -531,11 +578,11 @@ test('opt-in recall enters the current pre-step decision once and keeps session 
   assert.equal(handlers.size, 0)
   const metrics = dispose.metrics()
   assert.equal(metrics.recall_requests, 4)
-  assert.equal(metrics.recall_owner_calls, 3)
-  assert.equal(metrics.recall_cache_hits, 1)
+  assert.equal(metrics.recall_owner_calls, 4)
+  assert.equal(metrics.recall_cache_hits, 0)
   assert.equal(metrics.recall_hits, 4)
   assert.equal(metrics.injected_memory_count, 4)
-  assert.equal(metrics.recall_latency_ms_count, 3)
+  assert.equal(metrics.recall_latency_ms_count, 4)
   assert.ok(metrics.injected_context_chars > 0)
 })
 

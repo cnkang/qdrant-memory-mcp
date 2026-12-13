@@ -68,6 +68,11 @@ by the [shared security guide](https://github.com/cnkang/qdrant-memory-mcp/blob/
   present. It calls the existing scoped `qdrant_memory_search` tool through
   the Owner and appends a logged user message tagged `qdrant-memory`. Captured
   memory text is JSON-escaped and marked as untrusted data.
+- Each eligible turn asks the Owner for current results, even on a repeated
+  query. The legacy `auto_recall.cache` and `auto_recall.cache_ttl_ms` settings
+  still parse but no longer reuse replies. A previously cached query now costs
+  one Owner read. A missing, denied or failed read adds no memory. This does
+  not remove earlier messages from the DSH session log.
 - Capture accepts only completed turns. It uses the recorded provider/model
   route, asks DSH's own LLM facade for strict candidate JSON, then sends only
   versioned candidates to the Python Owner. If a candidate explicitly replaces
@@ -236,11 +241,12 @@ environment stored inside the DSH project.
 
 ## Diagnostics
 
-The plugin keeps in-process counters for recall requests, hits, failures, cache
-hits, injected memory count and characters, capture turns seen, eligible and
+The plugin keeps in-process counters for recall requests, hits, failures,
+injected memory count and characters, capture turns seen, eligible and
 committed, capture failures, backlog drops, recovery scans, and cumulative
 recall latency. The disposer returned by `apply()` exposes a `metrics()` snapshot
 for programmatic hosts and tests; DSH has no native status command for it.
+The legacy `recall_cache_hits` counter stays at zero.
 Counters never include transcript text or credentials. Runtime receipts expose
 status only, so mutation action breakdown and dedupe rate are not available.
 
