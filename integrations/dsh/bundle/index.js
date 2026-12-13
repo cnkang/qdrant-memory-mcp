@@ -18,17 +18,27 @@ export const Config = Schema.intersect([
   }),
 ])
 
+// The installed Bundle and Host can load different copies of the official
+// MCP client. A matching name is sufficient to block a second client, never
+// to authorize the Bundle's own registration.
+function isMcpRuntime(runtime) {
+  return runtime?.callback === McpClient.apply || runtime?.name === McpClient.name
+}
+
 /**
  * Whether the legacy qdrant-memory route is still active in this profile.
- * Tool definitions alone cannot rule out a live route: a reconnecting
- * McpClient keeps its registered fibers while its tools are absent between
- * connection attempts, so plugin registration is the durable lifecycle.
+ * DSH 0.3 lists the selected registry through getAll(). Do not silently
+ * treat an unavailable registry as empty. A reconnecting MCP client may
+ * retain registered fibers even while its tools are temporarily absent.
  */
 function legacyRouteRegistered(ctx) {
-  if (ctx.tools.definitions().some((tool) => tool.name.startsWith('mcp__qdrant-memory__'))) return true
-  const runtime = ctx.registry?.get?.(McpClient)
-  for (const fiber of runtime?.fibers ?? []) {
-    if (fiber?.config?.serverName === 'qdrant-memory') return true
+  if (ctx.tools.getAll().some((tool) => tool.name.startsWith('mcp__qdrant-memory__'))) return true
+  if (typeof ctx.registry?.values !== 'function') throw new Error('Cannot verify the DSH plugin registry')
+  for (const runtime of ctx.registry.values()) {
+    if (!isMcpRuntime(runtime)) continue
+    for (const fiber of runtime.fibers) {
+      if (fiber.config?.serverName === 'qdrant-memory') return true
+    }
   }
   return false
 }
@@ -39,19 +49,13 @@ function guardLateLegacyRoute(ctx, target) {
   let ownerRouteRegistered = false
   const allowedOwnerFibers = new WeakSet()
   const rejected = new WeakSet()
-  const dispose = ctx.root.on('internal/plugin', (fiber) => {
-    const runtime = ctx.registry?.get?.(McpClient)
-    let isMcpFiber = false
-    for (const candidate of runtime?.fibers ?? []) {
-      if (candidate === fiber) {
-        isMcpFiber = true
-        break
-      }
-    }
-    if (!isMcpFiber || fiber?.config?.serverName !== 'qdrant-memory') return
+  // Cordis owns the listener for this plugin's lifetime; observe all scopes
+  // so a later route cannot silently bypass the profile-wide Owner guard.
+  ctx.on('internal/plugin', (fiber) => {
+    if (!isMcpRuntime(fiber.runtime) || fiber.config?.serverName !== 'qdrant-memory') return
     if (allowedOwnerFibers.has(fiber)) return
     const route = fiber.config
-    if (ownerRegistrationOpen && !ownerRouteRegistered
+    if (ownerRegistrationOpen && !ownerRouteRegistered && fiber.runtime.callback === McpClient.apply
       && route.transport === 'streamable-http'
       && route.url === target.endpoint
       && route.headers?.Authorization === `Bearer ${target.token}`) {
@@ -62,8 +66,7 @@ function guardLateLegacyRoute(ctx, target) {
     if (rejected.has(fiber)) return
     rejected.add(fiber)
     throw new Error('An Owner mode profile can have only one qdrant-memory MCP route')
-  })
-  ctx.effect(() => dispose)
+  }, { global: true })
   return {
     beginOwnerRegistration() { ownerRegistrationOpen = true },
     endOwnerRegistration() { ownerRegistrationOpen = false },

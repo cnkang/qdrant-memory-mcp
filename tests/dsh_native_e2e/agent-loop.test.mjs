@@ -5,25 +5,22 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import test, { after, before } from 'node:test'
+import test, { after } from 'node:test'
 import { createAcceptanceChildEnvironment } from '../public-launcher-env.mjs'
-
-const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number)
-
-before(() => {
-  assert.ok(nodeMajor > 24 || (nodeMajor === 24 && nodeMinor >= 9), 'AgentLoop acceptance requires Node >=24.9.0')
-})
+import '../../integrations/dsh/native/scripts/validate-node.mjs'
 
 // Resolve every Host service from the exact, locked official CLI installation.
 const require = createRequire(new URL('../../.github/ci-deps/dsh-native/package.json', import.meta.url))
 const load = async (name) => import(pathToFileURL(require.resolve(`@deepseek-ai/${name}`)))
 const { Context } = await load('cordis')
 const { default: LlmRuntime, LlmAdapter, createUserMessage } = await load('dsh-llm')
-const { default: SessionStore, SessionId } = await load('dsh-session')
+const { SessionId } = await load('dsh-session')
+const { default: SessionStore } = await load('dsh-session-store')
+const { default: SessionData } = await load('dsh-session-data-persisted')
 const { default: Projections } = await load('dsh-session-projection')
 const { default: SystemPrompt } = await load('dsh-system-prompt')
 const { default: ToolRuntime } = await load('dsh-tools')
-const ToolExecutor = await load('dsh-tool-executor-native')
+const NativeRegistry = await load('dsh-tool-registry-native')
 const { default: Agents } = await load('dsh-agent')
 const { default: AgentLoop } = await load('dsh-agent-loop')
 const Persistence = await load('dsh-session-persistence-jsonl')
@@ -114,14 +111,14 @@ export async function harness(t, config = {}, directory) {
   const root = directory || await mkdtemp(join(tmpdir(), 'dsh-real-loop-'))
   const ctx = new Context()
   t.after(async () => { await ctx.fiber.dispose(); if (!directory) await rm(root, { recursive: true, force: true }) })
-  for (const plugin of [LlmRuntime, SessionStore, Projections, SystemPrompt, ToolRuntime, Agents]) {
+  await ctx.plugin(Persistence, { root, compression: 'none' })
+  for (const plugin of [LlmRuntime, SessionData, SessionStore, Projections, SystemPrompt, ToolRuntime, Agents]) {
     await ctx.plugin(plugin, plugin === SystemPrompt ? { personaPrefix: 'Synthetic system prompt: preserve exactly.' } : undefined)
   }
-  await ctx.plugin(ToolExecutor)
-  await ctx.plugin(Persistence, { root, compression: 'none' })
+  await ctx.plugin(NativeRegistry)
   // The query engine's concrete history methods are official; search is unused.
   await ctx.plugin(Query.default)
-  await ctx.plugin(AgentLoop, { agents: [] })
+  await ctx.plugin(AgentLoop)
   const provider = new DeterministicProvider()
   const cloud = process.env.QM_DSH_CLOUD === '1'
   // The packed/unload assertion includes one ordinary post-unload turn in
@@ -192,9 +189,10 @@ export async function harness(t, config = {}, directory) {
     }, runtime) },
   })
   const plugin = await mount()
-  const create = (id) => ctx.agentLoop.create(SessionId(id), {
-    provider: 'acceptance', model: cloud ? process.env.SOAK_LLM_MODEL : 'synthetic', maxTokens: 1200,
-  })
+  const create = async (id) => (await ctx.agents.create({
+    sessionId: SessionId(id),
+    agentOptions: { provider: 'acceptance', model: cloud ? process.env.SOAK_LLM_MODEL : 'synthetic', maxTokens: 1200 },
+  })).agent
   const send = async (agent, input, expected = 'completed') => {
     const done = new Promise((resolve) => {
       const off = ctx.on('agent/status', ({ agent: subject, status }) => {
@@ -249,8 +247,22 @@ if (process.env.QM_DSH_BUNDLE_PROFILE) {
       mode: 'unified-owner',
       auto_recall: { enabled: true }, auto_capture: { enabled: true }, memory_injection: { enabled: true },
     })
-    const names = h.ctx.tools.definitions().map((tool) => tool.name).filter((name) => name.startsWith('mcp__qdrant-memory__'))
-    assert.equal(names.length, 4)
+    const names = h.ctx.tools.getAll().map((tool) => tool.name).filter((name) => name.startsWith('mcp__qdrant-memory__'))
+    assert.deepEqual(names.sort(), ['add', 'delete', 'search', 'update'].map(
+      (operation) => `mcp__qdrant-memory__qdrant_memory_${operation}`,
+    ))
+    // Exercise the actual Cordis registration guard, not only the fake registry.
+    // A late route must be rejected before the MCP transport can start.
+    const McpClient = await load('dsh-mcp-client')
+    await assert.rejects(async () => h.ctx.plugin(McpClient, {
+      serverName: 'qdrant-memory', transport: 'stdio',
+      command: process.execPath, args: ['-e', 'process.exit(1)'], failOnStartupError: true,
+    }), (error) => {
+      assert.ok(error instanceof AggregateError)
+      assert.equal(error.errors.length, 1)
+      assert.match(error.errors[0].message, /only one qdrant-memory MCP route/u)
+      return true
+    })
     const agent = await h.create('iris-packed-bundle')
     const existingRows = await Native.runRuntimeRequest('remote-call', { query: 'Iris' })
     const existingMemoryIds = new Set(existingRows.memories.map((row) => row.id))
@@ -280,7 +292,7 @@ if (process.env.QM_DSH_BUNDLE_PROFILE) {
     } while (Date.now() < deadline)
     assert.ok(found, `packed Native capture must reach the real Owner within ${captureWaitMs}ms; observed synthetic Iris memories: ${JSON.stringify(observedMemoryTexts)}`)
     await bundle.dispose()
-    assert.equal(h.ctx.tools.definitions().filter((tool) => tool.name.startsWith('mcp__qdrant-memory__')).length, 0)
+    assert.equal(h.ctx.tools.getAll().filter((tool) => tool.name.startsWith('mcp__qdrant-memory__')).length, 0)
     const count = h.provider.requests.length
     await h.send(agent, 'Ordinary conversation after packed Bundle unload.')
     assert.equal(h.provider.requests.length, count + 1)
