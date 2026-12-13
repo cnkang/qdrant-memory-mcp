@@ -34,11 +34,12 @@ completed-turn candidate extraction, then sends the candidates to the existing
 Python Owner. All three switches default to `false`. Recall requires both
 `auto_recall.enabled` and `memory_injection.enabled`.
 
-The staged source targets `@deepseek-ai/dsh@0.2.2-rc.5` and requires Runtime 0.6.2
+The staged source targets `@deepseek-ai/dsh@0.3.0-rc.1` and requires Runtime 0.6.2
 or newer for receipt-scoped recovery of failed operations. Runtime 0.7.3 is
 published on PyPI, but the native adapter package remains private and real-model
 or GUI acceptance is incomplete. The published Bundle above cannot load.
-DSH `0.3.0-rc.1` is not supported. A corrected public Bundle requires a
+This exact 0.3 preview is a source qualification target, not a public
+compatibility claim. A corrected public Bundle requires a
 separately authorized new version. The Python/uvx overlay below uses the
 published MCP 0.3.7 package.
 See [native design and support status](dsh-native/design.md).
