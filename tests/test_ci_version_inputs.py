@@ -51,7 +51,8 @@ def test_codex_cli_probe_accepts_only_hash_locked_stable_versions():
                 )
                 binary = packages[f"node_modules/{key}"]
                 _assert_codex_archive(binary, f"{version}-{suffix}")
-                assert binary["os"] == [platform] and binary["cpu"] == [arch]
+                assert binary["os"] == [platform]
+                assert binary["cpu"] == [arch]
     for job_name in ("portable", "lifecycle-e2e"):
         step = next(
             step
