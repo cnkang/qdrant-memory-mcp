@@ -73,12 +73,14 @@ def test_next_dsh_archive_and_server_dependencies_are_patched():
     """Do not accept the affected dependencies in the resolved 0.3 RC probe."""
     directory = ROOT / "integrations/dsh"
     overrides = json.loads((directory / "package.json").read_text(encoding="utf-8"))["overrides"]
-    assert overrides["@deepseek-ai/dsh-cua-mcp@0.3.0-rc.1"] == {"@modelcontextprotocol/server": "2.3.0"}
-    assert overrides["@deepseek-ai/dsh-upstream-skills@0.3.0-rc.1"] == {"tar": "8.1.8"}
+    reviewed = ("0.3.0-rc.1", "0.3.0-rc.2")
+    for version in reviewed:
+        assert overrides[f"@deepseek-ai/dsh-cua-mcp@{version}"] == {"@modelcontextprotocol/server": "2.3.0"}
+        assert overrides[f"@deepseek-ai/dsh-upstream-skills@{version}"] == {"tar": "8.1.8"}
 
     packages = json.loads((directory / "package-lock.json").read_text(encoding="utf-8"))["packages"]
-    if packages["node_modules/@deepseek-ai/dsh"]["version"] != "0.3.0-rc.1":
-        return  # The checked-in stable-host lane does not use this RC's graph.
+    if packages["node_modules/@deepseek-ai/dsh"]["version"] not in reviewed:
+        return  # The checked-in stable-host lane does not use these RC graphs.
 
     for name, floor in (("@modelcontextprotocol/server", (2, 3, 0)), ("tar", (8, 0, 2))):
         copies = [p["version"] for path, p in packages.items() if path.endswith(f"node_modules/{name}")]
