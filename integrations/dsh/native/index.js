@@ -1317,7 +1317,10 @@ export function apply(ctx, config, runtimeRequest = runRuntimeRequest) {
     const query = direct.map(blockText).filter(Boolean).join('\n').trim()
     if (!query || query.length > MAX_RECALL_QUERY_CHARS || hasCredentialLikeText(query)) return decision
     recallTurn.set(agent, turn)
-    const requestSignal = signal ? AbortSignal.any([signal, lifetime.signal]) : lifetime.signal
+    // Closing the session cancels its in-flight Owner read as well as the turn.
+    const requestSignal = AbortSignal.any(
+      [signal, lifetime.signal, agentLifetimes.get(agent)?.signal].filter(Boolean),
+    )
     try {
       // Owner is authoritative on every turn: identical queries may have different
       // answers after a correction, deletion or grant change. Never replay a snapshot.

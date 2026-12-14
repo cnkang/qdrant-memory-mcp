@@ -488,6 +488,103 @@ for (const cache of [false, true]) {
   })
 }
 
+test('recall follows Owner revocation, restored grants, outages, concurrency, close and restart', async (t) => {
+  // The Owner double answers from its state at call time; the adapter must
+  // inject exactly that answer or nothing, whatever the legacy cache says.
+  const owner = { memories: [{ id: 'label', text: 'Original label' }], fail: null, gate: null, calls: [] }
+  const runtime = async (mode, payload, options) => {
+    owner.calls.push({ mode, payload, signal: options.signal })
+    if (owner.gate) await owner.gate
+    if (owner.fail) throw new Error(owner.fail)
+    return { memories: owner.memories.map((memory) => ({ ...memory })) }
+  }
+  const config = Config({
+    auto_recall: { enabled: true, cache: true, cache_ttl_ms: 60000 },
+    memory_injection: { enabled: true },
+  })
+  const messages = [{ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: 'Current label?' }] }]
+  const decision = { kind: 'enter', messages }
+  const start = () => {
+    const handlers = new Map()
+    const dispose = apply({
+      on(name, handler) { handlers.set(name, handler); return () => handlers.delete(name) },
+      effect(register) { register() },
+      logger: { warn() {} },
+    }, config, runtime)
+    t.after(dispose)
+    const run = (agent, turn, signal) => handlers.get('agent/pre-step')(
+      { agent, messages, turn, signal }, async () => decision,
+    )
+    return { handlers, dispose, run }
+  }
+  const injected = (result) => result === decision ? null : result.messages.at(-1).content[0].text
+
+  const first = start()
+  const agent = { session: { id: 'fresh-owner' } }
+  first.handlers.get('agent/created')({ agent })
+  assert.match(injected(await first.run(agent, 1)), /Original label/u)
+  owner.memories = [{ id: 'label', text: 'Corrected label' }]
+  const corrected = injected(await first.run(agent, 2))
+  assert.match(corrected, /Corrected label/u)
+  assert.doesNotMatch(corrected, /Original label/u)
+  owner.fail = 'Owner denied: grant revoked'
+  assert.equal(await first.run(agent, 3), decision)
+  owner.fail = null
+  assert.match(injected(await first.run(agent, 4)), /Corrected label/u) // grant restored
+  owner.memories = []
+  assert.equal(await first.run(agent, 5), decision) // deleted
+  owner.fail = 'connect ECONNREFUSED'
+  assert.equal(await first.run(agent, 6), decision) // outage
+  owner.fail = null
+  owner.memories = [{ id: 'label', text: 'Restored label' }]
+  const reconnected = injected(await first.run(agent, 7))
+  assert.match(reconnected, /Restored label/u)
+  assert.doesNotMatch(reconnected, /Corrected label|Original label/u)
+  assert.equal(owner.calls.length, 7)
+
+  // Concurrent pre-steps of one turn share one Owner read; other sessions read separately.
+  let release
+  owner.gate = new Promise((resolve) => { release = resolve })
+  const other = { session: { id: 'fresh-owner-other' } }
+  first.handlers.get('agent/created')({ agent: other })
+  const pending = [first.run(agent, 8), first.run(agent, 8), first.run(other, 1)]
+  await new Promise(setImmediate)
+  assert.equal(owner.calls.length, 9)
+  release()
+  const [primary, duplicate, separate] = await Promise.all(pending)
+  assert.match(injected(primary), /Restored label/u)
+  assert.equal(duplicate, decision)
+  assert.match(injected(separate), /Restored label/u)
+
+  // An in-flight read never injects after the Host cancels the turn or closes the session.
+  owner.gate = new Promise((resolve) => { release = resolve })
+  const turnSignal = new AbortController()
+  const cancelled = first.run(agent, 9, turnSignal.signal)
+  const closing = first.run(other, 2)
+  await new Promise(setImmediate)
+  turnSignal.abort()
+  first.handlers.get('agent/disposed')({ agent: other })
+  assert.equal(owner.calls.at(-1).signal.aborted, true) // the closed session's read is cancelled
+  release()
+  assert.equal(await cancelled, decision)
+  assert.equal(await closing, decision)
+  assert.equal(await first.run(other, 3), decision) // closed sessions start no recall
+  owner.gate = null
+  const before = first.dispose.metrics()
+  assert.equal(before.recall_cache_hits, 0)
+  assert.equal(before.recall_failures, 2)
+  first.dispose()
+
+  // A restarted plugin with the same legacy cache settings asks the Owner again.
+  const callsBeforeRestart = owner.calls.length
+  owner.memories = [{ id: 'label', text: 'After restart label' }]
+  const restarted = start()
+  const resumed = { session: { id: 'fresh-owner' } }
+  restarted.handlers.get('agent/created')({ agent: resumed })
+  assert.match(injected(await restarted.run(resumed, 1)), /After restart label/u)
+  assert.equal(owner.calls.length, callsBeforeRestart + 1)
+})
+
 test('opt-in recall enters the current pre-step decision once and keeps session reads independent', async () => {
   const handlers = new Map()
   let cleanup
