@@ -10,9 +10,12 @@ wheel/sdist build, metadata checks, Ruff and workflow lint also passed.
 
 ## DSH support boundary for the staged source (2026-12-14)
 
-npm `latest` and `next` for `@deepseek-ai/dsh` both resolve to `0.3.0-rc.1`
-(published 2026-12-12). No newer version exists; `0.2.2-rc.5` no longer holds
-a dist-tag. The 0.3.0-rc.1 release notes remove the `agent-loop` factory,
+npm `latest` for `@deepseek-ai/dsh` resolves to `0.3.0-rc.1` (published
+2026-12-12). `next` moved to `0.3.0-rc.2` on 2026-12-14; only the floating
+`next` probe (`tests/dsh_acceptance.py`, with the reviewed dependency
+overrides) has run against it, so this staged source is not qualified for
+rc.2. `0.2.2-rc.5` no longer holds a dist-tag. The 0.3.0-rc.1
+release notes remove the `agent-loop` factory,
 split the Session plugins (`Session.create` is deprecated) and raise the Node
 floor to 24.22.3 / 26.13.1.
 
