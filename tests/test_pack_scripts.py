@@ -1,5 +1,6 @@
 """The npm pack steps keep their output policy and identity checks."""
 
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -269,6 +270,167 @@ def test_dsh_verify_cli_takes_a_digest_not_a_path(tmp_path):
                               capture_output=True, timeout=20)
     assert rejected.returncode == 2
     assert not rejected.stdout
+
+
+def reviewed_members(module, source):
+    """The (name, bytes) pairs an approved Bundle archive must contain."""
+    return [(name, module.payload_path(source, name).read_bytes()) for name in sorted(module.FILES)]
+
+
+def tar_member(name, data=b"", kind=tarfile.REGTYPE, linkname=""):
+    member = tarfile.TarInfo(name)
+    member.type = kind
+    member.linkname = linkname
+    member.mode = 0o644
+    member.size = len(data) if kind == tarfile.REGTYPE else 0
+    return member, io.BytesIO(data) if kind == tarfile.REGTYPE else None
+
+
+def defective_archive(condition, module, source):
+    """Build one gzip tarball whose only defect is the named condition."""
+    entries = [tar_member("package/" + name, data) for name, data in reviewed_members(module, source)]
+    first_data = reviewed_members(module, source)[0][1]
+    if condition == "duplicate-member":
+        entries.append(tar_member("package/index.js", first_data))
+    elif condition == "unexpected-member":
+        entries.append(tar_member("package/postinstall.js", b"process.exit(0)\n"))
+    elif condition in {"unsafe-parent-path", "unsafe-absolute-path"}:
+        name = "package/../index.js" if condition == "unsafe-parent-path" else "/package/index.js"
+        entries = [e for e in entries if e[0].name != "package/index.js"]
+        entries.append(tar_member(name, (source / "index.js").read_bytes()))
+    elif condition in {"symlink-member", "hardlink-member", "fifo-member", "directory-member"}:
+        kind = {"symlink-member": tarfile.SYMTYPE, "hardlink-member": tarfile.LNKTYPE,
+                "fifo-member": tarfile.FIFOTYPE, "directory-member": tarfile.DIRTYPE}[condition]
+        entries = [e for e in entries if e[0].name != "package/README.md"]
+        entries.append(tar_member("package/README.md", kind=kind, linkname="../../etc/passwd"))
+    elif condition == "oversized-member":
+        entries = [e for e in entries if e[0].name != "package/README.md"]
+        entries.append(tar_member("package/README.md", b"\0" * (module.PAYLOAD_LIMIT + 1)))
+    elif condition == "source-mismatch":
+        entries = [e for e in entries if e[0].name != "package/index.js"]
+        entries.append(tar_member("package/index.js", (source / "index.js").read_bytes() + b"\n//x\n"))
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz", format=tarfile.GNU_FORMAT) as package:
+        for member, payload in entries:
+            package.addfile(member, payload)
+    data = buffer.getvalue()
+    if condition == "truncated-gzip":
+        data = data[: len(data) // 2]
+    if condition == "truncated-tar":
+        # A complete gzip stream around a tar cut inside the last member's data,
+        # so every header is still present.
+        raw = gzip.decompress(data)
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as package:
+            last = package.getmembers()[-1]
+        data = gzip.compress(raw[: last.offset_data + last.size // 2])
+    return data
+
+
+@pytest.mark.parametrize("condition", [
+    "duplicate-member", "unexpected-member", "unsafe-parent-path", "unsafe-absolute-path",
+    "symlink-member", "hardlink-member", "fifo-member", "directory-member",
+    "oversized-member", "source-mismatch", "truncated-gzip", "truncated-tar",
+])
+def test_verify_dsh_archive_rejects_defective_members_even_with_an_approved_digest(
+    tmp_path, monkeypatch, capsys, condition,
+):
+    """The approved SHA-256 alone is not enough: every member must match source."""
+    module = load("pack_dsh_bundle")
+    source = SCRIPTS["pack_dsh_bundle"]["source"]
+    archive = tmp_path / "artifact.tgz"
+    archive.write_bytes(defective_archive(condition, module, source))
+    approved = hashlib.sha256(archive.read_bytes()).hexdigest()
+    monkeypatch.setattr(sys, "argv", ["pack_dsh_bundle.py", "--verify-archive", approved])
+    with archive.open("rb") as stream:
+        monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(stream))
+        with pytest.raises(SystemExit) as error:
+            module.main()
+    assert error.value.code == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    expected = {
+        "duplicate-member": "Unexpected bundle package contents",
+        "unexpected-member": "Unexpected bundle package contents",
+        "unsafe-parent-path": "Unexpected bundle package contents",
+        "unsafe-absolute-path": "Unexpected bundle package contents",
+        "source-mismatch": "Bundle package differs from source",
+        "truncated-gzip": "end-of-stream marker",
+        "truncated-tar": "unexpected end of data",
+    }.get(condition, "Bundle payload must contain bounded regular files")
+    assert expected in captured.err
+    # Nothing was extracted next to the archive or into the source tree.
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["artifact.tgz"]
+
+
+def test_verify_dsh_archive_accepts_only_the_complete_reviewed_payload(tmp_path, monkeypatch, capsys):
+    """Positive control for the defect matrix above: same builder, no defect."""
+    module = load("pack_dsh_bundle")
+    archive = tmp_path / "artifact.tgz"
+    archive.write_bytes(defective_archive("none", module, SCRIPTS["pack_dsh_bundle"]["source"]))
+    approved = hashlib.sha256(archive.read_bytes()).hexdigest()
+    monkeypatch.setattr(sys, "argv", ["pack_dsh_bundle.py", "--verify-archive", approved])
+    with archive.open("rb") as stream:
+        monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(stream))
+        module.main()
+    assert json.loads(capsys.readouterr().out) == {"sha256": approved}
+
+
+def test_dsh_payload_source_symlink_is_rejected(tmp_path):
+    module = load("pack_dsh_bundle")
+    real = SCRIPTS["pack_dsh_bundle"]["source"]
+    source = tmp_path / "bundle"
+    source.mkdir()
+    for name in module.FILES - {"native/index.js"}:
+        (source / name).write_bytes((real / name).read_bytes())
+    (source / "README.md").unlink()
+    (source / "README.md").symlink_to(real / "README.md")
+    with pytest.raises(ValueError, match="symlink"):
+        module.bounded_bytes(source, "README.md")
+
+
+def test_dsh_packer_stages_all_reviewed_files_and_disables_lifecycle_scripts(tmp_path, monkeypatch, capsys):
+    """npm packs a staged copy containing the sibling Native module, never the source directory."""
+    module = load("pack_dsh_bundle")
+    source = SCRIPTS["pack_dsh_bundle"]["source"]
+    meta = json.loads((source / "package.json").read_text(encoding="utf-8"))
+    filename = meta["name"].removeprefix("@").replace("/", "-") + "-" + meta["version"] + ".tgz"
+    staged = {}
+
+    def fake_pack(command, cwd, env, text, timeout):
+        assert "--ignore-scripts" in command
+        assert Path(cwd).resolve() != source.resolve()
+        stage = Path(cwd)
+        staged.update({
+            str(p.relative_to(stage)).replace(os.sep, "/"): p.read_bytes()
+            for p in stage.rglob("*") if p.is_file()
+        })
+        write_archive(Path(env["npm_config_pack_destination"]) / filename, module, source, None)
+        return json.dumps([{"filename": filename, "integrity": "sha512-abc"}])
+
+    monkeypatch.setattr(module.subprocess, "check_output", fake_pack)
+    monkeypatch.setattr(sys, "argv", ["pack_dsh_bundle.py", "--output-dir", str(tmp_path / "out")])
+    module.main()
+    assert set(staged) == module.FILES
+    assert staged["native/index.js"] == (source.parent / "native/index.js").read_bytes()
+    assert json.loads(capsys.readouterr().out)["archive"].endswith(filename)
+
+
+def test_dsh_real_npm_staged_pack_contains_native_module(tmp_path, monkeypatch, capsys):
+    """Run the canonical packer with the real npm CLI and verify the exact output bytes."""
+    if not shutil.which("npm"):
+        pytest.skip("npm is needed for the real staged pack")
+    module = load("pack_dsh_bundle")
+    monkeypatch.setattr(sys, "argv", ["pack_dsh_bundle.py", "--output-dir", str(tmp_path / "out")])
+    module.main()
+    report = json.loads(capsys.readouterr().out)
+    archive = Path(report["archive"])
+    with tarfile.open(archive, "r:gz") as package:
+        names = sorted(m.name for m in package.getmembers())
+    assert names == sorted("package/" + name for name in module.FILES)
+    assert report["sha256"] == hashlib.sha256(archive.read_bytes()).hexdigest()
+    with archive.open("rb") as stream:
+        assert module.inspect_stream(stream, SCRIPTS["pack_dsh_bundle"]["source"],
+                                     expected_sha256=report["sha256"]) == report["sha256"]
 
 
 def test_dsh_internal_archive_path_must_be_a_regular_file(tmp_path):
