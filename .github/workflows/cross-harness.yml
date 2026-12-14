@@ -240,7 +240,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: cnkang/skills
-          ref: 417272065dd2a6a4cb601c2db47d9913dea181c9
+          ref: 9c449d9ec288afd922aba4fc5df38ccfdf21a3d3
           path: .scratch/host-tests
           sparse-checkout-cone-mode: false
           sparse-checkout: |
