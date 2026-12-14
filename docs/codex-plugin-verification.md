@@ -19,9 +19,11 @@ evidence applies to 0.1.3 only. The 0.1.4 candidate still needs its own Desktop
 acceptance; it must not inherit the earlier result.
 
 The Codex CI workflow keeps its required package, merged-package and lifecycle
-lanes fixed at Node 22, Python 3.11 and Codex CLI 0.167.2. Optional manual
-inputs select Node 22/24, Python 3.11/3.14 and Codex CLI 0.167.2/0.165.0 only
-for a separate compatibility probe. The selected values are validated against
+lanes fixed at Node 22, Python 3.11 and Codex CLI 0.170.0. Optional manual
+inputs select Node 22/24, Python 3.11/3.14 and Codex CLI
+0.170.0/0.177.4/0.167.2/0.165.0 only for a separate compatibility probe.
+These are CLI results; they do not establish Codex Desktop, Plugin Creator or
+hosted-model acceptance. The selected values are validated against
 those choices and the CLI is installed from checked-in integrity-locked files.
 Protected Cloud acceptance remains fixed. Product, Runtime, MCP, Skill, action
 SHA and dependency-lock pins remain source-controlled release inputs.
