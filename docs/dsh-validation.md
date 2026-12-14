@@ -18,6 +18,13 @@ preview: MCP Server 2.3.0 and tar 8.1.8. The existing audit still fails
 on unapproved advisories. These overrides do not patch a user's installed
 DSH distribution or declare the preview supported.
 
+On 2026-12-14 `next` moved to 0.3.0-rc.2 (`latest` stayed 0.3.0-rc.1). Its
+`dsh-cua-mcp` still pins MCP Server 2.2.0 and its `dsh-upstream-skills` still
+requires tar `^7.5.22`, so the probe again reported the same six high entries.
+The same two overrides are added for exactly 0.3.0-rc.2; with them the
+resolved graph audits with zero advisories. A later `next` fails the probe
+again until it is reviewed.
+
 ## DSH dependency update (2026-10-17)
 
 The official `next` release [0.2.1-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.1-rc.2)
