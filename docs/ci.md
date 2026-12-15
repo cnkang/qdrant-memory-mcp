@@ -74,7 +74,7 @@ and push protection. These checks require no additional service token.
 ## DSH dependency security and update channels
 
 The reproducible cross-harness gate pins official DSH packages at
-`0.2.1-rc.2`. A temporary test-only override pins MCP Client to `2.3.0`, with Core `2.3.0`.
+`0.3.0-rc.2`, the only supported DSH version. A temporary test-only override pins MCP Client to `2.3.0`, with Core `2.3.0`.
 It fixes [cross-origin redirect leakage](https://github.com/advisories/GHSA-6prh-2h8m-c8cw).
 The earlier [OAuth fix](https://github.com/advisories/GHSA-6qxp-vccf-f47h) remains included.
 Remove the override after an upstream DSH update uses a fixed client, then rerun the actual client acceptance.

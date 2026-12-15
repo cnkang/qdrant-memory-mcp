@@ -80,7 +80,7 @@ installation, wheel/sdist builds and strict metadata checks also passed locally.
 
 ## Native lifecycle adapter preview (2026-11-08)
 
-The current public DSH release is [`0.2.2-rc.1`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.1),
+At that time the public DSH release was [`0.2.2-rc.1`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.1),
 published from tag commit `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db`. The
 source checkout used for API verification is at merge commit
 `fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159`. The npm `latest` and `next` tags
@@ -116,10 +116,11 @@ bilingual [native validation report](dsh-native/validation.md) and
 blockers. The native source is merged, but the npm package and Runtime 0.6.1
 remain unpublished; the native preview is not release-ready.
 
-## Local automated coverage
+## Local automated coverage (2026-12-02)
 
-The current test lock uses a temporary MCP Client `2.3.0` override for the cross-origin redirect fix.
-Core also resolves to `2.3.0`. The three official DSH packages remain at `0.2.1-rc.2`.
+On 2026-12-02 the test lock used a temporary MCP Client `2.3.0` override for the cross-origin redirect fix.
+Core also resolved to `2.3.0`. The three official DSH packages were then pinned
+to `0.2.1-rc.2`; the current pin is in [DSH support policy](#dsh-support-policy-2026-12-15).
 The override affects development tests. It does not add dependencies to the configuration-only Bundle.
 
 A separate Office dependency override selects `fflate 0.8.3` for `@deepseek-ai/libreoffice-kit`.
@@ -173,9 +174,8 @@ write followed by a disk-full error and verify that a later retry succeeds.
 The earlier extension-contract inspection checked official DSH master
 `86a402200d95fecef4529d969836f1fe13c6cb0d` and the published `next` packages
 0.2.0-rc.2. At that inspection, master declared the 0.2.1 alpha line and no
-stable GitHub Release was available. That inspection is historical. The update
-above records the current automated
-package baseline. Tests pin exact npm versions rather than moving master or
+stable GitHub Release was available. That inspection is historical. The dated updates
+above record the package baseline at each date. Tests pin exact npm versions rather than moving master or
 the unsynchronized npm `latest` tags.
 
 ## Desktop acceptance

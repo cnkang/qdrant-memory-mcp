@@ -138,6 +138,47 @@ def test_current_workbuddy_and_dsh_instructions_track_project_version():
     assert f"| Runtime | {runtime_version} |" in architecture
 
 
+def test_current_dsh_contract_pin_docs_match_the_test_lock():
+    """The version matrix and CI guide must name the exact DSH test pin."""
+    lock = json.loads(
+        (ROOT / "integrations/dsh/package.json").read_text(encoding="utf-8")
+    )["devDependencies"]
+    pins = {lock[name] for name in (
+        "@deepseek-ai/dsh",
+        "@deepseek-ai/dsh-mcp-client",
+        "@deepseek-ai/dsh-skill-filesystem",
+    )}
+    assert len(pins) == 1, pins
+    (pin,) = pins
+    prerelease = re.compile(r"\b\d+\.\d+\.\d+-(?:rc|alpha)\.\d+\b")
+
+    architecture = (ROOT / "docs/cross-harness-architecture.md").read_text(
+        encoding="utf-8"
+    )
+    rows = re.findall(r"(?m)^\| DSH contract-test packages \| ([^|]+?) \|", architecture)
+    assert rows == [pin]
+
+    ci = (ROOT / "docs/ci.md").read_text(encoding="utf-8")
+    section = ci.split("## DSH dependency security and update channels", 1)[1]
+    section = section.split("\n## ", 1)[0]
+    assert set(prerelease.findall(section)) == {pin}
+
+    # Dated history may name old DSH lines, but never as the current pin.
+    validation = (ROOT / "docs/dsh-validation.md").read_text(encoding="utf-8")
+    assert pin in validation.split("## Historical records", 1)[0]
+    for text in (architecture, ci, validation):
+        stale = [
+            match.group(0)
+            for match in re.finditer(
+                r"\b(?:current|remains? at)\b[^.|]*?\b(\d+\.\d+\.\d+-(?:rc|alpha)\.\d+)",
+                text,
+                re.IGNORECASE,
+            )
+            if match.group(1) != pin
+        ]
+        assert stale == []
+
+
 @pytest.mark.parametrize("relative", [
     "README.md", "README.zh-CN.md",
     "docs/dsh-integration.md", "docs/dsh-integration.zh-CN.md",
