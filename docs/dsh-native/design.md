@@ -6,7 +6,7 @@
 
 This is an opt-in source preview. The native package source is merged to `main`
 but the npm package remains private and unpublished. It targets DSH
-`0.3.0-rc.1`, Node.js `^24.22.3 || >=26.13.1`, and Python Runtime 0.6.2 or newer for
+`0.3.0-rc.2` exactly (no other DSH version is supported), Node.js `^24.22.3 || >=26.13.1`, and Python Runtime 0.6.2 or newer for
 versioned candidate events and receipt-scoped failed-operation retries. Runtime 0.6.2 is
 published on PyPI. The original API review used the
 DSH `0.2.2-rc.1` release tag commit

@@ -38,6 +38,9 @@ COMPOSED_CONFIGS = {
     'dump-failure': '[]',
     'unicode-conflict': BASE_MCP.replace('qdrant-memory', '共享记忆'),
 }
+# The guides launch only on this exact host; every other version fails closed.
+SUPPORTED_DSH_HOST = '0.3.0-rc.2'
+UNSUPPORTED_DSH_HOSTS = ['0.3.0-rc.1', '0.2.2-rc.5', '0.3.0-rc.3', '0.3.0', '']
 
 
 # The release guides document the version this branch prepares. Keep it equal to
@@ -124,10 +127,18 @@ def test_invalid_active_configuration_is_rejected(tmp_path, mutation, guide):
         assert result.returncode != 0
 
 
+def _launch_cases():
+    """Every composed profile on the supported host, then each unsupported host."""
+    for version in (PUBLISHED_MCP_VERSION, CANDIDATE_MCP_VERSION):
+        for base in COMPOSED_CONFIGS:
+            yield pytest.param(version, base, SUPPORTED_DSH_HOST, id=f'{version}-{base}')
+    for host in UNSUPPORTED_DSH_HOSTS:
+        yield pytest.param(CANDIDATE_MCP_VERSION, 'clean', host, id=f'dsh-{host or "missing"}')
+
+
 @pytest.mark.parametrize('guide', GUIDES, ids=lambda path: path.name)
-@pytest.mark.parametrize('version', [PUBLISHED_MCP_VERSION, CANDIDATE_MCP_VERSION])
-@pytest.mark.parametrize('base', COMPOSED_CONFIGS)
-def test_shell_launch_gate(tmp_path, guide, version, base):
+@pytest.mark.parametrize(('version', 'base', 'host'), list(_launch_cases()))
+def test_shell_launch_gate(tmp_path, guide, version, base, host):
     """Execute the prepared candidate shell flow with inert setup commands."""
     profile = tmp_path / 'profile'
     profile.mkdir()
@@ -149,7 +160,10 @@ def test_shell_launch_gate(tmp_path, guide, version, base):
     stubs = '''uvx() { return 0; }
 uv() { shift 5; "$VALIDATOR_PYTHON" "$@"; }
 dsh() {
-  if [ "$1" = web ] && [ "$2" = --dump-config ]; then
+  if [ "$1" = --version ]; then
+    [ -n "$DSH_HOST_VERSION" ] || return 1
+    printf '%s\n' "$DSH_HOST_VERSION"
+  elif [ "$1" = web ] && [ "$2" = --dump-config ]; then
     [ "$DUMP_FAIL" = 0 ] || return 1
     printf '%s' "$COMPOSED_CONFIG"
   elif [ "$1" = web ] && [ "$2" = --patch ]; then
@@ -161,7 +175,8 @@ dsh() {
 '''
     env = dict(os.environ, VALIDATOR_PYTHON=Path(sys.executable).as_posix(),
                QDRANT_MEMORY_DSH_PROFILE=profile.as_posix(), LAUNCH_MARKER=launched.as_posix(),
-               COMPOSED_CONFIG=COMPOSED_CONFIGS[base], DUMP_FAIL=str(int(base == 'dump-failure')))
+               COMPOSED_CONFIG=COMPOSED_CONFIGS[base], DUMP_FAIL=str(int(base == 'dump-failure')),
+               DSH_HOST_VERSION=host)
     script = stubs + re.search(r'```sh\n(PROFILE=.*?)\n```', guide.read_text(encoding='utf-8'), re.S)[1]
     # Windows' PATH may resolve bash to the WSL launcher without a distro.
     # Use the same Git Bash installation as the Actions shell: bash steps.
@@ -170,9 +185,12 @@ dsh() {
     # Feed source over stdin rather than Windows' command-line quoting rules.
     result = subprocess.run([bash, '--noprofile', '--norc', '-s'], input=script,
                             env=env, capture_output=True, encoding='utf-8', timeout=30)
-    allowed = version == CANDIDATE_MCP_VERSION and base in ('clean', 'unrelated', 'group-unrelated')
+    allowed = (host == SUPPORTED_DSH_HOST and version == CANDIDATE_MCP_VERSION
+               and base in ('clean', 'unrelated', 'group-unrelated'))
     assert launched.exists() == allowed, result
     assert (result.returncode == 0) == allowed, result
+    if host != SUPPORTED_DSH_HOST:
+        assert f'supports DSH {SUPPORTED_DSH_HOST} only; DSH was not launched' in result.stderr
     if launched.exists():
         assert Path(launched.read_text(encoding='utf-8')) == current_patch
         assert legacy_patch.read_text(encoding='utf-8') == 'custom legacy patch'
@@ -187,7 +205,10 @@ def test_failed_download_stops_before_validation(tmp_path, guide, sourced):
     script.write_text('''uvx() { return 0; }
 curl() { printf partial > "$3"; return 22; }
 uv() { : > "$CHECK_MARKER"; return 1; }
-dsh() { : > "$CHECK_MARKER"; return 1; }
+dsh() {
+  if [ "$1" = --version ]; then printf '0.3.0-rc.2\n'; return 0; fi
+  : > "$CHECK_MARKER"; return 1
+}
 ''' + body, encoding='utf-8', newline='\n')
     marker = tmp_path / 'validated'
     survived = tmp_path / 'survived'
@@ -265,9 +286,8 @@ def test_home_selects_prepared_profile(tmp_path, guide, home_kind):
 
 if sys.platform == 'win32':
     @pytest.mark.parametrize('guide', GUIDES, ids=lambda path: path.name)
-    @pytest.mark.parametrize('version', [PUBLISHED_MCP_VERSION, CANDIDATE_MCP_VERSION])
-    @pytest.mark.parametrize('base', COMPOSED_CONFIGS)
-    def test_powershell_launch_gate(tmp_path, guide, version, base):
+    @pytest.mark.parametrize(('version', 'base', 'host'), list(_launch_cases()))
+    def test_powershell_launch_gate(tmp_path, guide, version, base, host):
         """Exercise Windows PowerShell validation and its selected launch path."""
         profile = tmp_path / 'profile with spaces'
         profile.mkdir()
@@ -289,6 +309,10 @@ function uv {
   $global:LASTEXITCODE = $LASTEXITCODE
 }
 function dsh {
+  if ($args[0] -eq '--version') {
+    if ($env:DSH_HOST_VERSION) { $env:DSH_HOST_VERSION; $global:LASTEXITCODE = 0 } else { $global:LASTEXITCODE = 1 }
+    return
+  }
   if ($args[0] -eq 'web' -and $args[1] -eq '--dump-config') {
     'import os,sys; sys.stdout.buffer.write(os.environ["COMPOSED_CONFIG"].encode("utf-8")); sys.exit(int(os.environ["DUMP_FAIL"]))' | & $env:VALIDATOR_PYTHON -
     $global:LASTEXITCODE = $LASTEXITCODE
@@ -302,13 +326,17 @@ function dsh {
         script.write_text(stubs + re.search(r'```powershell\n(.*?)\n```', guide.read_text(encoding='utf-8'), re.S)[1], encoding='utf-8-sig')
         env = dict(os.environ, VALIDATOR_PYTHON=sys.executable,
                    QDRANT_MEMORY_DSH_PROFILE=str(profile), LAUNCH_MARKER=str(launched),
-                   COMPOSED_CONFIG=COMPOSED_CONFIGS[base], DUMP_FAIL=str(int(base == 'dump-failure')))
+                   COMPOSED_CONFIG=COMPOSED_CONFIGS[base], DUMP_FAIL=str(int(base == 'dump-failure')),
+                   DSH_HOST_VERSION=host)
         result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-File', str(script)],
                                 env=env, capture_output=True, timeout=30)
-        allowed = version == CANDIDATE_MCP_VERSION and base in ('clean', 'unrelated', 'group-unrelated')
+        allowed = (host == SUPPORTED_DSH_HOST and version == CANDIDATE_MCP_VERSION
+                   and base in ('clean', 'unrelated', 'group-unrelated'))
         diagnostic = (result.stdout + result.stderr).decode('utf-8', errors='replace')
         assert (result.returncode == 0) == allowed, diagnostic
         assert launched.exists() == allowed, diagnostic
+        if host != SUPPORTED_DSH_HOST:
+            assert f'supports DSH {SUPPORTED_DSH_HOST} only; DSH was not launched' in diagnostic
         if launched.exists():
             assert Path(launched.read_text(encoding='utf-8')) == patch
             assert legacy_patch.read_text(encoding='utf-8') == 'custom legacy patch'
