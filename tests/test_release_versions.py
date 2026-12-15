@@ -182,6 +182,28 @@ def test_current_dsh_contract_pin_docs_match_the_test_lock():
         assert stale == []
 
 
+def _blocked_dsh_install(contents, candidate):
+    versions = [BLOCKED_DSH_BUNDLE, "latest", "next"]
+    if candidate != PUBLIC_DSH_BUNDLE:
+        versions.append(candidate)
+    targets = "|".join(map(re.escape, versions))
+    return re.search(
+        rf"dsh plugin (?:[^\n]* )?(?:add|update) [`'\" ]*@cnkang/qdrant-memory-dsh-bundle"
+        rf"(?:@(?:{targets}))?(?![\w.@-])",
+        contents,
+    )
+
+
+@pytest.mark.parametrize("command", [
+    "dsh plugin add @cnkang/qdrant-memory-dsh-bundle",
+    "dsh plugin update @cnkang/qdrant-memory-dsh-bundle@latest",
+    "`dsh plugin add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`",
+    "dsh plugin --profile demo add '@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.99'",
+])
+def test_dsh_blocked_install_syntax(command):
+    assert _blocked_dsh_install(command, "0.2.0-rc.99")
+
+
 @pytest.mark.parametrize("relative", [
     "README.md", "README.zh-CN.md",
     "docs/dsh-integration.md", "docs/dsh-integration.zh-CN.md",
@@ -205,12 +227,11 @@ def test_dsh_incomplete_npm_bundle_is_not_an_install_target(relative):
         assert "published Bundle and Python/uvx overlay remain" not in contents
         assert "已发布的 Bundle 和 Python/uvx overlay 继续" not in contents
         assert "Host bundle candidate" not in contents
-    assert not re.search(
-        rf"dsh plugin [^\n]* (?:add|update) {re.escape(package)}"
-        rf"(?:@(?:{re.escape(BLOCKED_DSH_BUNDLE)}|latest|next))?(?:\s|$)",
-        contents,
-    )
+    candidate = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text())["version"]
+    assert not _blocked_dsh_install(contents, candidate)
     assert f"qdrant-memory-dsh-bundle-{BLOCKED_DSH_BUNDLE}.tgz" not in contents
+    if candidate != PUBLIC_DSH_BUNDLE:
+        assert f"qdrant-memory-dsh-bundle-{candidate}.tgz" not in contents
 
 
 @pytest.mark.parametrize("guide", ["publishing.md", "publishing.zh-CN.md"])
@@ -252,10 +273,6 @@ def test_dsh_documented_install_commands_match_pinned_bundle():
         if PUBLIC_DSH_BUNDLE == BLOCKED_DSH_BUNDLE:
             assert launcher["version"] in contents, relative
             assert " prepare dsh" not in contents, relative
-            assert not re.search(
-                rf"dsh plugin [^\n]* (?:add|update) @cnkang/qdrant-memory-dsh-bundle@{re.escape(bundle['version'])}(?:\s|$)",
-                contents,
-            ), relative
             continue
         assert PUBLIC_DSH_BUNDLE == bundle["version"]
         assert (
@@ -304,7 +321,6 @@ def test_dsh_tarball_fallback_uses_the_npm_registry():
         contents = (ROOT / relative).read_text(encoding="utf-8")
         if PUBLIC_DSH_BUNDLE == BLOCKED_DSH_BUNDLE:
             assert tarball not in contents, relative
-            assert f"qdrant-memory-dsh-bundle-{PUBLIC_DSH_BUNDLE}.tgz" not in contents, relative
             assert "dist.tarball" not in contents, relative
             continue
         assert tarball in contents, relative
