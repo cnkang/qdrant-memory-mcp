@@ -34,7 +34,7 @@
   0.2.x and earlier 0.3.0 prereleases fail closed: DSH rejects the staged
   Bundle (exact `engines.dsh`) and the overlay setup stops on another
   `dsh --version`. Resync the Codex plugin 0.1.4 candidate (not published) to
-  Skills `b8b6387`, which states this policy; no pin changes.
+  Skills `4220a1b`, which states this policy; no pin changes.
 
 - Resync the Codex plugin 0.1.4 candidate (not published) to the Qdrant
   Memory Skill 0.4.9 snapshot at Skills `54f5333`, which carries the BLOCKED
