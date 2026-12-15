@@ -69,8 +69,11 @@ Runtime remains responsible for scope, relation review, deduplication,
 durable receipts and Qdrant writes. No automatic sharing between DSH, Hermes,
 or WorkBuddy private profiles is implied.
 
-For preview configuration, profile-local migration and rollback, read the
+For the Bundle's storage modes, mode changes, uninstall and recovery, read the
 [candidate Bundle configuration guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/integrations/dsh/bundle/README.md).
+For the Native adapter's configuration recipes and its separate rollback
+(disable the switches, then remove only the Native plugin), read the
+[Native adapter guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/integrations/dsh/native/README.md#migration-rollback-and-troubleshooting).
 For the support policy and validation evidence, read the
 [DSH validation report](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-validation.md#dsh-support-policy-2026-12-15).
 The synthetic tests and profile install smoke do not establish real-model,
