@@ -142,6 +142,10 @@ def test_current_workbuddy_and_dsh_instructions_track_project_version():
     "README.md", "README.zh-CN.md",
     "docs/dsh-integration.md", "docs/dsh-integration.zh-CN.md",
     "integrations/dsh/README.md", "integrations/dsh/bundle/README.md",
+    "docs/cross-harness-architecture.md",
+    "integrations/dsh/native/README.md", "integrations/dsh/native/README.zh-CN.md",
+    "docs/dsh-native/validation.md", "docs/dsh-native/validation.zh-CN.md",
+    "docs/dsh-native/release-readiness.md",
 ])
 def test_dsh_incomplete_npm_bundle_is_not_an_install_target(relative):
     """Reject instructions for the missing-module archive, including aliases."""
@@ -152,6 +156,12 @@ def test_dsh_incomplete_npm_bundle_is_not_an_install_target(relative):
         assert "BLOCKED" in contents
         assert "native/index.js" in contents
         assert f"{package}@{BLOCKED_DSH_BUNDLE}" in contents
+        # Current text must not present the published archive as a usable
+        # route or as the older 0.1.6 release.
+        assert not re.search(r"[Bb]undle (?:remains|仍为)(?: at)? `?0\.1\.6", contents)
+        assert "published Bundle and Python/uvx overlay remain" not in contents
+        assert "已发布的 Bundle 和 Python/uvx overlay 继续" not in contents
+        assert "Host bundle candidate" not in contents
     assert not re.search(
         rf"dsh plugin [^\n]* (?:add|update) {re.escape(package)}"
         rf"(?:@(?:{re.escape(BLOCKED_DSH_BUNDLE)}|latest|next))?(?:\s|$)",

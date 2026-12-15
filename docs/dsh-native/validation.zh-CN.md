@@ -13,7 +13,7 @@
 | 路径 | 宿主包 | Node / 包管理器 | Runtime 契约 | 状态 |
 | --- | --- | --- | --- | --- |
 | 现有 MCP Bundle / Python overlay | 已发布路径和既有集成测试仍固定 DSH `0.2.1-rc.2`；旧 lockfile 与工作流保留 | 原有旧版本测试线 | 已发布的显式 MCP 工具 | 受支持路径；不自动捕获或召回轮次 |
-| 原生生命周期预览 | `@deepseek-ai/dsh@0.2.2-rc.1`、`@deepseek-ai/dsh-llm@0.2.2-rc.1`、`@deepseek-ai/cordis@4.1.0`、`@deepseek-ai/schemastery@3.19.0` | Node.js `24.9.0`；Plugin Manager pnpm `11.28.5`；npm lockfile 精确锁定 | `qdrant-memory/extraction-v1` Owner 候选事件 | Runtime 0.6.2 已公开且是失败事件重试的最低版本；0.6.1 仅保留为手动兼容 fixture；公开 Bundle 仍为 0.1.6 |
+| 原生生命周期预览 | `@deepseek-ai/dsh@0.2.2-rc.1`、`@deepseek-ai/dsh-llm@0.2.2-rc.1`、`@deepseek-ai/cordis@4.1.0`、`@deepseek-ai/schemastery@3.19.0` | Node.js `24.9.0`；Plugin Manager pnpm `11.28.5`；npm lockfile 精确锁定 | `qdrant-memory/extraction-v1` Owner 候选事件 | Runtime 0.6.2 已公开且是失败事件重试的最低版本；0.6.1 仅保留为手动兼容 fixture；测量时公开 Bundle 为 0.1.6 |
 | DSH 浮动 `next` | 独立的既有 canary | 非阻塞工作流 | MCP 兼容性 | 不是原生功能发布就绪证据 |
 | DSH Core | 上游 release commit `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db` | 未修改源码 | 仅使用公开 Host API | 未修改 |
 
@@ -29,7 +29,7 @@
 
 受保护 Cloud smoke
 [43326521742](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/43326521742)
-在较早的精确 MCP SHA `84ba8cb8b32679265077c1af0ff0187f04dcb480` 上通过一项配置真实 Ollama Cloud 的 case，且无 skipped 测试。它仍只是部分验收：Cloud UPDATE/CONFLICT 和 Hermes/Codex 到 DSH 的跨 Harness 验收尚未通过。npm 公开 Bundle 仍为 `0.1.6`，没有发布新候选包。
+在较早的精确 MCP SHA `84ba8cb8b32679265077c1af0ff0187f04dcb480` 上通过一项配置真实 Ollama Cloud 的 case，且无 skipped 测试。它仍只是部分验收：Cloud UPDATE/CONFLICT 和 Hermes/Codex 到 DSH 的跨 Harness 验收尚未通过。当时 npm 公开 Bundle 为 `0.1.6`。
 
 ## 本地自动化证据（2026-11-08）
 
@@ -59,6 +59,6 @@ Required GitHub 矩阵会在临时 DSH profile 中安装插件、合成 config�
 
 ## 隐私、回退与发布状态
 
-适配器向 Runtime 发送抽取候选，不发送完整助手 transcript。DSH 当前配置的模型仍会收到用于抽取的 turn 内容。不同 DSH profile 使用独立 Owner token。保留已发布 Bundle/overlay；回退时关闭三个原生开关，只移除原生插件。不要在回退期间删除 profile、Owner ledger/receipt、Qdrant collection 或 embedding cache。
+适配器向 Runtime 发送抽取候选，不发送完整助手 transcript。DSH 当前配置的模型仍会收到用于抽取的 turn 内容。不同 DSH profile 使用独立 Owner token。保留现有可用的 MCP 路径；回退时关闭三个原生开关，只移除原生插件。不要在回退期间删除 profile、Owner ledger/receipt、Qdrant collection 或 embedding cache。
 
-发布就绪状态：**尚未就绪**。Runtime 0.6.2 已公开，exact-main Native 和真实 AgentLoop/Owner 集成 CI 通过。公开 Bundle 仍为 0.1.6；受保护 Cloud 和 Desktop 验收未完成。不得把确定性 AgentLoop CI 或单项 Cloud smoke 表述为完整的真实模型或 Desktop 验收。
+发布就绪状态：**尚未就绪**。Runtime 0.6.2 已公开，exact-main Native 和真实 AgentLoop/Owner 集成 CI 通过。当前 npm `latest` 和 `next` 指向 BLOCKED 的 `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`，其压缩包缺少 `native/index.js`，无法加载；请勿安装或更新到该版本（见 [DSH 指南](../dsh-integration.zh-CN.md)）。受保护 Cloud 和 Desktop 验收未完成。不得把确定性 AgentLoop CI 或单项 Cloud smoke 表述为完整的真实模型或 Desktop 验收。

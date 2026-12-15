@@ -117,7 +117,7 @@ Files are `package.json`, `index.js`, `native/index.js`, `cordis.patch.yml`,
 `README.md`, and `LICENSE`. Repository locks pin the source dependencies.
 The release script accepts an rc version, requires the exact current main SHA,
 and the draft-asset workflow now checks exact-SHA blocking CI before packing.
-No DSH bundle npm candidate has been published; the public DSH bundle remains at 0.1.6. Runtime 0.6.1 was released separately as documented below.
+At this 2026-11-09 baseline no DSH bundle npm candidate had been published and the public DSH bundle was 0.1.6. Current npm `latest` and `next` resolve to the BLOCKED `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`, whose archive lacks `native/index.js`; do not install or update to it. Runtime 0.6.1 was released separately as documented below.
 
 Full ordinary Python source suite after rebuilding current distributions:
 409 passed, one existing platform-specific skip. The external Docker acceptance

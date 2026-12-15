@@ -13,7 +13,7 @@ This report separates local fixtures, GitHub CI, and real-model/desktop evidence
 | Path | Host packages | Node / package manager | Runtime contract | Status |
 | --- | --- | --- | --- | --- |
 | Existing MCP Bundle / Python overlay | The published and integration-test lane remains on DSH `0.2.1-rc.2`; legacy package locks and workflows are retained | Existing legacy lane | Published explicit MCP tools | Supported route; no automatic turn capture or recall |
-| Native lifecycle preview | `@deepseek-ai/dsh@0.2.2-rc.1`, `@deepseek-ai/dsh-llm@0.2.2-rc.1`, `@deepseek-ai/cordis@4.1.0`, `@deepseek-ai/schemastery@3.19.0` | Node.js `24.9.0`; Plugin Manager pnpm `11.28.5`; exact npm lockfile | `qdrant-memory/extraction-v1` Owner candidate event | Runtime 0.6.2 is public and required for failed-event retry; 0.6.1 remains only a manual compatibility fixture; public npm bundle remains 0.1.6 |
+| Native lifecycle preview | `@deepseek-ai/dsh@0.2.2-rc.1`, `@deepseek-ai/dsh-llm@0.2.2-rc.1`, `@deepseek-ai/cordis@4.1.0`, `@deepseek-ai/schemastery@3.19.0` | Node.js `24.9.0`; Plugin Manager pnpm `11.28.5`; exact npm lockfile | `qdrant-memory/extraction-v1` Owner candidate event | Runtime 0.6.2 is public and required for failed-event retry; 0.6.1 remains only a manual compatibility fixture; public npm bundle was 0.1.6 when measured |
 | DSH floating `next` | Separate existing canary | Non-blocking workflow | MCP compatibility | Not evidence for native release readiness |
 | DSH Core | Upstream release commit `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db` | No source change | Public Host APIs only | Not modified |
 
@@ -65,6 +65,6 @@ The required GitHub matrix installs the package into a disposable DSH profile, c
 
 ## Privacy, rollback, and release state
 
-The adapter sends extracted candidates, not raw assistant transcript, to Runtime. DSH's configured model still receives the turn content for extraction. Use a dedicated Owner token for each unrelated DSH profile. Keep the published Bundle/overlay path available; rollback disables the three native switches and removes only the native plugin. Do not delete the profile, Owner ledger/receipts, Qdrant collection, or embedding cache during rollback.
+The adapter sends extracted candidates, not raw assistant transcript, to Runtime. DSH's configured model still receives the turn content for extraction. Use a dedicated Owner token for each unrelated DSH profile. Keep an existing working MCP route in place; rollback disables the three native switches and removes only the native plugin. Do not delete the profile, Owner ledger/receipts, Qdrant collection, or embedding cache during rollback.
 
-Release readiness: **not ready**. Runtime 0.6.2 is public, and exact-main Native plus real AgentLoop/Owner integration CI pass. The public Bundle remains 0.1.6; protected Cloud and Desktop acceptance are incomplete. Do not convert deterministic AgentLoop CI or the single Cloud smoke into full real-model or Desktop acceptance.
+Release readiness: **not ready**. Runtime 0.6.2 is public, and exact-main Native plus real AgentLoop/Owner integration CI pass. Current npm `latest` and `next` resolve to the BLOCKED `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`, whose archive lacks `native/index.js` and cannot load; do not install or update to it (see the [DSH guide](../dsh-integration.md)). Protected Cloud and Desktop acceptance are incomplete. Do not convert deterministic AgentLoop CI or the single Cloud smoke into full real-model or Desktop acceptance.
