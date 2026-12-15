@@ -66,7 +66,7 @@ Never remove locks or change fingerprints to force compatibility.
 | Python MCP | 0.3.7 | Public PyPI and MCP Registry release, pinned to public Runtime 0.7.3 |
 | Runtime | 0.7.3 | Public PyPI wheel; selected by the managed launcher |
 | Node launcher | 0.1.0-rc.15 | Release candidate pinned by WorkBuddy and DSH sources. It installs Runtime 0.7.3 for standalone MCP use; verify this exact version on npm |
-| DSH bundle | 0.2.0-rc.6 | Host bundle candidate; public npm acceptance and desktop compatibility remain separate gates |
+| DSH bundle | 0.2.0-rc.6 | BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` (`latest` and `next`). The registry archive lacks `native/index.js` and cannot load; see the [DSH guide](dsh-integration.md) |
 | Bootstrap | uv 0.13.1 / Python 3.11.15 | Fixed platform artifacts, verified uv hash |
 | Canonical Skill | 0.4.8 | Public snapshot `skills-20261123.1`; see connector `skill-source.json` for exact commit |
 | DSH contract-test packages | 0.2.1-rc.2 | Exact npm test pins and lockfile |

@@ -123,7 +123,7 @@ QDRANT_MEMORY_RUNTIME_PYTHON=/absolute/path/to/compatible-runtime/bin/python
 
 ## 迁移、回退和故障排查
 
-已发布的 Bundle 和 Python/uvx overlay 继续提供显式 MCP 操作。等候兼容 Runtime 后，可在保留现有 profile 和数据的前提下，在同一 profile 中加装原生插件。每个 profile 最多保留一个已发布 MCP 路径（Bundle 或 overlay），可与原生插件并存。不要同时启用 Bundle 和 overlay。
+BLOCKED：请勿安装或更新到 npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`，也不要使用 `latest` 或 `next`。公开压缩包缺少 `native/index.js`，无法加载，因此不是可用的 MCP 路径。如已另行授权配置显式工具，请使用 [DSH 指南](../../../docs/dsh-integration.zh-CN.md) 中的 Python/uvx overlay；它不提供自动记忆。保留现有可用安装及数据。等候兼容 Runtime 后，可在保留现有 profile 和数据的前提下，在同一 profile 中加装原生插件。每个 profile 最多保留一个 Qdrant Memory MCP 路径，可与原生插件并存。不要同时启用 Bundle 和 overlay。
 
 回退时先关闭三个开关，移除原生插件，再重启 DSH profile：
 

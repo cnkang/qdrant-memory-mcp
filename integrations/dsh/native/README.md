@@ -200,12 +200,15 @@ not combine private data from DSH, Hermes, or WorkBuddy automatically.
 
 ## Migration, rollback, and troubleshooting
 
-The published Bundle and Python/uvx overlay remain explicit MCP routes. To try
-the native preview later, retain the existing profile and data, add the native
-plugin, and leave all switches off until the matching Runtime and Owner grant
-are ready. Keep at most one published MCP route (Bundle or overlay) per profile.
-The native plugin can be added alongside that one route after the candidate
-Runtime is available.
+BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`,
+including through `latest` or `next`. The registry archive lacks `native/index.js`
+and cannot load, so it is not an MCP route. For separately authorized explicit
+tools, use the Python/uvx overlay from the [DSH guide](../../../docs/dsh-integration.md);
+it does not provide automatic memory. Keep existing working installations and
+their data in place. To try the native preview later, retain the existing
+profile and data, add the native plugin, and leave all switches off until the
+matching Runtime and Owner grant are ready. Keep at most one Qdrant Memory MCP
+route per profile; the native plugin can be added alongside that route.
 
 Rollback by disabling the three switches, removing only the native plugin,
 then restarting that DSH profile. For example:
