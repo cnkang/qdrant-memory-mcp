@@ -12,7 +12,7 @@ until the native client actually adopts the facts; no unsupported native writes.
 Marketplace: **Kang's plugins** (`cnkang`). Plugin: **Qdrant Memory for Codex**.
 
 Requirements: Codex with portable plugins, Node 20+, uv and Python 3.11+.
-The plugin candidate is 0.1.4; it pins MCP distribution 0.3.7, Runtime 0.7.3 and Skill 0.4.9 as separate components. MCP 0.3.7 and Runtime 0.7.3 are public PyPI releases. Skill 0.4.9 is pinned at immutable Skills commit `49af757a82e2b37d0498d04e03ca2e7efbc6ea2e`.
+The plugin candidate is 0.1.4; it pins MCP distribution 0.3.7, Runtime 0.7.3 and Skill 0.4.9 as separate components. MCP 0.3.7 and Runtime 0.7.3 are public PyPI releases. Skill 0.4.9 is pinned at immutable Skills commit `54f533354bb79c05bc7828a8ccb0dbb4349edb58`.
 `requirements.txt` installs the exact public MCP and Runtime distributions.
 `release.json` records immutable source commits as provenance; installing this
 candidate does not require Git or a source build. This is the GitHub-backed Codex

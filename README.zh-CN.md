@@ -26,7 +26,7 @@ MCP 0.3.7 已发布到 PyPI 和 MCP Registry。客户端应使用精确参数前
 | 路径 | 已发布产物与固定依赖 | 当前状态与验收边界 |
 |---|---|---|
 | [稳定 stdio MCP](docs/quickstart.zh-CN.md) | PyPI `qdrant-memory-mcp==0.3.7`，Runtime 0.7.3 | 已发布到 PyPI 和 MCP Registry；发布验收使用隔离 profile 和确定性 embedding fixture，不代表所有真实模型/Provider 组合均已验收 |
-| [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 候选版 0.1.4；MCP 0.3.7、Runtime 0.7.3（`62cf418f3de3ab59dd93989eb5f5c40131317605`）、Skill 0.4.9（`49af757a82e2b37d0498d04e03ca2e7efbc6ea2e`） | 尚未提交公共插件目录；有官方 Codex CLI 检查，Desktop GUI 与原生记忆接管另行验证 |
+| [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 候选版 0.1.4；MCP 0.3.7、Runtime 0.7.3（`62cf418f3de3ab59dd93989eb5f5c40131317605`）、Skill 0.4.9（`54f533354bb79c05bc7828a8ccb0dbb4349edb58`） | 尚未提交公共插件目录；有官方 Codex CLI 检查，Desktop GUI 与原生记忆接管另行验证 |
 | [DSH Bundle](docs/dsh-integration.zh-CN.md) | **BLOCKED：请勿安装或更新** npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`（缺少 `native/index.js`）；仅暂存源码面向 DSH 0.3.0-rc.1、launcher 0.1.0-rc.15、Runtime 0.7.3 | 真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`；launcher 0.1.0-rc.10、Runtime 0.6.2、Skill 0.4.4 | 精确 tag 打包与协议门禁通过；Marketplace GUI 导入、干净机器配置和完整重启仍未验证 |
 

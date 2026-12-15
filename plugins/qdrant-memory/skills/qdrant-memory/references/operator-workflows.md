@@ -88,9 +88,18 @@ provider worker and MCP server stopped for that profile. For a remote
 destination also stop every other Owner, device and credential that can write
 the same collection.
 
+For an enrolled destination, set `OWNER_POLICY` to its existing protected Owner
+policy file. Pass that same file to `plan`, `plan --replace`, `apply` and
+`resume`. Without it the Runtime refuses the destination. Keep its protection
+unchanged; do not replace it with an unprotected policy. For a private
+destination that is not enrolled, omit `--policy`.
+
 ```bash
-qdrant-memory --home "/absolute/profile" upgrade plan
-qdrant-memory --home "/absolute/profile" upgrade apply --plan PLAN_ID
+OWNER_POLICY="/absolute/path/to/existing-protected-owner-policy"
+qdrant-memory --home "/absolute/profile" upgrade plan --policy "$OWNER_POLICY"
+qdrant-memory --home "/absolute/profile" upgrade apply --plan PLAN_ID --policy "$OWNER_POLICY"
+# Resume only if every writer stayed stopped and the stop-write boundary is intact:
+qdrant-memory --home "/absolute/profile" upgrade resume --plan PLAN_ID --policy "$OWNER_POLICY"
 qdrant-memory --home "/absolute/profile" upgrade status
 ```
 
