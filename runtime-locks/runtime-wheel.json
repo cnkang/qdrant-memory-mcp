@@ -1,6 +1,6 @@
 {
-  "wheel": "hermes_plugin_qdrant_memory-0.7.1-py3-none-any.whl",
-  "sha256": "59a37af83246027b0dd39f13645d1b51633704c5abd787c6642581410a06f252",
-  "commit": "cc5cac025f5d18afb5c698b2b5db444e30fc240e",
-  "runtime_version": "0.7.1"
+  "wheel": "hermes_plugin_qdrant_memory-0.7.3-py3-none-any.whl",
+  "sha256": "7359bae24ba59d437317e7872f49e1e06a0acb401bc0ce42354910eb5b25d166",
+  "commit": "62cf418f3de3ab59dd93989eb5f5c40131317605",
+  "runtime_version": "0.7.3"
 }
