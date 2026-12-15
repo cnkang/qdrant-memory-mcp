@@ -1,4 +1,20 @@
 # Qdrant Memory for Codex: engineering and acceptance record
+
+## Host subprocess environment (2026-12-16)
+
+The POSIX credential-free E2E lane uses the real Codex app-server after ZIP
+installation. A private Node shim checks the exact installed launcher path,
+the MCP argument, all eight synthetic values and an excluded control. It
+exits before starting the backend. The separate lifecycle steps exercise the
+real launcher and Runtime. The probe records names only.
+
+The local macOS run with locked CLI 0.170.0 and Skill 4220a1b passed the
+forwarding check and all 16 existing steps. Desktop and protected Cloud
+remain unverified. The private Creator readback also says 0.1.4, but its
+release metadata pins Runtime 0.6.2, MCP 0.3.3 and Skill 0.4.4. The normalized
+`.mcp.json` contains an empty `env` and no `env_vars`. That older build
+cannot qualify the current ZIP. No Creator update or submission occurred.
+
 ## Skill snapshot resync for the DSH support policy (2026-12-15)
 The 0.1.4 candidate (still `NOT_SUBMITTED`) now vendors the Qdrant Memory
 Skill 0.4.9 snapshot from Skills commit

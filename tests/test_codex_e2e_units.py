@@ -822,6 +822,7 @@ def orchestrated_execute(monkeypatch, module, tmp_path):
     monkeypatch.setattr(module, "_runtime_direct_read", fake_direct)
     monkeypatch.setattr(module, "inventory", fake_inventory)
 
+    monkeypatch.setattr(module, "assert_host_forwarding", lambda *args: None)
     exit_code = module.execute(work, evidence, args)
     assert exit_code == 0
     assert accepted["prepared"] is True
@@ -839,6 +840,7 @@ def orchestrated_execute(monkeypatch, module, tmp_path):
         "repository_marketplace_cleanup",
         "zip_built",
         "zip_marketplace_install",
+        "host_subprocess_forwarding",
         "runtime_venv_installed",
         "profiles_initialized",
         "launch_doctor",
@@ -861,3 +863,22 @@ def orchestrated_execute(monkeypatch, module, tmp_path):
 def test_execute_orchestration_records_the_full_ladder(monkeypatch, tmp_path):
     module = load_e2e()
     orchestrated_execute(monkeypatch, module, tmp_path)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX app-server probe")
+def test_forwarding_probe_rejects_missing_wrong_and_extra_values(tmp_path, monkeypatch):
+    module = load_e2e()
+    monkeypatch.setattr(module.shutil, "which", lambda name: "/usr/bin/false")
+    launcher = tmp_path / "plugin with ' quotes" / "launcher.mjs"
+    marker, values = module._forwarding_probe(tmp_path, launcher)
+    command = [marker.parent / "node", launcher, "mcp"]
+    for name in module.ENV_VAR_NAMES:
+        missing = values.copy()
+        del missing[name]
+        for env in (missing, {**values, name: "wrong"}):
+            assert subprocess.run(command, env=env).returncode != 0
+            assert not marker.exists()
+    assert subprocess.run(command, env={**values, "QDM_UNLISTED": ""}).returncode != 0
+    assert not marker.exists()
+    subprocess.run(command, env=values, check=True)
+    assert marker.is_file()

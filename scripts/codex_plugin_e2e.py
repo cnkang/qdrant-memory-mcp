@@ -4,7 +4,7 @@ Runs the actual installed Codex CLI against an isolated CODEX_HOME:
 
 1. Repository-marketplace install with effective ``codex mcp get --json``
    configuration evidence (this inspects config and does not launch the server).
-2. Exact rebuilt ZIP install through a materialized ZIP marketplace.
+2. Exact rebuilt ZIP install and app-server subprocess environment probe.
 3. Pinned Runtime installation into a private virtual environment from the
    plugin's own ``requirements.txt`` (never installed by the launcher).
 4. Launcher ``doctor`` plus the full four-tool MCP lifecycle through the real
@@ -27,6 +27,7 @@ import json
 import os
 import queue
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -225,6 +226,65 @@ def assert_env_forwarding_visible(env, workdir):
             and set(visible) == set(ENV_VAR_NAMES)
         ),
     }
+
+
+def _forwarding_probe(work, launcher):
+    """Build a private Node shim for the installed plugin only."""
+    probe = work / "forwarding"
+    probe.mkdir(mode=0o700)
+    marker = probe / "verified"
+    node = probe / "node"
+    values = {key: f"synthetic-{i}" for i, key in enumerate(ENV_VAR_NAMES)}
+    checks = "".join(
+        f'  [ "${key}" = "{value}" ] || exit 1\n' for key, value in values.items()
+    )
+    # Match only the installed server. Delegate the CLI's own Node invocation.
+    # Stop here so a synthetic Owner URL can never reach the real backend.
+    node.write_text(
+        "#!/bin/sh\n"
+        f'if [ "$1" = {shlex.quote(str(launcher))} ] && [ "$2" = mcp ]; then\n'
+        + checks
+        + '  [ -z "${QDM_UNLISTED+x}" ] || exit 1\n'
+        + f"  touch {shlex.quote(str(marker))}\n  exit 0\nfi\n"
+        + f'exec {shlex.quote(shutil.which("node"))} "$@"\n',
+        encoding="utf-8",
+    )
+    node.chmod(0o700)
+    return marker, values
+
+
+def assert_host_forwarding(work, codex_home, launcher):
+    """Observe the exact ZIP launch at the POSIX Node process boundary."""
+    marker, values = _forwarding_probe(work, launcher)
+    env = {
+        "HOME": str(work),
+        "CODEX_HOME": str(codex_home),
+        "PATH": str(marker.parent) + os.pathsep + os.environ["PATH"],
+        "QDM_UNLISTED": "negative-control",
+        **values,
+    }
+    messages = [
+        {"id": 1, "method": "initialize",
+         "params": {"clientInfo": {"name": "forwarding", "version": "1"}}},
+        {"method": "initialized"},
+        {"id": 2, "method": "mcpServerStatus/list", "params": {}},
+    ]
+    with subprocess.Popen(
+        ["codex", "app-server"], cwd=work, env=env, stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True,
+        start_new_session=True,
+    ) as process:
+        try:
+            process.stdin.write("".join(json.dumps(m) + "\n" for m in messages))
+            process.stdin.flush()
+            deadline = time.monotonic() + 30
+            while not marker.exists():
+                if process.poll() is not None or time.monotonic() >= deadline:
+                    raise AssertionError("Codex MCP subprocess forwarding unverified")
+                time.sleep(0.1)
+        finally:
+            terminate_tree(process)
+            process.wait(timeout=10)
 
 
 def _resolve_within(root, candidate, label):
@@ -665,6 +725,8 @@ def execute(work, evidence, args):
     evidence.step("zip_marketplace_install", version=zip_install["version"])
     installed = Path(zip_install["path"])
     launcher = installed / "launcher.mjs"
+    assert_host_forwarding(work, codex_home, launcher)
+    evidence.step("host_subprocess_forwarding", names=list(ENV_VAR_NAMES), excluded=True)
 
     # C. Runtime venv from the installed plugin's pinned requirements.
     _, runtime = install_runtime_venv(work, installed / "requirements.txt")
