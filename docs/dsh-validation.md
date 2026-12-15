@@ -40,8 +40,8 @@ Fail-closed behavior on other hosts:
   `next` means "rejected safely", not "supported".
 None of this changes the published npm Bundle, which stays blocked.
 ## Historical records (not current support)
-The sections below describe earlier hosts. None of those DSH versions is
-supported.
+The sections below are dated records. Apart from the `0.3.0-rc.2` dependency
+overrides described next, none of the DSH versions they mention is supported.
 ## DSH 0.3 preview CI dependencies (2026-12-13)
 
 The floating `next` probe resolved DSH 0.3.0-rc.1. Its upstream dependency
