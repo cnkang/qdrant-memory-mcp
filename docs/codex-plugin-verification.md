@@ -1,4 +1,14 @@
 # Qdrant Memory for Codex: engineering and acceptance record
+## Skill snapshot resync for the DSH support policy (2026-12-15)
+The 0.1.4 candidate (still `NOT_SUBMITTED`) now vendors the Qdrant Memory
+Skill 0.4.9 snapshot from Skills commit
+`b8b6387aa386db9bcf658be9dcf4adafd4962af4` (cnkang/skills#89). Compared with
+`54f5333`, only `SKILL.md` and `references/dsh.md` change: they state that
+only DSH `0.3.0-rc.2` is supported and replace links to an older MCP snapshot
+that documented DSH 0.2.2-rc.1. MCP 0.3.7, Runtime 0.7.3 and the plugin
+version are unchanged. The real Codex CLI end-to-end run for this snapshot is
+the `Credential-free real CLI end-to-end` CI job on the pull request; the
+2026-12-15 local run below used `54f5333`.
 
 ## Skill snapshot resync (2026-12-15)
 
