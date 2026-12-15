@@ -15,7 +15,7 @@ Marketplace 展示名为 **Kang's plugins**，标识为 `cnkang`；安装选择�
 采用可移植 Agent Plugins 格式、Node 20+ stdio 启动层和已有 Python 3.11+ Runtime。
 插件通过公开 PyPI 安装精确锁定的 MCP 0.3.7 和 Runtime 0.7.3；安装不需要 Git 或源码构建。
 `release.json` 中不可变源码提交仅用于记录来源。插件候选版本为 0.1.4，固定使用
-MCP 0.3.7、Runtime 0.7.3 和 Skill 0.4.9（固定 Skills 提交 `49af757a82e2b37d0498d04e03ca2e7efbc6ea2e`）。没有新增记忆引擎；
+MCP 0.3.7、Runtime 0.7.3 和 Skill 0.4.9（固定 Skills 提交 `54f533354bb79c05bc7828a8ccb0dbb4349edb58`）。没有新增记忆引擎；
 Hermes、DSH 和 WorkBuddy 按各自的版本及验收门禁独立发布。
 
 每次更新插件后，重新执行下方固定的 `uv pip install` 命令，再重新连接。

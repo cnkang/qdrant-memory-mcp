@@ -32,7 +32,7 @@
 ## Unreleased
 
 - Resync the Codex plugin 0.1.4 candidate (not published) to the Qdrant
-  Memory Skill 0.4.9 snapshot at Skills `49af757`, which carries the BLOCKED
+  Memory Skill 0.4.9 snapshot at Skills `54f5333`, which carries the BLOCKED
   notice for the incomplete DSH Bundle `0.2.0-rc.6`. The plugin now pins the
   published MCP 0.3.7 and Runtime 0.7.3 that this Skill documents; MCP 0.3.7
   requires Runtime 0.7.3 exactly. The Desktop runtime-lock prototype is
