@@ -24,7 +24,7 @@ import sys
 import venv
 from typing import Sequence
 
-VERSION = "0.7.1"
+VERSION = "0.7.3"
 PLUGIN_ID = "qdrant-memory"
 WINDOWS_ACL_UNVERIFIED = "Cannot verify the Windows parent ACL"
 WINDOWS_FILE_ACL_UNVERIFIED = "Cannot verify the Windows lock file ACL"
@@ -155,7 +155,7 @@ def _require_private_windows_file(path: Path) -> None:
         )
 
 
-_COMMENT_LINE_RE = re.compile(r"(^|\s+)#.*$")
+_COMMENT_LINE_RE = re.compile(r"(?:^|\s)#.*$")
 _PIP_ENV_VAR_RE = re.compile(r"\$\{[A-Z0-9_]+\}")
 _VALUE_OPTIONS = frozenset(
     {
@@ -216,6 +216,37 @@ def _logical_lock_lines(text: str):
         yield pending
 
 
+def _lock_tokens(line: str) -> list[str]:
+    """Split one lock line the way pip parses requirement options."""
+    try:
+        return shlex.split(line, comments=False, posix=True)
+    except ValueError as exc:
+        raise ValueError("Cannot parse the requirements lock") from exc
+
+
+def _reject_lock_env_expansion(line: str) -> None:
+    """Reject pip environment-variable expansion in one lock line."""
+    if _PIP_ENV_VAR_RE.search(line):
+        raise ValueError(
+            "--requirements-lock must not use pip environment-variable expansion; "
+            "replace ${NAME} references with literal values"
+        )
+
+
+def _reject_include_options(tokens: Sequence[str]) -> None:
+    """Reject -r/-c options while skipping their values."""
+    skip_value = False
+    for token in tokens:
+        if skip_value:
+            skip_value = False
+        elif token in _VALUE_OPTIONS:
+            skip_value = True
+        elif _is_include_option(token):
+            raise ValueError(
+                "--requirements-lock must be self-contained; remove -r/-c includes"
+            )
+
+
 def _require_self_contained_lock(lock: Path) -> None:
     """Reject a lock that would make pip read another, unvalidated file."""
     try:
@@ -226,27 +257,8 @@ def _require_self_contained_lock(lock: Path) -> None:
         stripped = _COMMENT_LINE_RE.sub("", line).strip()
         if not stripped:
             continue
-        if _PIP_ENV_VAR_RE.search(stripped):
-            raise ValueError(
-                "--requirements-lock must not use pip environment-variable expansion; "
-                "replace ${NAME} references with literal values"
-            )
-        try:
-            tokens = shlex.split(stripped, comments=False, posix=True)
-        except ValueError as exc:
-            raise ValueError("Cannot parse the requirements lock") from exc
-        skip_value = False
-        for token in tokens:
-            if skip_value:
-                skip_value = False
-                continue
-            if token in _VALUE_OPTIONS:
-                skip_value = True
-                continue
-            if _is_include_option(token):
-                raise ValueError(
-                    "--requirements-lock must be self-contained; remove -r/-c includes"
-                )
+        _reject_lock_env_expansion(stripped)
+        _reject_include_options(_lock_tokens(stripped))
 
 
 def _release_key(version: str) -> tuple[int, int, int]:
@@ -582,19 +594,19 @@ def _resolve_target(parser: argparse.ArgumentParser, selected: Path) -> tuple[Pa
     return target, existing
 
 
-def _resolve_lock(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Path | None:
-    """Resolve and validate the optional hash-locked requirements file."""
-    if args.requirements_lock and args.revision:
-        parser.error("--requirements-lock is for release installations, not source revisions")
-    if not args.requirements_lock:
-        return None
-    lock = args.requirements_lock.expanduser().resolve()
+def _require_lock_file(parser: argparse.ArgumentParser, lock: Path) -> os.stat_result:
+    """Require the lock to be a regular file and return its stat result."""
     try:
         info = lock.stat()
     except OSError:
         parser.error("--requirements-lock must name a trusted requirements file")
     if not stat.S_ISREG(info.st_mode):
         parser.error("--requirements-lock must name a regular file")
+    return info
+
+
+def _require_lock_probes(parser: argparse.ArgumentParser, lock: Path) -> None:
+    """Run the permission and self-containment probes on the lock."""
     try:
         _require_private_parent(lock.parent)
         _require_darwin_allow_acl(lock)
@@ -602,53 +614,86 @@ def _resolve_lock(parser: argparse.ArgumentParser, args: argparse.Namespace) -> 
         _require_self_contained_lock(lock)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         parser.error(str(exc) or "Cannot verify the requirements-lock permissions")
+
+
+def _reject_darwin_acl(parser: argparse.ArgumentParser, path: Path, reason: str) -> None:
+    """Report a Darwin ACL probe failure for one path."""
+    try:
+        _require_darwin_allow_acl(path)
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        parser.error(str(exc) or reason)
+
+
+def _require_private_ancestor(parser: argparse.ArgumentParser, ancestor: Path) -> None:
+    """Reject an ancestor that another account can write or replace."""
+    try:
+        info = ancestor.stat()
+    except OSError:
+        parser.error("--requirements-lock directory must be accessible")
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or (
+            info.st_mode & 0o022
+            and not info.st_mode & 0o1000
+        )
+        or info.st_uid not in {os.getuid(), 0}
+    ):
+        parser.error(
+            "--requirements-lock must not sit under a directory writable or "
+            "replaceable by another account: "
+            f"{ancestor}; remove group/world write access with "
+            f"`chmod go-w {shlex.quote(str(ancestor))}`, or move the lock "
+            "under a user-owned or root-owned directory"
+        )
+    _reject_darwin_acl(parser, ancestor, "Cannot verify the requirements-lock path")
+
+
+def _require_posix_lock_ancestors(parser: argparse.ArgumentParser, lock: Path) -> None:
+    """Require the lock's direct parent and every ancestor to be private."""
+    try:
+        parent_info = lock.parent.stat()
+    except OSError:
+        parser.error("--requirements-lock directory must be accessible")
+    if (
+        not stat.S_ISDIR(parent_info.st_mode)
+        or parent_info.st_uid != os.getuid()
+        or parent_info.st_mode & 0o022
+    ):
+        parser.error(
+            "--requirements-lock must be in a private, user-owned directory: "
+            f"{lock.parent}; remove group/world write access with "
+            f"`chmod go-w {shlex.quote(str(lock.parent))}`, or move the lock "
+            "into a user-owned private directory"
+        )
+    for ancestor in lock.parents:
+        _require_private_ancestor(parser, ancestor)
+
+
+def _require_posix_lock_file(
+    parser: argparse.ArgumentParser, lock: Path, info: os.stat_result
+) -> None:
+    """Require the lock file itself to be private and user-owned."""
+    if info.st_uid != os.getuid() or info.st_mode & 0o022:
+        parser.error(
+            "--requirements-lock must be owned by the current user and not "
+            f"group/world-writable: {lock}; remove group/world write bits with "
+            f"`chmod go-w {shlex.quote(str(lock))}`, or replace it with a "
+            "user-owned file"
+        )
+
+
+def _resolve_lock(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Path | None:
+    """Resolve and validate the optional hash-locked requirements file."""
+    if args.requirements_lock and args.revision:
+        parser.error("--requirements-lock is for release installations, not source revisions")
+    if not args.requirements_lock:
+        return None
+    lock = args.requirements_lock.expanduser().resolve()
+    info = _require_lock_file(parser, lock)
+    _require_lock_probes(parser, lock)
     if os.name != "nt":
-        try:
-            parent_info = lock.parent.stat()
-        except OSError:
-            parser.error("--requirements-lock directory must be accessible")
-        if (
-            not stat.S_ISDIR(parent_info.st_mode)
-            or parent_info.st_uid != os.getuid()
-            or parent_info.st_mode & 0o022
-        ):
-            parser.error(
-                "--requirements-lock must be in a private, user-owned directory: "
-                f"{lock.parent}; remove group/world write access with "
-                f"`chmod go-w {shlex.quote(str(lock.parent))}`, or move the lock "
-                "into a user-owned private directory"
-            )
-        for ancestor in lock.parents:
-            try:
-                ancestor_info = ancestor.stat()
-            except OSError:
-                parser.error("--requirements-lock directory must be accessible")
-            if (
-                not stat.S_ISDIR(ancestor_info.st_mode)
-                or (
-                    ancestor_info.st_mode & 0o022
-                    and not ancestor_info.st_mode & 0o1000
-                )
-                or ancestor_info.st_uid not in {os.getuid(), 0}
-            ):
-                parser.error(
-                    "--requirements-lock must not sit under a directory writable or "
-                    "replaceable by another account: "
-                    f"{ancestor}; remove group/world write access with "
-                    f"`chmod go-w {shlex.quote(str(ancestor))}`, or move the lock "
-                    "under a user-owned or root-owned directory"
-                )
-            try:
-                _require_darwin_allow_acl(ancestor)
-            except (ValueError, OSError, subprocess.SubprocessError) as exc:
-                parser.error(str(exc) or "Cannot verify the requirements-lock path")
-        if info.st_uid != os.getuid() or info.st_mode & 0o022:
-            parser.error(
-                "--requirements-lock must be owned by the current user and not "
-                f"group/world-writable: {lock}; remove group/world write bits with "
-                f"`chmod go-w {shlex.quote(str(lock))}`, or replace it with a "
-                "user-owned file"
-            )
+        _require_posix_lock_ancestors(parser, lock)
+        _require_posix_lock_file(parser, lock, info)
     return lock
 
 

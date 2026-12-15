@@ -9,7 +9,7 @@ installed Runtime CLI. Do not turn CLI maintenance into additional MCP tools.
 ## New isolated local profile
 
 Use this path only when the user wants a new profile and confirms a new
-user-controlled directory. The supported Runtime 0.7.1 `setup` command creates a
+user-controlled directory. The supported Runtime 0.7.3 `setup` command creates a
 private embedded profile and initializes its collection. It requires an
 explicit embedding-provider choice. For the recommended local CPU option:
 
@@ -76,7 +76,7 @@ local Ledger state. If the collection or fingerprint is incompatible, stop and
 explain the mismatch. Do not rebuild, re-embed or create a replacement
 collection without a separate, explicit migration decision.
 
-## Adopt a policy on an existing destination (Runtime 0.7.1)
+## Adopt a policy on an existing destination (Runtime 0.7.3)
 
 A destination written by an earlier Runtime keeps serving its dense path. It is
 reported as `legacy` until an operator applies a plan. Do not treat a missing
@@ -88,41 +88,47 @@ provider worker and MCP server stopped for that profile. For a remote
 destination also stop every other Owner, device and credential that can write
 the same collection.
 
-For an enrolled destination, set `OWNER_POLICY` to its existing protected Owner
-policy file and reuse that file for `plan`, `apply` and `resume`. Keep its
-protection unchanged; do not replace it with an unprotected policy. For a legacy
-destination that is not enrolled, omit `--policy`.
-
 ```bash
-OWNER_POLICY="/absolute/path/to/existing-protected-owner-policy"
-qdrant-memory --home "/absolute/profile" upgrade plan --policy "$OWNER_POLICY"
-qdrant-memory --home "/absolute/profile" upgrade apply --plan PLAN_ID --policy "$OWNER_POLICY"
-# Resume only if every writer stayed stopped and the stop-write window is confirmed unbroken:
-qdrant-memory --home "/absolute/profile" upgrade resume --plan PLAN_ID --policy "$OWNER_POLICY"
+qdrant-memory --home "/absolute/profile" upgrade plan
+qdrant-memory --home "/absolute/profile" upgrade apply --plan PLAN_ID
 qdrant-memory --home "/absolute/profile" upgrade status
 ```
+
+Installing Runtime 0.7.3 does not adopt a policy on an existing destination.
+`upgrade plan`, `apply`, `resume` and `status` are operator maintenance commands,
+not ordinary MCP tools. They require an authorized maintenance window with all
+writers stopped.
 
 `plan` reports the blockers, the per-field index status and the data checkpoint.
 It saves one control-plane record and writes nothing else. A conflicting index
 type is a blocker: never delete or rebuild that index to make the plan pass.
-`apply` refuses a stale plan and re-verifies before committing the effective
-policy. For embedded destinations it creates and verifies a local recovery
-point. Resume an interrupted apply with the same plan only when every writer
-remained stopped and the stop-write window is confirmed unbroken. If any writer
-resumed, or the window was interrupted or cannot be confirmed, isolate writers
-again and run `upgrade plan --replace` to archive the old plan and its recovery
-point. Reuse the existing protected `--policy` for an enrolled destination.
-Before applying the replacement plan, use a fresh recovery point. For embedded
-destinations, the replacement `apply` creates and verifies a new local recovery
-point.
+`apply` refuses a stale plan, takes a recovery point and re-verifies before it
+commits the effective policy. If it is interrupted, run `upgrade resume` with
+the same plan identifier, provided the stop-write boundary is still intact.
 
-For a remote destination, before each `apply` (including a replacement plan),
-the operator must create a new provider-side snapshot at the stopped-writer
-boundary and retain its attestation with the maintenance record. The Runtime
-cannot create this snapshot. Remote `apply` requires
-`--confirm-writers-isolated` and `--accept-operator-backup`; the latter confirms
-the operator-created snapshot and does not create it. A remote `resume` also
-requires the unbroken stop-write window above and the same confirmations.
+Runtime 0.7.3 binds the plan to the Ledger write watermark and reset epoch. Any
+Ledger write invalidates the plan, including an update that preserves point IDs
+and record counts; a reset also invalidates it if row IDs happen to repeat.
+Before publishing an embedded recovery point, Runtime verifies the Qdrant
+snapshot count and fingerprint plus the copied SQLite Ledger and watermark.
+Invalid backup markers or corrupt metadata fail closed. Unresolved Shared Owner
+receipts block maintenance.
+
+If apply stops because the filesystem is full, the valid checkpoint is preserved.
+Free space and retry the same plan; do not replace it just to retry an ENOSPC
+failure. If a writer crossed the stop-write boundary, or you cannot verify that
+the interrupted write state is unchanged, treat the plan as stale. Stop all
+writers, review blockers, then use `upgrade plan --replace` to archive the stale
+plan and create a new maintenance boundary. A replacement plan takes a new
+recovery point when applied. Never silently resume across an interrupted write.
+The watermark covers this profile's local Ledger only; it does not detect
+independent profiles, hosts or external Qdrant writers. Keep all such writers
+stopped for the maintenance window.
+
+A remote destination needs `--confirm-writers-isolated` and
+`--accept-operator-backup`. Without both the Runtime refuses the apply. It holds
+no Qdrant administrative backup rights, so the operator owns the provider-side
+snapshot.
 
 After a successful apply, restart the hosts so each reader reopens the
 destination with the accepted policy. Report the plan identifier, the schema and

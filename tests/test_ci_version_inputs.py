@@ -281,7 +281,7 @@ def test_codex_plugin_published_pin_replaces_the_source_candidate():
         uninstall = "python -m pip uninstall -y qdrant-memory-mcp"
         published_install = (
             "python -m pip install --only-binary=:all: --no-deps "
-            "qdrant-memory-mcp==0.3.5"
+            "qdrant-memory-mcp==0.3.7"
         )
         assert uninstall in run
         assert published_install in run
