@@ -1,5 +1,8 @@
 # Unified DSH bundle release acceptance
 
+> Historical acceptance record. The DSH versions below are **not supported**.
+> Only DSH `0.3.0-rc.2` is supported; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
+
 ## Baseline and gaps (2026-11-09)
 
 Live baseline: PR #81 `f2e6133ae5168c3b53e3587f872c73929e256eff`, Runtime main `6df73703419f061e77b9b640c15ddf6609d26e58`, official DSH `0.2.2-rc.1`, npm bundle `latest=0.1.6` (no `next`). PR #81 has 65 resolved review threads and no unresolved threads; successful fixture/CLI checks do not establish AgentLoop acceptance.

@@ -67,9 +67,11 @@ Protected Cloud and Desktop acceptance remain incomplete.
 
 ## Requirements
 
-- DeepSeek Harness `0.3.0-rc.1` exactly, enforced by the staged
-  `engines.dsh`. Other preview versions are not covered.
-- Node.js `^24.22.3 || >=26.13.1`, matching the official 0.3.0-rc.1 Host.
+- DeepSeek Harness `0.3.0-rc.2` exactly, enforced by the staged
+  `engines.dsh`. DSH refuses to install the Bundle on any other version and
+  skips it at startup if the host changes ("is incompatible with dsh").
+  DSH 0.2.x and earlier 0.3.0 prereleases are not supported.
+- Node.js `^24.22.3 || >=26.13.1`, matching the official 0.3.0-rc.2 Host.
 - `pnpm` on `PATH` for `dsh plugin --profile <name> add`: the official DSH
   plugin manager forwards installation to pnpm.
 - Network access for the first launcher download and for backend preparation

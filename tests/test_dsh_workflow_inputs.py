@@ -120,18 +120,17 @@ def test_dsh_next_dispatch_versions_are_optional_and_default_to_current_values()
     assert "npm install --global" not in serialized
 
 
-def test_dsh_native_probe_uses_the_selected_host_without_relaxing_bundle_checks():
-    steps = _workflow("dsh-next.yml")["jobs"]["next"]["steps"]
-    probe = next(step for step in steps if step.get("name") == "Probe Native source on DSH 0.2.2-rc.5")
-    assert probe["if"] == "github.event_name == 'workflow_dispatch' && inputs.dsh_version == '0.2.2-rc.5'"
-    assert 'ln -s "$GITHUB_WORKSPACE/integrations/dsh/node_modules" "$probe/node_modules"' in probe["run"]
-    assert "assert.equal(pkg.version, '0.2.2-rc.5'" in probe["run"]
-    assert "tests/dsh_native_e2e/agent-loop.test.mjs" in probe["run"]
-    assert "len(cases) < 19" in probe["run"]
-    assert "('skipped', 'error', 'failure')" in probe["run"]
+def test_dsh_next_probe_keeps_no_superseded_host_lane():
+    """Only the latest 0.3 prerelease is supported; older hosts must be rejected."""
+    workflow = _workflow("dsh-next.yml")
+    steps = workflow["jobs"]["next"]["steps"]
+    serialized = json.dumps(workflow)
+    assert "0.2." not in serialized
+    assert not any("Native source" in step.get("name", "") for step in steps)
     acceptance = next(step for step in steps if "tests/dsh_acceptance.py" in step.get("run", ""))
+    # A host other than the exact engines.dsh pin must reject the Bundle
+    # without changing the profile; the supported host must install it.
     assert acceptance["env"]["DSH_EXPECT_INCOMPATIBLE_BUNDLE"] == "1"
-    assert "dsh-native-source.xml" in steps[-1]["with"]["path"]
 
 
 def test_dsh_next_audit_exception_is_limited_to_the_unpatched_upstream_advisory(tmp_path):

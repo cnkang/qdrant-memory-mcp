@@ -5,6 +5,7 @@
 > 以下是历史验证结果，不是安装指南。[当前源码](../../integrations/dsh/native/README.zh-CN.md)
 > 每个符合条件的轮次都会重新查询 Owner，不再复用下文所述的缓存，也不会删除会话中的历史消息。
 > 配置前请先阅读 [Bundle 风险提示](../dsh-integration.zh-CN.md)。
+> 下文列出的 DSH 版本均为历史记录，**不受支持**。当前仅支持 DSH `0.3.0-rc.2`，见[支持的 DSH 版本](../dsh-integration.zh-CN.md#支持的-dsh-版本)。
 
 本报告区分本地合成测试、GitHub CI 和真实模型/桌面证据。某一层通过不代表更高一层也通过。
 
@@ -12,7 +13,7 @@
 
 | 路径 | 宿主包 | Node / 包管理器 | Runtime 契约 | 状态 |
 | --- | --- | --- | --- | --- |
-| 现有 MCP Bundle / Python overlay | 已发布路径和既有集成测试仍固定 DSH `0.2.1-rc.2`；旧 lockfile 与工作流保留 | 原有旧版本测试线 | 已发布的显式 MCP 工具 | 受支持路径；不自动捕获或召回轮次 |
+| 现有 MCP Bundle / Python overlay | 已发布路径和既有集成测试仍固定 DSH `0.2.1-rc.2`；旧 lockfile 与工作流保留 | 原有旧版本测试线 | 已发布的显式 MCP 工具 | 历史记录；DSH `0.2.1-rc.2` 不受支持 |
 | 原生生命周期预览 | `@deepseek-ai/dsh@0.2.2-rc.1`、`@deepseek-ai/dsh-llm@0.2.2-rc.1`、`@deepseek-ai/cordis@4.1.0`、`@deepseek-ai/schemastery@3.19.0` | Node.js `24.9.0`；Plugin Manager pnpm `11.28.5`；npm lockfile 精确锁定 | `qdrant-memory/extraction-v1` Owner 候选事件 | Runtime 0.6.2 已公开且是失败事件重试的最低版本；0.6.1 仅保留为手动兼容 fixture；测量时公开 Bundle 为 0.1.6 |
 | DSH 浮动 `next` | 独立的既有 canary | 非阻塞工作流 | MCP 兼容性 | 不是原生功能发布就绪证据 |
 | DSH Core | 上游 release commit `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db` | 未修改源码 | 仅使用公开 Host API | 未修改 |

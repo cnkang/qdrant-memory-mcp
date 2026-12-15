@@ -5,6 +5,7 @@
 > Historical results only, not installation guidance. The [current source](../../integrations/dsh/native/README.md)
 > rechecks the Owner each eligible turn instead of reusing the cache described below.
 > It does not erase earlier session messages. See the [Bundle advisory](../dsh-integration.md) before setup.
+> The DSH versions below are historical and **not supported**. Only DSH `0.3.0-rc.2` is supported; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
 
 This report separates local fixtures, GitHub CI, and real-model/desktop evidence. A passing layer does not establish the next layer.
 
@@ -12,7 +13,7 @@ This report separates local fixtures, GitHub CI, and real-model/desktop evidence
 
 | Path | Host packages | Node / package manager | Runtime contract | Status |
 | --- | --- | --- | --- | --- |
-| Existing MCP Bundle / Python overlay | The published and integration-test lane remains on DSH `0.2.1-rc.2`; legacy package locks and workflows are retained | Existing legacy lane | Published explicit MCP tools | Supported route; no automatic turn capture or recall |
+| Existing MCP Bundle / Python overlay | The published and integration-test lane remains on DSH `0.2.1-rc.2`; legacy package locks and workflows are retained | Existing legacy lane | Published explicit MCP tools | Historical; DSH `0.2.1-rc.2` is not supported |
 | Native lifecycle preview | `@deepseek-ai/dsh@0.2.2-rc.1`, `@deepseek-ai/dsh-llm@0.2.2-rc.1`, `@deepseek-ai/cordis@4.1.0`, `@deepseek-ai/schemastery@3.19.0` | Node.js `24.9.0`; Plugin Manager pnpm `11.28.5`; exact npm lockfile | `qdrant-memory/extraction-v1` Owner candidate event | Runtime 0.6.2 is public and required for failed-event retry; 0.6.1 remains only a manual compatibility fixture; public npm bundle was 0.1.6 when measured |
 | DSH floating `next` | Separate existing canary | Non-blocking workflow | MCP compatibility | Not evidence for native release readiness |
 | DSH Core | Upstream release commit `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db` | No source change | Public Host APIs only | Not modified |

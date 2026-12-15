@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       dsh_version:
-        description: DSH host version (next, latest, or exact semver; 0.2.2-rc.5 also probes Native source)
+        description: DSH host version (next, latest, or exact semver)
         required: false
         default: next
         type: string
@@ -167,38 +167,6 @@ jobs:
           tests/dev/test_dsh_lock_audit.py::test_dsh_lock_excludes_vulnerable_http_and_schema_versions
           tests/dev/test_dsh_lock_audit.py::test_dsh_lock_excludes_vulnerable_zip_parser_versions
           tests/dev/test_dsh_lock_audit.py::test_next_dsh_archive_and_server_dependencies_are_patched
-      - name: Probe Native source on DSH 0.2.2-rc.5
-        if: github.event_name == 'workflow_dispatch' && inputs.dsh_version == '0.2.2-rc.5'
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Use one resolved dependency tree for the source adapter and real Host.
-          # Never use the pinned CI runner or a locally installed plugin as fallback.
-          probe="$(mktemp -d "$RUNNER_TEMP/native-source.XXXXXXXX")"
-          git archive HEAD integrations/dsh/native tests/dsh_native_e2e tests/public-launcher-env.mjs \
-            | tar -x -C "$probe"
-          ln -s "$GITHUB_WORKSPACE/integrations/dsh/node_modules" "$probe/node_modules"
-          cd "$probe"
-          node <<'JS'
-          const assert = require('node:assert/strict')
-          for (const name of ['dsh', 'dsh-app-boot', 'dsh-agent-loop', 'dsh-session', 'dsh-llm', 'dsh-mcp-client']) {
-            const pkg = require(`@deepseek-ai/${name}/package.json`)
-            assert.equal(pkg.version, '0.2.2-rc.5', pkg.name)
-            console.log(pkg.name, pkg.version)
-          }
-          JS
-          result="$GITHUB_WORKSPACE/dsh-native-source.xml"
-          node --test --test-reporter=junit --test-reporter-destination="$result" tests/dsh_native_e2e/agent-loop.test.mjs
-          python - "$result" <<'PY'
-          import sys
-          import xml.etree.ElementTree as ET
-
-          report = ET.parse(sys.argv[1])
-          cases = report.findall('.//testcase')
-          if len(cases) < 19 or any(report.findall('.//' + tag) for tag in ('skipped', 'error', 'failure')):
-              raise SystemExit('Incomplete or failed Native source acceptance')
-          print(f'Native source: {len(cases)} cases passed (synthetic Owner and model)')
-          PY
       - name: Validate exact supported pnpm version
         env:
           PNPM_VERSION: ${{ github.event.inputs.pnpm_version || '12.14.0' }}
@@ -242,7 +210,6 @@ jobs:
           name: dsh-next-evidence
           path: |
             dsh-next-results.xml
-            dsh-native-source.xml
             integrations/dsh/package-lock.json
             integrations/dsh/next-dependency-tree.json
             integrations/dsh/next-audit.json

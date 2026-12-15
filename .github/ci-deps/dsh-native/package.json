@@ -5,17 +5,17 @@
     "node": "^24.22.3 || >=26.13.1"
   },
   "dependencies": {
-    "@deepseek-ai/dsh": "0.3.0-rc.1"
+    "@deepseek-ai/dsh": "0.3.0-rc.2"
   },
   "overrides": {
     "@deepseek-ai/libreoffice-kit": {
       "fflate": "0.8.3"
     },
     "@modelcontextprotocol/client": "2.3.0",
-    "@deepseek-ai/dsh-cua-mcp@0.3.0-rc.1": {
+    "@deepseek-ai/dsh-cua-mcp@0.3.0-rc.2": {
       "@modelcontextprotocol/server": "2.3.0"
     },
-    "@deepseek-ai/dsh-upstream-skills@0.3.0-rc.1": {
+    "@deepseek-ai/dsh-upstream-skills@0.3.0-rc.2": {
       "tar": "8.1.8"
     },
     "cross-spawn": "7.1.2",

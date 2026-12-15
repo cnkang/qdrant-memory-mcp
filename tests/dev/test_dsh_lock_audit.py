@@ -73,7 +73,7 @@ def test_next_dsh_archive_and_server_dependencies_are_patched():
     """Do not accept the affected dependencies in the resolved 0.3 RC probe."""
     directory = ROOT / "integrations/dsh"
     overrides = json.loads((directory / "package.json").read_text(encoding="utf-8"))["overrides"]
-    reviewed = ("0.3.0-rc.1", "0.3.0-rc.2")
+    reviewed = ("0.3.0-rc.2",)
     for version in reviewed:
         assert overrides[f"@deepseek-ai/dsh-cua-mcp@{version}"] == {"@modelcontextprotocol/server": "2.3.0"}
         assert overrides[f"@deepseek-ai/dsh-upstream-skills@{version}"] == {"tar": "8.1.8"}

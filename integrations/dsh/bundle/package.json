@@ -12,7 +12,7 @@
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "0.3.0-rc.1"
+    "dsh": "0.3.0-rc.2"
   },
   "license": "MIT",
   "repository": {
@@ -34,8 +34,8 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
     "@deepseek-ai/schemastery": "3.20.0"
   },
   "overrides": {
@@ -45,7 +45,7 @@
     "@modelcontextprotocol/client": "2.3.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-session-store": "0.3.0-rc.1"
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.2"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-session-store": {

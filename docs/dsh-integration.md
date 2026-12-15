@@ -9,6 +9,15 @@ every conversation.
 
 [中文](dsh-integration.zh-CN.md) · [Validation and limitations](dsh-validation.md)
 
+## Supported DSH version
+
+Only DSH `0.3.0-rc.2`, the latest published 0.3.0 prerelease, is supported.
+A newer DSH version is supported only after it passes the real host contract
+tests. DSH 0.2.x (including `0.2.2-rc.5`) and earlier 0.3.0 prereleases are not
+supported. On those hosts the staged Bundle is rejected by DSH itself
+(`engines.dsh` is the exact version), and the overlay setup below stops before
+any change with "this setup supports DSH 0.3.0-rc.2 only; DSH was not launched".
+
 ## Managed Bundle: installation blocked
 
 **BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`.**
@@ -34,7 +43,7 @@ completed-turn candidate extraction, then sends the candidates to the existing
 Python Owner. All three switches default to `false`. Recall requires both
 `auto_recall.enabled` and `memory_injection.enabled`.
 
-The staged source targets `@deepseek-ai/dsh@0.3.0-rc.1` and requires Runtime 0.6.2
+The staged source targets `@deepseek-ai/dsh@0.3.0-rc.2` exactly and requires Runtime 0.6.2
 or newer for receipt-scoped recovery of failed operations. Runtime 0.7.3 is
 published on PyPI, but the native adapter package remains private and real-model
 or GUI acceptance is incomplete. The published Bundle above cannot load.
@@ -61,8 +70,9 @@ or PowerShell command with the
 [overlay from the v0.3.4 tag](https://raw.githubusercontent.com/cnkang/qdrant-memory-mcp/v0.3.4/integrations/dsh/qdrant-memory.cordis.yml).
 That download matches the guide's 0.3.4 package check.
 
-This path requires Python 3.11+, uv/uvx, and a working embedding service, such
-as Ollama. Follow the [quickstart](quickstart.md), using a new dedicated profile
+This path requires DSH `0.3.0-rc.2`, Python 3.11+, uv/uvx, and a working
+embedding service, such as Ollama. The setup checks `dsh --version` first and
+stops on any other DSH version. Follow the [quickstart](quickstart.md), using a new dedicated profile
 at `~/.qdrant-memory-dsh` instead of `~/.qdrant-memory`. Put your chosen scope and
 embedding settings in that profile's `qdrant-memory.json`, then initialize it:
 
@@ -98,6 +108,12 @@ file is removed after the check. A failed or invalid dump also blocks launch.
 ```sh
 PROFILE="${QDRANT_MEMORY_DSH_PROFILE:-$HOME/.qdrant-memory-dsh}"
 export QDRANT_MEMORY_DSH_PROFILE="$PROFILE"
+# Only the verified DSH host is supported; any other version stops here.
+DSH_FOUND="$(dsh --version 2>/dev/null)"
+{ [ "$DSH_FOUND" = 0.3.0-rc.2 ] || {
+  echo "Unsupported DSH ${DSH_FOUND:-(dsh not found)}: this setup supports DSH 0.3.0-rc.2 only; DSH was not launched." >&2
+  false
+}; } &&
 uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" init &&
 uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" doctor &&
 (
@@ -254,6 +270,14 @@ On Windows PowerShell 5.1, use the equivalent commands:
 ```powershell
 if (-not (Get-Command uvx -ErrorAction SilentlyContinue)) {
   throw "uvx is required; DSH was not launched."
+}
+# Only the verified DSH host is supported; any other version stops here.
+if (-not (Get-Command dsh -ErrorAction SilentlyContinue)) {
+  throw "dsh is required; DSH was not launched."
+}
+$DshFound = "$(@(dsh --version)[0])".Trim()
+if ($LASTEXITCODE -ne 0 -or $DshFound -ne '0.3.0-rc.2') {
+  throw "Unsupported DSH ${DshFound}: this setup supports DSH 0.3.0-rc.2 only; DSH was not launched."
 }
 $MemoryProfile = if ($env:QDRANT_MEMORY_DSH_PROFILE) { $env:QDRANT_MEMORY_DSH_PROFILE } else { Join-Path $HOME ".qdrant-memory-dsh" }
 $env:QDRANT_MEMORY_DSH_PROFILE = $MemoryProfile

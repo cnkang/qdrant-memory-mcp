@@ -7,6 +7,10 @@
 
 [English](dsh-integration.md) · [验证范围](dsh-validation.md)
 
+## 支持的 DSH 版本
+
+仅支持 DSH `0.3.0-rc.2`，即当前最新发布的 0.3.0 预发布版。更新的 DSH 版本只有在通过真实宿主契约测试后才会支持。DSH 0.2.x（包括 `0.2.2-rc.5`）和更早的 0.3.0 预发布版均不受支持：在这些宿主上，DSH 会因 `engines.dsh` 精确版本拒绝暂存 Bundle；下方 overlay 设置在做任何修改前就会停止，并提示 “this setup supports DSH 0.3.0-rc.2 only; DSH was not launched”。
+
 ## 托管 Bundle：暂停安装
 
 **BLOCKED：请勿安装或更新到 npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`。**
@@ -28,7 +32,7 @@ launcher `0.1.0-rc.15` 都无法补齐文件。新版本通过独立验证前，
 再把候选交给现有 Python Owner。三个开关默认都为 `false`。召回需要同时启用
 `auto_recall.enabled` 和 `memory_injection.enabled`。
 
-候选源码仅针对 `@deepseek-ai/dsh@0.3.0-rc.1`，要求 Runtime 0.6.2 或更高版本提供失败操作的 receipt 级恢复。Runtime 0.7.3 已公开发布到 PyPI，但原生适配器包仍为 private，真实模型和 GUI 验收也未完成。此处仅验证该 0.3 预览版源码，不代表公开发行包已支持。修正后的公开 Bundle 必须另行授权并使用新版本号。
+候选源码仅针对 `@deepseek-ai/dsh@0.3.0-rc.2`（精确版本），要求 Runtime 0.6.2 或更高版本提供失败操作的 receipt 级恢复。Runtime 0.7.3 已公开发布到 PyPI，但原生适配器包仍为 private，真实模型和 GUI 验收也未完成。此处仅验证该 0.3 预览版源码，不代表公开发行包已支持。修正后的公开 Bundle 必须另行授权并使用新版本号。
 上方已发布的 Bundle 无法加载。下方 Python/uvx overlay 使用已发布的 MCP 0.3.7。
 原生包尚未发布，也没有真实模型或 GUI 验收结论。详见
 [原生设计与支持状态](dsh-native/design.md)。配置、回退和验证边界见
@@ -48,7 +52,7 @@ launcher `0.1.0-rc.15` 都无法补齐文件。新版本通过独立验证前，
 [v0.3.4 标签中的 overlay](https://raw.githubusercontent.com/cnkang/qdrant-memory-mcp/v0.3.4/integrations/dsh/qdrant-memory.cordis.yml)。
 该文件与指南校验的 0.3.4 包版本一致。
 
-需要 Python 3.11+、uv/uvx 和可用的嵌入服务（例如 Ollama）。按照
+需要 DSH `0.3.0-rc.2`、Python 3.11+、uv/uvx 和可用的嵌入服务（例如 Ollama）。设置脚本会先检查 `dsh --version`，遇到其他 DSH 版本即停止。按照
 [快速入门](quickstart.zh-CN.md) 配置，但把 profile 改为独立的
 `~/.qdrant-memory-dsh`，在其中创建 `qdrant-memory.json`，设置身份、模型和服务地址。
 然后执行：
@@ -80,6 +84,12 @@ home 表达式，或者使用已准备 profile 的字面路径。
 ```sh
 PROFILE="${QDRANT_MEMORY_DSH_PROFILE:-$HOME/.qdrant-memory-dsh}"
 export QDRANT_MEMORY_DSH_PROFILE="$PROFILE"
+# Only the verified DSH host is supported; any other version stops here.
+DSH_FOUND="$(dsh --version 2>/dev/null)"
+{ [ "$DSH_FOUND" = 0.3.0-rc.2 ] || {
+  echo "Unsupported DSH ${DSH_FOUND:-(dsh not found)}: this setup supports DSH 0.3.0-rc.2 only; DSH was not launched." >&2
+  false
+}; } &&
 uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" init &&
 uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" doctor &&
 (
@@ -236,6 +246,14 @@ Windows PowerShell 5.1 请使用对应命令：
 ```powershell
 if (-not (Get-Command uvx -ErrorAction SilentlyContinue)) {
   throw "uvx is required; DSH was not launched."
+}
+# Only the verified DSH host is supported; any other version stops here.
+if (-not (Get-Command dsh -ErrorAction SilentlyContinue)) {
+  throw "dsh is required; DSH was not launched."
+}
+$DshFound = "$(@(dsh --version)[0])".Trim()
+if ($LASTEXITCODE -ne 0 -or $DshFound -ne '0.3.0-rc.2') {
+  throw "Unsupported DSH ${DshFound}: this setup supports DSH 0.3.0-rc.2 only; DSH was not launched."
 }
 $MemoryProfile = if ($env:QDRANT_MEMORY_DSH_PROFILE) { $env:QDRANT_MEMORY_DSH_PROFILE } else { Join-Path $HOME ".qdrant-memory-dsh" }
 $env:QDRANT_MEMORY_DSH_PROFILE = $MemoryProfile

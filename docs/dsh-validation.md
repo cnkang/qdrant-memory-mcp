@@ -8,25 +8,40 @@ Earlier baseline checks: 94 Python distribution tests, 22 Node tests and two exp
 official DSH integration tests passed. WorkBuddy's deterministic connector build,
 wheel/sdist build, metadata checks, Ruff and workflow lint also passed.
 
-## DSH support boundary for the staged source (2026-12-14)
-
-npm `latest` for `@deepseek-ai/dsh` resolves to `0.3.0-rc.1` (published
-2026-12-12). `next` moved to `0.3.0-rc.2` on 2026-12-14; only the floating
-`next` probe (`tests/dsh_acceptance.py`, with the reviewed dependency
-overrides) has run against it, so this staged source is not qualified for
-rc.2. `0.2.2-rc.5` no longer holds a dist-tag. The 0.3.0-rc.1
-release notes remove the `agent-loop` factory,
-split the Session plugins (`Session.create` is deprecated) and raise the Node
-floor to 24.22.3 / 26.13.1.
-
-The staged Bundle and Native source support **DSH `0.3.0-rc.1` only**. They use
-`ctx.tools.getAll()`, `ctx.registry.values()`, `@deepseek-ai/dsh-session-store`
-and the 0.3 Node floor, and `engines.dsh` pins `0.3.0-rc.1`. An intermediate
-commit qualified `0.2.2-rc.5`; that result does not carry over to this source,
-and no single commit has been tested against both lines. DSH `0.2.2-rc.5`
-hosts are not supported by this source. None of this changes the published
-npm Bundle, which stays blocked.
-
+## DSH support policy (2026-12-15)
+Live npm dist-tags for `@deepseek-ai/dsh` on 2026-12-15: `latest` and `next`
+are `0.3.0-rc.2` (published 2026-12-14), `alpha` is `0.3.0-alpha.1`.
+The staged Bundle and Native source support **DSH `0.3.0-rc.2` only**, the
+latest published 0.3.0 prerelease. A newer DSH version is added only after it
+passes the real host contract tests below; a version string or allowlist is
+not evidence. DSH 0.2.x (including `0.2.2-rc.5`) and the superseded
+`0.3.0-rc.1` are not supported, and no CI lane tests them.
+Evidence on rc.2 (official packages from the exact test locks):
+- 49 Native lifecycle contract fixtures and 19 real AgentLoop, Provider and
+  durable Session tests (`tests/dsh_native_e2e/agent-loop.test.mjs`).
+- `validate:host`: install, compose with the three default-off switches, and
+  remove in a disposable DSH profile.
+- `tests/dsh_acceptance.py`: official MCP client lifecycle, Office ZIP checks,
+  overlay composition, and the official `dsh plugin add` of the packed Bundle,
+  its composed config, rollback and removal.
+Fail-closed behavior on other hosts:
+- `engines.dsh` is the exact version `0.3.0-rc.2`. The official DSH plugin
+  manager refuses `dsh plugin add` on any other version ("installation
+  rejected: ... is incompatible with dsh <version>: requirements
+  {"engines.dsh":"0.3.0-rc.2"}") and leaves the profile unchanged. If the host
+  changes after installation, DSH skips the Bundle at startup with the same
+  message. Verified on real DSH `0.3.0-rc.1` and `0.2.2-rc.5` hosts. DSH lets
+  a user grant an exact-version exemption with `dsh plugin allow-version`; that
+  is an explicit risk acceptance and is not a supported configuration.
+- The overlay setup checks `dsh --version` and stops before any change on any
+  other version.
+- The floating `next` probe installs the Bundle when `next` equals the pin and
+  otherwise requires the fail-closed rejection, so a green probe on a newer
+  `next` means "rejected safely", not "supported".
+None of this changes the published npm Bundle, which stays blocked.
+## Historical records (not current support)
+The sections below describe earlier hosts. None of those DSH versions is
+supported.
 ## DSH 0.3 preview CI dependencies (2026-12-13)
 
 The floating `next` probe resolved DSH 0.3.0-rc.1. Its upstream dependency
@@ -43,6 +58,8 @@ requires tar `^7.5.22`, so the probe again reported the same six high entries.
 The same two overrides are added for exactly 0.3.0-rc.2; with them the
 resolved graph audits with zero advisories. A later `next` fails the probe
 again until it is reviewed.
+On 2026-12-15 the rc.1 overrides were removed with rc.1 support; only the
+rc.2 overrides remain.
 
 ## DSH dependency update (2026-10-17)
 
