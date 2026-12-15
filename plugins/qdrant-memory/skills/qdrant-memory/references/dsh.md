@@ -8,17 +8,28 @@
 to load. A local checkout or successful launcher preparation does not verify
 the npm artifact. Do not downgrade or change an existing profile as a workaround.
 
+**Supported DSH version: `0.3.0-rc.2` only**, the latest published 0.3.0
+prerelease. A newer DSH version is supported only after the MCP repository's
+real host contract tests pass on it. DSH 0.2.x (including `0.2.2-rc.5`) and
+earlier 0.3.0 prereleases are not supported. Check `dsh --version` before any
+setup. On another version, do not set up or enable Qdrant Memory and do not
+work around the check: DSH rejects the staged Bundle ("is incompatible with
+dsh"), and the overlay setup stops with "DSH was not launched". An
+exact-version exemption (`dsh plugin allow-version`) is a user's explicit risk
+acceptance, not a supported setup.
+
 For a separately authorized explicit MCP setup in a dedicated profile, use
 the **Python/uvx overlay** with DSH's official `@deepseek-ai/dsh-mcp-client`.
 Follow only the overlay section of the [English installation guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-integration.md#alternative-pythonuvx-overlay)
 or [中文说明](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-integration.zh-CN.md#备选pythonuvx-overlay).
-This route does not load the Bundle, capture turns or prefetch memory.
+This route requires DSH `0.3.0-rc.2` and does not load the Bundle, capture
+turns or prefetch memory.
 Loading this Skill does not authorize installing software or modifying a profile.
 
 ## Native lifecycle adapter status (source preview only)
 
-The source candidate pins one exact DSH prerelease and its Node.js floor; read
-them from the [MCP guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-integration.md#native-lifecycle-adapter-unreleased-preview)
+The source candidate pins exactly DSH `0.3.0-rc.2` and its Node.js floor; read
+the current pins from the [MCP guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-integration.md#native-lifecycle-adapter-unreleased-preview)
 instead of assuming a version. A passing source check does not make any npm
 Bundle installable.
 The published launcher pin is `0.1.0-rc.15` and selects Runtime 0.7.3.
@@ -59,9 +70,9 @@ durable receipts and Qdrant writes. No automatic sharing between DSH, Hermes,
 or WorkBuddy private profiles is implied.
 
 For preview configuration, profile-local migration and rollback, read the
-[candidate Bundle configuration guide](https://github.com/cnkang/qdrant-memory-mcp/blob/8e4931465acd3ec2d5a8e09284847d4276ebaf74/integrations/dsh/bundle/README.md).
-For compatibility and validation evidence, read [PR #81](https://github.com/cnkang/qdrant-memory-mcp/pull/81)
-and its [release gap report](https://github.com/cnkang/qdrant-memory-mcp/blob/8e4931465acd3ec2d5a8e09284847d4276ebaf74/docs/dsh-native/release-readiness.md).
+[candidate Bundle configuration guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/integrations/dsh/bundle/README.md).
+For the support policy and validation evidence, read the
+[DSH validation report](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-validation.md#dsh-support-policy-2026-12-15).
 The synthetic tests and profile install smoke do not establish real-model,
 AgentLoop, Qdrant/CPU embedding, or desktop GUI acceptance.
 

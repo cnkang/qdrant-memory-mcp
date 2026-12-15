@@ -30,6 +30,11 @@
   unchanged. They select their own Runtime and package versions.
 
 ## Unreleased
+- Support only DSH `0.3.0-rc.2`, the latest published 0.3.0 prerelease. DSH
+  0.2.x and earlier 0.3.0 prereleases fail closed: DSH rejects the staged
+  Bundle (exact `engines.dsh`) and the overlay setup stops on another
+  `dsh --version`. Resync the Codex plugin 0.1.4 candidate (not published) to
+  Skills `b8b6387`, which states this policy; no pin changes.
 
 - Resync the Codex plugin 0.1.4 candidate (not published) to the Qdrant
   Memory Skill 0.4.9 snapshot at Skills `54f5333`, which carries the BLOCKED
