@@ -1,6 +1,43 @@
 # Qdrant Memory for Codex: engineering and acceptance record
 
-## Latest status update (2026-11-13)
+## Skill snapshot resync (2026-12-15)
+
+The 0.1.4 candidate is still unpublished (`NOT_SUBMITTED`). It now vendors the
+Qdrant Memory Skill 0.4.9 snapshot from Skills commit
+`49af757a82e2b37d0498d04e03ca2e7efbc6ea2e`. The previous 0.4.6 snapshot
+(`2cb0b4d`) still offered the published Legacy DSH Bundle. The new snapshot
+carries the BLOCKED notice for the incomplete `0.2.0-rc.6` Bundle. Skill 0.4.9
+documents Runtime 0.7.3 and MCP 0.3.7, so the plugin pins moved to the
+published MCP 0.3.7 and Runtime 0.7.3. The Runtime commit is
+`62cf418f3de3ab59dd93989eb5f5c40131317605`, the `v0.7.3` tag commit. MCP 0.3.7
+requires Runtime 0.7.3 exactly.
+
+Local real-CLI run:
+
+- Source: exact commit `caf6c2bfa484ca4674179463dcdd3a99ca4a0cca`, builder
+  `source_dirty: false`.
+- Environment: macOS 27.2 arm64, locked Codex CLI `0.170.0`, Node `v22.23.2`,
+  Python `3.11.15`, uv `0.13.6`.
+- Commands: the reproduction commands in the 2026-11-13 section below, with
+  the `0.170.0` CLI lock and the Skill checkout at `49af757`.
+- Installs: the repository Marketplace install and the rebuilt ZIP
+  Marketplace install both reported plugin version `0.1.4`, with the exact
+  eight-name `env_vars` allowlist.
+- ZIP: 37 files, SHA-256
+  `cd9cd8f587fd9e672d1abf32e4a0e3b4b63c5211617064bf191ca62fed043686`.
+- Runtime venv: `hermes-plugin-qdrant-memory 0.7.3`, `qdrant-memory-mcp 0.3.7`
+  and `mcp 2.3.0`. `uv pip check` passed.
+- E2E: all 16 report steps completed. They covered the four tools,
+  duplicate-add idempotency, update and delete, fresh-session persistence,
+  SIGKILL recovery, zero cross-profile leakage, uninstall and post-uninstall
+  record retention.
+- Isolation: synthetic local embeddings and an isolated `CODEX_HOME`. No
+  model conversation or credentials were used.
+
+Codex Desktop GUI, Plugin Creator and protected Cloud acceptance were NOT RUN
+for this snapshot.
+
+## Status update (2026-11-13)
 
 The public plugin remains **0.1.3**. A 0.1.4 source candidate is being prepared
 against MCP 0.3.3, Runtime 0.6.2 and the pinned Skill 0.4.4 snapshot
