@@ -4,27 +4,29 @@
 
 The 0.1.4 candidate is still unpublished (`NOT_SUBMITTED`). It now vendors the
 Qdrant Memory Skill 0.4.9 snapshot from Skills commit
-`49af757a82e2b37d0498d04e03ca2e7efbc6ea2e`. The previous 0.4.6 snapshot
+`54f533354bb79c05bc7828a8ccb0dbb4349edb58`. The previous 0.4.6 snapshot
 (`2cb0b4d`) still offered the published Legacy DSH Bundle. The new snapshot
-carries the BLOCKED notice for the incomplete `0.2.0-rc.6` Bundle. Skill 0.4.9
-documents Runtime 0.7.3 and MCP 0.3.7, so the plugin pins moved to the
+carries the BLOCKED notice for the incomplete `0.2.0-rc.6` Bundle, and keeps the
+protected `--policy` argument for `upgrade` on enrolled destinations
+(cnkang/skills#88). Skill 0.4.9 documents Runtime 0.7.3 and MCP 0.3.7, so the
+plugin pins moved to the
 published MCP 0.3.7 and Runtime 0.7.3. The Runtime commit is
 `62cf418f3de3ab59dd93989eb5f5c40131317605`, the `v0.7.3` tag commit. MCP 0.3.7
 requires Runtime 0.7.3 exactly.
 
 Local real-CLI run:
 
-- Source: exact commit `caf6c2bfa484ca4674179463dcdd3a99ca4a0cca`, builder
+- Source: exact commit `cb0c990ec730803a8a87c2ff0ef52b977d47f949`, builder
   `source_dirty: false`.
 - Environment: macOS 27.2 arm64, locked Codex CLI `0.170.0`, Node `v22.23.2`,
   Python `3.11.15`, uv `0.13.6`.
 - Commands: the reproduction commands in the 2026-11-13 section below, with
-  the `0.170.0` CLI lock and the Skill checkout at `49af757`.
+  the `0.170.0` CLI lock and the Skill checkout at `54f5333`.
 - Installs: the repository Marketplace install and the rebuilt ZIP
   Marketplace install both reported plugin version `0.1.4`, with the exact
   eight-name `env_vars` allowlist.
 - ZIP: 37 files, SHA-256
-  `cd9cd8f587fd9e672d1abf32e4a0e3b4b63c5211617064bf191ca62fed043686`.
+  `2f58c498f7c730f066625e6a5fd6a8ed9937bb0aa860996f2b611fd691c7faf8`.
 - Runtime venv: `hermes-plugin-qdrant-memory 0.7.3`, `qdrant-memory-mcp 0.3.7`
   and `mcp 2.3.0`. `uv pip check` passed.
 - E2E: all 16 report steps completed. They covered the four tools,
