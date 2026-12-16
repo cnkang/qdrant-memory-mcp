@@ -86,20 +86,19 @@ def classify(profile: str, files: list[str]) -> bool:
     return not all(_matches(path, config["safe"]) for path in normalized)
 
 
-def _git_files(repo: Path, base: str, head: str) -> list[str]:
-    if any(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", sha) is None for sha in (base, head)):
+def _canonical_object_id(value: str) -> str:
+    if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", value) is None:
         raise ValueError("base and head must be full lowercase Git object IDs")
+    # Re-encode a number rather than forwarding any part of the original argument.
+    return format(int(value, 16), "040x" if len(value) == 40 else "064x")
+
+
+def _git_files(repo: Path, base: str, head: str) -> list[str]:
+    base_id = _canonical_object_id(base)
+    head_id = _canonical_object_id(head)
     result = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(repo),
-            "diff",
-            "--name-only",
-            "--no-renames",
-            f"{base}...{head}",
-            "--",
-        ],
+        ["git", "diff", "--name-only", "--no-renames", f"{base_id}...{head_id}", "--"],
+        cwd=repo,
         check=True,
         capture_output=True,
         text=True,
