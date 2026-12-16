@@ -31,9 +31,14 @@ packages from the exact test locks:
   11.28.5 and again with 12.14.0.
 - `tests/cross_client_e2e/acceptance.py`: installed Bundle, real DSH AgentLoop,
   HTTPS Owner, Python Runtime 0.7.3, Qdrant Client and Docker Qdrant 1.20.0.
-  DSH ↔ MCP, DSH → Pi in two fresh processes and principal isolation passed.
-  Model and embedding responses were deterministic fixtures. This is not GUI,
-  cloud-model, registry or security acceptance.
+  The packed test checked that the four MCP tool names were registered,
+  exercised Native capture through AgentLoop, and called the Native Runtime
+  bridge directly for recall. The separate Python MCP client connected
+  directly to the HTTPS Owner endpoint, not through the Bundle. DSH ↔ MCP,
+  DSH → Pi in two fresh processes, and principal isolation passed. The
+  packaged launcher path was not tested. Model and embedding responses were
+  deterministic fixtures; this is not GUI, cloud-model, registry or security
+  acceptance.
 Fail-closed behavior on other hosts:
 - `engines.dsh` is the exact version `0.3.0-rc.3`. The official DSH plugin
   manager refuses `dsh plugin add` on any other version ("installation
