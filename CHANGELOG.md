@@ -45,11 +45,11 @@
   embeds the merged Qdrant Memory Skill 0.4.9 snapshot at Skills commit
   `4220a1b39bed505a824c3f6741afea88f5cc2451`; Skill 0.4.10 is merged
   but unpublished. Keep the published 0.2.6 bytes unchanged.
-- Support only DSH `0.3.0-rc.2`. Other versions, including the newer
-  `0.3.0-rc.3`, fail closed: DSH rejects the staged
+- Support only DSH `0.3.0-rc.3`. Other versions, including the previous
+  `0.3.0-rc.2`, fail closed: DSH rejects the staged
   Bundle (exact `engines.dsh`) and the overlay setup stops on another
-  `dsh --version`. Resync the Codex plugin 0.1.4 candidate (not published) to
-  Skills `4220a1b`, which states this policy; no pin changes.
+  `dsh --version`. The embedded Codex Skill at `4220a1b` still
+  documents the earlier rc.2 policy; it is not a DSH setup source.
 
 - Resync the Codex plugin 0.1.4 candidate (not published) to the Qdrant
   Memory Skill 0.4.9 snapshot at Skills `54f5333`, which carries the BLOCKED

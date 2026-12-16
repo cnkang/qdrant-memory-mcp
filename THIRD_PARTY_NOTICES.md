@@ -12,8 +12,9 @@ analyzers flag in the pinned lockfiles.
 - The WorkBuddy connector ZIP contains the canonical Qdrant Memory Skill
   (MIT, cnkang/skills) plus this repository's metadata and icon. It bundles
   no third-party code.
-- The DSH integration directory ships configuration, documentation and
-  lockfiles only.
+- The staged DSH Bundle contains this repository's JavaScript, configuration,
+  documentation and license. Its DSH dependencies are resolved at install
+  time, not bundled into the tarball.
 
 ## Development and CI dependencies (not distributed)
 
@@ -22,9 +23,12 @@ never committed and these packages are not part of any release artifact.
 
 | Component | Version | License |
 | --- | --- | --- |
-| @deepseek-ai/dsh | 0.2.0-rc.2 | MIT |
-| @deepseek-ai/dsh-mcp-client | 0.2.0-rc.2 | MIT |
-| @deepseek-ai/dsh-skill-filesystem | 0.2.0-rc.2 | MIT |
+| @deepseek-ai/dsh | 0.3.0-rc.3 | MIT |
+| @deepseek-ai/dsh-mcp-client | 0.3.0-rc.3 | MIT |
+| @deepseek-ai/dsh-skill-filesystem | 0.3.0-rc.3 | MIT |
+| @deepseek-ai/dsh-llm | 0.3.0-rc.3 | MIT |
+| @deepseek-ai/dsh-session-store | 0.3.0-rc.3 | MIT |
+| @deepseek-ai/schemastery | 3.20.1 | MIT |
 | @opencode/cli | 2.5.1 | MIT |
 | @earendil-works/pi-coding-agent | 1.10.0 (Owner and CLI), 1.1.0 (Skill SDK fixture) | MIT |
 | @earendil-works/pi-ai | 1.10.0 (Owner) | MIT |

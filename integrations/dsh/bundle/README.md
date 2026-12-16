@@ -10,7 +10,11 @@ and `next` until a new version is independently verified.
 Keep working installations and their data in place. Do not downgrade, change
 providers or migrate a profile to work around this packaging issue.
 
-The following describes the source candidate, not the broken npm archive.
+The following describes `0.2.0-rc.7`, not the broken npm archive.
+Back up the profile before upgrading a 0.3.0-rc.2 host separately. Installing
+the Bundle does not upgrade DSH. The host's MCP Client 2.2.0 and the Legacy
+launcher's HTTPX 0.28.1 still have known advisories; see the
+[release assessment](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-native/release-readiness.md).
 The staged build retains
 Legacy MCP by default and adds explicitly selected Owner modes. It contains
 no memory engine, embeddings or Python code. The Python Runtime owns writes,
@@ -67,13 +71,13 @@ Protected Cloud and Desktop acceptance remain incomplete.
 
 ## Requirements
 
-- DeepSeek Harness `0.3.0-rc.2` exactly, enforced by the staged
+- DeepSeek Harness `0.3.0-rc.3` exactly, enforced by the staged
   `engines.dsh`. DSH refuses to install the Bundle on any other version and
   skips it at startup if the host changes ("is incompatible with dsh").
   DSH 0.2.x and earlier 0.3.0 prereleases are not supported. DSH lets a user
   grant an exact-version exemption with `dsh plugin allow-version`; that is an
   explicit risk acceptance, not a supported configuration.
-- Node.js `^24.22.3 || >=26.13.1`, matching the official 0.3.0-rc.2 Host.
+- Node.js `^24.22.3 || >=26.13.1`, matching the official 0.3.0-rc.3 Host.
 - `pnpm` on `PATH` for `dsh plugin --profile <name> add`: the official DSH
   plugin manager forwards installation to pnpm.
 - Network access for the first launcher download and for backend preparation

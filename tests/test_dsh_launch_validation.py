@@ -39,8 +39,8 @@ COMPOSED_CONFIGS = {
     'unicode-conflict': BASE_MCP.replace('qdrant-memory', '共享记忆'),
 }
 # The guides launch only on this exact host; every other version fails closed.
-SUPPORTED_DSH_HOST = '0.3.0-rc.2'
-UNSUPPORTED_DSH_HOSTS = ['0.3.0-rc.1', '0.2.2-rc.5', '0.3.0-rc.3', '0.3.0', '']
+SUPPORTED_DSH_HOST = '0.3.0-rc.3'
+UNSUPPORTED_DSH_HOSTS = ['0.3.0-rc.1', '0.2.2-rc.5', '0.3.0-rc.2', '0.3.0-rc.4', '0.3.0', '']
 
 
 # The release guides document the version this branch prepares. Keep it equal to
@@ -206,7 +206,7 @@ def test_failed_download_stops_before_validation(tmp_path, guide, sourced):
 curl() { printf partial > "$3"; return 22; }
 uv() { : > "$CHECK_MARKER"; return 1; }
 dsh() {
-  if [ "$1" = --version ]; then printf '0.3.0-rc.2\n'; return 0; fi
+  if [ "$1" = --version ]; then printf '0.3.0-rc.3\n'; return 0; fi
   : > "$CHECK_MARKER"; return 1
 }
 ''' + body, encoding='utf-8', newline='\n')
