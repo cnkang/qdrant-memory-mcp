@@ -32,6 +32,13 @@ Both jobs reject skipped tests.
   and `mcp>=2.3,<3`, then runs the stdio protocol, legacy handshake and modern
   SDK 2.x acceptance suites. Public package metadata remains pinned to the
   published Runtime; this development lane does not change PyPI dependencies.
+- The managed launcher keeps its published Runtime 0.7.3 locks, wheel hashes and
+  `integrations/managed/tools.json` unchanged. Runtime `main` has a schema
+  description difference in the search tool added after 0.7.3, so the candidate
+  managed bridge fails its strict catalogue comparison until that file is
+  resynchronised. Do that and regenerate immutable Runtime locks only when the
+  next Runtime release is published; do not alter launcher `0.1.0-rc.15`
+  metadata in place.
 - Cross-harness integration runs the official DSH client with a temporary profile.
   It installs the packed Bundle through the real `dsh plugin` command.
   It runs the exact public `npx` launcher commands on Linux, macOS, and Windows.
