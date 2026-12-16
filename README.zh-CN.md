@@ -47,10 +47,14 @@ Runtime 固定版本和升级指导见 [0.3.7 发布说明](docs/releases/0.3.7.
 
 **版本：** 分发 0.3.7 固定依赖 Runtime 0.7.3，支持 MCP Python SDK 1.x 和 2.x
 （`mcp>=1.30,<3`）；四个固定作用域工具和 stdio 启动参数保持一致。
-下文安装命令使用这些精确版本。发行产物见
+下一个 MCP 分发候选版（尚未发布，目标 Runtime 0.8.0）将要求 MCP Python SDK 2.x
+（`mcp>=2.3,<3`），工具契约不变；旧 MCP 协议客户端仍可通过 SDK 2.x 协商兼容。
+请勿从 PyPI 安装尚未发布的 Runtime 或 MCP 候选版本。
+下文安装命令使用这些精确的已发布版本。发行产物见
 [分发 PyPI 页面](https://pypi.org/project/qdrant-memory-mcp/) 和
 [Runtime PyPI 页面](https://pypi.org/project/hermes-plugin-qdrant-memory/)。三个仓库的版本独立管理。
-发布顺序见[发布清单](docs/publishing.zh-CN.md)。
+发布顺序见[发布清单](docs/publishing.zh-CN.md)；开发期 Runtime 候选集成分支见
+[CI 与依赖维护](docs/ci.md)。
 Skill 仅提供可选指导，不是运行依赖。Hermes 的自动提取和 prefetch 仍属于
 原生集成；普通 MCP 仅执行明确请求的记忆操作，不自动提取每轮对话。
 
