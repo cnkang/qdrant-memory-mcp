@@ -1,4 +1,22 @@
 # Qdrant Memory for Codex: engineering and acceptance record
+
+## Host subprocess environment (2026-12-16)
+
+The POSIX credential-free E2E lane uses the real Codex app-server after ZIP
+installation. A private Node shim checks the exact installed launcher path,
+the MCP argument, all eight synthetic values and an excluded control. It
+exits before starting the backend. The separate lifecycle steps exercise the
+real launcher and Runtime. The probe records names only.
+
+The local macOS run with locked CLI 0.170.0 and Skill 4220a1b passed the
+forwarding check and all 16 existing steps. The probe writes a POSIX shell
+shim, so its unit test exists only on POSIX; Windows host-launch forwarding
+and the Windows lifecycle lane remain NOT RUN. Desktop and protected Cloud
+remain unverified. The private Creator readback also says 0.1.4, but its
+release metadata pins Runtime 0.6.2, MCP 0.3.3 and Skill 0.4.4. The normalized
+`.mcp.json` contains an empty `env` and no `env_vars`. That older build
+cannot qualify the current ZIP. No Creator update or submission occurred.
+
 ## Skill snapshot resync for the DSH support policy (2026-12-15)
 The 0.1.4 candidate (still `NOT_SUBMITTED`) now vendors the Qdrant Memory
 Skill 0.4.9 snapshot from Skills commit
@@ -69,9 +87,9 @@ evidence applies to 0.1.3 only. The 0.1.4 candidate still needs its own Desktop
 acceptance; it must not inherit the earlier result.
 
 The Codex CI workflow keeps its required package, merged-package and lifecycle
-lanes fixed at Node 22, Python 3.11 and Codex CLI 0.170.0. Optional manual
+lanes fixed at Node 22, Python 3.11 and Codex CLI 0.178.0. Optional manual
 inputs select Node 22/24, Python 3.11/3.14 and Codex CLI
-0.170.0/0.177.4/0.167.2/0.165.0 only for a separate compatibility probe.
+0.178.0/0.177.4/0.170.0/0.167.2/0.165.0 only for a separate compatibility probe.
 These are CLI results; they do not establish Codex Desktop, Plugin Creator or
 hosted-model acceptance. The selected values are validated against
 those choices and the CLI is installed from checked-in integrity-locked files.

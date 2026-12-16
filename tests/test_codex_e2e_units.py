@@ -1,6 +1,7 @@
 """Credential-free E2E harness: unit coverage for its pure orchestration."""
 
 import importlib.util
+import io
 import json
 import os
 import signal
@@ -107,7 +108,9 @@ def test_run_wraps_subprocess_by_expectation(monkeypatch, tmp_path):
     assert module.run(["codex", "x"], {}, tmp_path, ok=False) == ""
 
 
-def test_run_does_not_forward_or_print_sensitive_environment_values(monkeypatch, tmp_path):
+def test_run_does_not_forward_or_print_sensitive_environment_values(
+    monkeypatch, tmp_path
+):
     module = load_e2e()
     child_environment = {}
     credentials = {
@@ -406,7 +409,9 @@ def test_four_tool_lifecycle_rejects_drifted_duplicate(monkeypatch, tmp_path):
     module = load_e2e()
     session = FakeSession([("result", {"id": "id-a"}), ("result", {"id": "id-Z"})])
     fake_launcher(monkeypatch, module, [session])
-    lifecycle = module.four_tool_lifecycle(str(tmp_path / "l.mjs"), {}, module.Evidence())
+    lifecycle = module.four_tool_lifecycle(
+        str(tmp_path / "l.mjs"), {}, module.Evidence()
+    )
     with pytest.raises(AssertionError, match="duplicate"):
         module.asyncio.run(lifecycle)
 
@@ -422,7 +427,9 @@ def test_four_tool_lifecycle_rejects_wrong_update(monkeypatch, tmp_path):
         ]
     )
     fake_launcher(monkeypatch, module, [session])
-    lifecycle = module.four_tool_lifecycle(str(tmp_path / "l.mjs"), {}, module.Evidence())
+    lifecycle = module.four_tool_lifecycle(
+        str(tmp_path / "l.mjs"), {}, module.Evidence()
+    )
     with pytest.raises(AssertionError):
         module.asyncio.run(lifecycle)
 
@@ -442,7 +449,9 @@ def test_fresh_session_persistence_requires_the_record(monkeypatch):
     module = load_e2e()
     session = FakeSession([("result", {"memories": []})])
     fake_launcher(monkeypatch, module, [session])
-    persistence = module.fresh_session_persistence("l.mjs", {}, "id-b", module.Evidence())
+    persistence = module.fresh_session_persistence(
+        "l.mjs", {}, "id-b", module.Evidence()
+    )
     with pytest.raises(AssertionError):
         module.asyncio.run(persistence)
 
@@ -484,7 +493,9 @@ def test_hard_kill_probe_kills_after_initialize(monkeypatch):
         return DummyProcess(b'{"jsonrpc":"2.0"}\n')
 
     monkeypatch.setattr(module.subprocess, "Popen", fake_popen)
-    monkeypatch.setattr(module, "terminate_tree", lambda process: killed.append(process))
+    monkeypatch.setattr(
+        module, "terminate_tree", lambda process: killed.append(process)
+    )
     result = module.hard_kill_probe("l", {})
     assert result == -9
     assert created == [["node", "l", "mcp"]]
@@ -492,6 +503,7 @@ def test_hard_kill_probe_kills_after_initialize(monkeypatch):
 
 
 if os.name != "nt":
+
     def test_terminate_tree_kills_descendants(tmp_path):
         module = load_e2e()
         pid_file = tmp_path / "child.pid"
@@ -577,7 +589,9 @@ def test_hard_kill_probe_bails_on_garbled_response(monkeypatch):
         return DummyProcess(b"not-json\n")
 
     monkeypatch.setattr(module.subprocess, "Popen", fake_popen)
-    monkeypatch.setattr(module, "terminate_tree", lambda process: killed.append(process))
+    monkeypatch.setattr(
+        module, "terminate_tree", lambda process: killed.append(process)
+    )
     with pytest.raises(AssertionError):
         module.hard_kill_probe("l", {})
     assert len(killed) == 1
@@ -822,6 +836,7 @@ def orchestrated_execute(monkeypatch, module, tmp_path):
     monkeypatch.setattr(module, "_runtime_direct_read", fake_direct)
     monkeypatch.setattr(module, "inventory", fake_inventory)
 
+    monkeypatch.setattr(module, "assert_host_forwarding", lambda *args: None)
     exit_code = module.execute(work, evidence, args)
     assert exit_code == 0
     assert accepted["prepared"] is True
@@ -839,6 +854,7 @@ def orchestrated_execute(monkeypatch, module, tmp_path):
         "repository_marketplace_cleanup",
         "zip_built",
         "zip_marketplace_install",
+        "host_subprocess_forwarding",
         "runtime_venv_installed",
         "profiles_initialized",
         "launch_doctor",
@@ -861,3 +877,127 @@ def orchestrated_execute(monkeypatch, module, tmp_path):
 def test_execute_orchestration_records_the_full_ladder(monkeypatch, tmp_path):
     module = load_e2e()
     orchestrated_execute(monkeypatch, module, tmp_path)
+
+
+class FakeHostProcess:
+    """Minimal app-server process double for forwarding tests."""
+
+    def __init__(self, marker=None, returncode=None):
+        self.marker = marker
+        self.returncode = returncode
+        self.stdin = io.StringIO()
+        self.waited = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        return False
+
+    def poll(self):
+        if self.returncode is not None:
+            return self.returncode
+        if self.marker is not None and not self.marker.exists():
+            self.marker.write_text("", encoding="utf-8")
+        return None
+
+    def wait(self, timeout=None):
+        self.waited = True
+        return self.returncode or 0
+
+
+def _host_forwarding_doubles(module, monkeypatch, process_factory):
+    calls = {}
+    terminated = []
+
+    def fake_popen(argv, **kwargs):
+        calls["argv"] = argv
+        calls["kwargs"] = kwargs
+        process = process_factory(kwargs)
+        calls["process"] = process
+        return process
+
+    monkeypatch.setattr(module.shutil, "which", lambda name: "/usr/bin/node")
+    monkeypatch.setattr(module.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(
+        module, "terminate_tree", lambda process: terminated.append(process)
+    )
+    return calls, terminated
+
+
+def test_host_forwarding_records_synthetic_environment(monkeypatch, tmp_path):
+    module = load_e2e()
+    probe = tmp_path / "forwarding"
+    calls, terminated = _host_forwarding_doubles(
+        module,
+        monkeypatch,
+        lambda kwargs: FakeHostProcess(marker=probe / "verified"),
+    )
+    module.assert_host_forwarding(
+        tmp_path, tmp_path / "codex-home", tmp_path / "launcher.mjs"
+    )
+    assert calls["argv"] == ["codex", "app-server"]
+    assert calls["kwargs"]["cwd"] == tmp_path
+    assert calls["kwargs"]["start_new_session"] is True
+    env = calls["kwargs"]["env"]
+    values = {key: f"synthetic-{i}" for i, key in enumerate(module.ENV_VAR_NAMES)}
+    assert {key: env[key] for key in values} == values
+    assert env["QDM_UNLISTED"] == "negative-control"
+    assert env["HOME"] == str(tmp_path)
+    assert env["CODEX_HOME"] == str(tmp_path / "codex-home")
+    messages = [
+        json.loads(line) for line in calls["process"].stdin.getvalue().splitlines()
+    ]
+    assert messages[-1]["method"] == "mcpServerStatus/list"
+    assert calls["process"].waited is True
+    assert terminated == [calls["process"]]
+
+
+@pytest.mark.parametrize("failed", [True, False])
+def test_host_forwarding_rejects_an_unverified_app_server(
+    monkeypatch, tmp_path, failed
+):
+    module = load_e2e()
+    if failed:
+        calls, terminated = _host_forwarding_doubles(
+            module, monkeypatch, lambda kwargs: FakeHostProcess(returncode=1)
+        )
+    else:
+        calls, terminated = _host_forwarding_doubles(
+            module, monkeypatch, lambda kwargs: FakeHostProcess()
+        )
+        times = iter([0.0, 31.0])
+        monkeypatch.setattr(module.time, "monotonic", lambda: next(times))
+        monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    with pytest.raises(AssertionError, match="forwarding unverified"):
+        module.assert_host_forwarding(
+            tmp_path, tmp_path / "codex-home", tmp_path / "launcher.mjs"
+        )
+    assert calls["process"].waited is True
+    assert terminated == [calls["process"]]
+
+
+if os.name == "posix":
+    # The probe writes a POSIX shell shim. Windows host-launch forwarding is
+    # not executed, so define this test only where the probe applies instead
+    # of reporting a platform skip in the Windows distribution lane.
+    def test_forwarding_probe_rejects_missing_wrong_and_extra_values(
+        tmp_path, monkeypatch
+    ):
+        module = load_e2e()
+        monkeypatch.setattr(module.shutil, "which", lambda name: "/usr/bin/false")
+        launcher = tmp_path / "plugin with ' quotes" / "launcher.mjs"
+        marker, values = module._forwarding_probe(tmp_path, launcher)
+        command = [marker.parent / "node", launcher, "mcp"]
+        for name in module.ENV_VAR_NAMES:
+            missing = values.copy()
+            del missing[name]
+            for env in (missing, {**values, name: "wrong"}):
+                assert subprocess.run(command, env=env).returncode != 0
+                assert not marker.exists()
+        assert (
+            subprocess.run(command, env={**values, "QDM_UNLISTED": ""}).returncode != 0
+        )
+        assert not marker.exists()
+        subprocess.run(command, env=values, check=True)
+        assert marker.is_file()
