@@ -64,6 +64,20 @@ def test_main_cli_fails_closed_when_git_diff_is_unavailable(tmp_path, capsys):
     assert capsys.readouterr().out.strip() == "true"
 
 
+@pytest.mark.parametrize("width", [40, 64])
+def test_object_id_preserves_leading_zeroes(width):
+    module = _load()
+    value = "0" * (width - 3) + "1af"
+    assert module._canonical_object_id(value) == value
+
+
+@pytest.mark.parametrize("value", ["bad", "g" * 40, "A" * 40, "a" * 41])
+def test_object_id_requires_full_lowercase_hex(value):
+    module = _load()
+    with pytest.raises(ValueError, match="full lowercase Git object IDs"):
+        module._canonical_object_id(value)
+
+
 def test_git_diff_classifies_committed_paths(tmp_path, capsys):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
