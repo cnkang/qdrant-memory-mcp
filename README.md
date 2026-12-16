@@ -55,11 +55,17 @@ The [published 0.3.5 guide](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.
 
 **Versions:** MCP distribution 0.3.7 pins Runtime 0.7.3, which supports MCP
 Python SDK 1.x and 2.x (`mcp>=1.30,<3`). The four scoped tools and stdio
-launch arguments are the same for both SDK majors. The commands below use
-these exact versions. Release
+launch arguments are the same for both SDK majors. The next MCP distribution
+candidate (unpublished, targeting Runtime 0.8.0) will require MCP Python SDK
+2.x (`mcp>=2.3,<3`) and keep the same tool contract; legacy MCP protocol
+clients remain compatible through SDK 2.x negotiation. Do not install an
+unpublished Runtime or MCP candidate from PyPI. The commands below use
+the exact published versions. Release
 artifacts are available through the [distribution PyPI page](https://pypi.org/project/qdrant-memory-mcp/)
 and [Runtime PyPI page](https://pypi.org/project/hermes-plugin-qdrant-memory/).
-See [release checklist](docs/publishing.md) for the publishing sequence.
+See [release checklist](docs/publishing.md) for the publishing sequence, and
+[CI and dependency maintenance](docs/ci.md) for the development-only Runtime
+candidate lane.
 
 Runtime, [optional Agent Skill](https://github.com/cnkang/skills/tree/main/qdrant-memory)
 and MCP distribution versions are independent. The Skill is usage guidance,

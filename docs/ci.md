@@ -26,6 +26,12 @@ Both jobs reject skipped tests.
   Tests cover Python 3.11, 3.14 and Linux Python 3.15 with MCP Python SDK 1.x and 2.x.
   Publication also tests both SDK versions against wheel and sdist installations with the public Runtime release.
   The protected branch requires all 12 operating system, Python, and SDK combinations.
+- The `Runtime candidate integration` job runs outside pull requests and builds
+  a reviewed Runtime wheel from the immutable commit in `runtime-candidate.json`.
+  It verifies that the installed Runtime metadata declares `httpx2>=2.18.1,<3`
+  and `mcp>=2.3,<3`, then runs the stdio protocol, legacy handshake and modern
+  SDK 2.x acceptance suites. Public package metadata remains pinned to the
+  published Runtime; this development lane does not change PyPI dependencies.
 - Cross-harness integration runs the official DSH client with a temporary profile.
   It installs the packed Bundle through the real `dsh plugin` command.
   It runs the exact public `npx` launcher commands on Linux, macOS, and Windows.
