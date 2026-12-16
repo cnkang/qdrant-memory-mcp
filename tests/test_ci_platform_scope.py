@@ -1,6 +1,7 @@
 """Platform scope policy must fail closed and skip native work only for safe changes."""
 
 import importlib.util
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -61,6 +62,25 @@ def test_main_cli_fails_closed_when_git_diff_is_unavailable(tmp_path, capsys):
         == 0
     )
     assert capsys.readouterr().out.strip() == "true"
+
+
+def test_git_diff_classifies_committed_paths(tmp_path, capsys):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+
+    git("init")
+    git("config", "user.email", "scope-test@example.com")
+    git("config", "user.name", "Scope Test")
+    git("commit", "--allow-empty", "-m", "baseline")
+    base = git("rev-parse", "HEAD")
+    (tmp_path / "README.md").write_text("updated\n", encoding="utf-8")
+    git("add", "README.md")
+    git("commit", "-m", "docs")
+    head = git("rev-parse", "HEAD")
+    module = _load()
+    assert module._git_files(tmp_path, base, head) == ["README.md"]
+    assert module.main(["--profile", "mcp", "--repo", str(tmp_path), "--base", base, "--head", head]) == 0
+    assert capsys.readouterr().out.strip() == "false"
 
 
 def test_changed_workflows_consult_the_trusted_scope_before_macos_jobs():

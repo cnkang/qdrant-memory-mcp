@@ -38,7 +38,7 @@ testpaths = ["tests"]
 [tool.coverage.run]
 # Sonar only scans .github, integrations and scripts. Measure exactly the
 # Python that lands in that analysis; anything else would be ignored.
-source = ["integrations/workbuddy", "integrations/codex-lifecycle", "scripts"]
+source = [".github/scripts", "integrations/workbuddy", "integrations/codex-lifecycle", "scripts"]
 branch = false
 
 [tool.coverage.report]
