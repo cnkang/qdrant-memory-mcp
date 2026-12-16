@@ -299,7 +299,7 @@ def test_workbuddy_readme_separates_published_and_next_launcher():
     args = mcp["mcpServers"]["qdrant-memory"]["args"]
     assert "0.1.0-rc.11" not in guide
     assert "0.1.0-rc.10" in guide
-    assert "selects launcher 0.1.0-rc.15, Runtime 0.7.3 and Skill 0.4.8" in guide
+    assert "selects launcher 0.1.0-rc.15, Runtime 0.7.3 and the merged Skill 0.4.9 snapshot" in guide
     assert any("0.1.0-rc.15" in value for value in args)
 
 
