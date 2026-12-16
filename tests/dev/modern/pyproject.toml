@@ -1,0 +1,19 @@
+# Development-only dependency overlay. Never resolve the same-version
+# Runtime from PyPI here: the caller supplies the reviewed wheel directly.
+[build-system]
+requires = ["setuptools>=77,<85"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qdrant-memory-mcp-profile-fixture"
+version = "0.0.0.dev0"
+classifiers = ["Private :: Do Not Upload"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+modern = ["httpx2>=2.18.1,<3", "mcp>=2.3,<3"]
+
+[tool.setuptools]
+packages = []
+py-modules = []
