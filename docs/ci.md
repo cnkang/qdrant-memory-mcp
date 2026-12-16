@@ -153,8 +153,10 @@ read from the trusted pull-request base commit
 Ordinary/documentation changes skip macOS matrix entries, native-sensitive
 changes run a small representative native subset, and `main` pushes plus
 `workflow_dispatch` with `full_native_qualification=true` run the complete
-existing matrix. Feature-branch pushes no longer duplicate the pull-request
-lane (`push` is `main` only).
+existing matrix; the cross-harness cold-setup acceptance also requires
+`cold_setup=true` on manual dispatch (otherwise only those cold-setup jobs
+skip). Feature-branch pushes no longer duplicate the pull-request lane
+(`push` is `main` only).
 
 The current `protect-main` ruleset still lists the twelve original
 Distribution OS/Python/SDK contexts. All twelve names remain in `ci.yml`
