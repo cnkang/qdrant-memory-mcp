@@ -36,8 +36,9 @@ minimum supported version; no public pin or package boundary changed.
   `.github/scripts/ci_platform_scope.py`: an ordinary or documentation PR
   skips the macOS matrix entries (reported as policy-skipped); a
   native-sensitive PR runs one representative Python 3.11 / SDK 2.x macOS
-  install; a `workflow_dispatch` with `full_native_qualification=true` or a
-  `main` push runs the full existing native matrix. Linux and Windows generic
+  install; a `workflow_dispatch` with `full_native_qualification=true` (plus
+  `cold_setup=true` for the cross-harness cold-setup acceptance) or a `main`
+  push runs the full existing native matrix. Linux and Windows generic
   matrices remain on Linux/Windows as before.
 - `scope` is not a required context by itself, so the distribution job has a
   fail-closed first step: if `scope` did not succeed, every distribution job
