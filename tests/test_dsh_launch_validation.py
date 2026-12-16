@@ -197,6 +197,34 @@ dsh() {
 
 
 @pytest.mark.parametrize('guide', GUIDES, ids=lambda path: path.name)
+def test_failed_version_probe_does_not_provision(tmp_path, guide):
+    """A matching version printed by an unsuccessful probe is not sufficient."""
+    body = re.search(r'```sh\n(PROFILE=.*?)\n```', guide.read_text(encoding='utf-8'), re.S)[1]
+    profile = tmp_path / 'profile'
+    marker = tmp_path / 'provisioned'
+    stubs = '''dsh() {
+  if [ "$1" = --version ]; then
+    printf '%s\n' "$DSH_HOST_VERSION"
+    return 17
+  fi
+  : > "$PROVISIONED"
+  return 23
+}
+uvx() { : > "$PROVISIONED"; return 23; }
+'''
+    env = dict(os.environ, QDRANT_MEMORY_DSH_PROFILE=profile.as_posix(),
+               DSH_HOST_VERSION=SUPPORTED_DSH_HOST, PROVISIONED=marker.as_posix())
+    bash = (str(Path(os.environ['ProgramFiles']) / 'Git/bin/bash.exe')
+            if sys.platform == 'win32' else 'bash')
+    result = subprocess.run([bash, '--noprofile', '--norc', '-s'], input=stubs + body,
+                            env=env, capture_output=True, encoding='utf-8', timeout=10)
+    assert result.returncode != 0, result
+    assert not marker.exists(), result
+    assert not profile.exists(), result
+    assert f'supports DSH {SUPPORTED_DSH_HOST} only; DSH was not launched' in result.stderr
+
+
+@pytest.mark.parametrize('guide', GUIDES, ids=lambda path: path.name)
 @pytest.mark.parametrize('sourced', [False, True])
 def test_failed_download_stops_before_validation(tmp_path, guide, sourced):
     """Download failure returns failure while the calling shell remains alive."""
