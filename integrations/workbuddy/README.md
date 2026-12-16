@@ -320,8 +320,9 @@ version on npm and connector assets on their release before installing.
 Earlier connector archives retain their original provenance and immutable bytes.
 `provenance.json` inside each ZIP records its versions, launcher integrity and
 Skill source commit. The 0.2.6 ZIP records Runtime 0.6.2 through launcher
-0.1.0-rc.10 and the pinned Skill 0.4.4 source. The next connector build
-selects launcher 0.1.0-rc.15, Runtime 0.7.3 and Skill 0.4.8; this does not change the
+0.1.0-rc.10 and the pinned Skill 0.4.4 source. The unpublished 0.2.7 candidate
+selects launcher 0.1.0-rc.15, Runtime 0.7.3 and the merged Skill 0.4.9 snapshot
+at commit `4220a1b39bed505a824c3f6741afea88f5cc2451`; this does not change the
 published 0.2.6 bytes. This is separate from
 the uvx alternative. The builder rejects drift from checked-in pins:
 
@@ -383,7 +384,7 @@ then `doctor`, in place of `mcp`, and pass `--home <private-profile-path>`
 for the authorized target. Check service readiness before
 connecting. For self-hosted or Cloud storage, follow the Runtime's documented
 server/cloud profile configuration. See the
-[canonical setup reference](https://github.com/cnkang/skills/blob/b2353078f35018a35c2b1404797d2e5f07892935/qdrant-memory/references/runtime.md)
+[canonical setup reference](https://github.com/cnkang/skills/blob/4220a1b39bed505a824c3f6741afea88f5cc2451/qdrant-memory/references/runtime.md)
 and [Runtime configuration](https://github.com/cnkang/hermes-plugin-qdrant-memory).
 
 Scope is operator-configured. Client names and tool arguments cannot switch
@@ -421,7 +422,7 @@ build environment (the Skill builder needs PyYAML):
 
 ```sh
 git clone --no-checkout https://github.com/cnkang/skills.git .workbuddy-skill
-git -C .workbuddy-skill checkout --detach b2353078f35018a35c2b1404797d2e5f07892935
+git -C .workbuddy-skill checkout --detach 4220a1b39bed505a824c3f6741afea88f5cc2451
 python3 -m venv .workbuddy-env
 .workbuddy-env/bin/python -m pip install 'PyYAML==6.0.3'
 .workbuddy-env/bin/python integrations/workbuddy/build.py --check

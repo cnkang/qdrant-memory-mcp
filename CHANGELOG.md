@@ -30,6 +30,11 @@
   unchanged. They select their own Runtime and package versions.
 
 ## Unreleased
+- Prepare the unpublished WorkBuddy Connector 0.2.7 candidate against
+  public Runtime 0.7.3, public MCP 0.3.7 and launcher 0.1.0-rc.15. It
+  embeds the merged Qdrant Memory Skill 0.4.9 snapshot at Skills commit
+  `4220a1b39bed505a824c3f6741afea88f5cc2451`; Skill 0.4.10 is merged
+  but unpublished. Keep the published 0.2.6 bytes unchanged.
 - Support only DSH `0.3.0-rc.2`, the latest published 0.3.0 prerelease. DSH
   0.2.x and earlier 0.3.0 prereleases fail closed: DSH rejects the staged
   Bundle (exact `engines.dsh`) and the overlay setup stops on another

@@ -21,8 +21,8 @@ declares:
 "npmRegistries": ["https://registry.npmjs.org"]
 ```
 
-That ZIP uses Runtime 0.6.2 and Skill 0.4.4. The [source preview](../integrations/workbuddy/mcp.json)
-uses launcher `0.1.0-rc.15`, Runtime 0.7.3 and Skill 0.4.8. Check the ZIP's
+That ZIP uses Runtime 0.6.2 and Skill 0.4.4. The unpublished 0.2.7 [source preview](../integrations/workbuddy/mcp.json)
+uses launcher `0.1.0-rc.15`, Runtime 0.7.3 and Skill 0.4.9. Check the ZIP's
 `provenance.json` and `mcp.json` together; the connector version alone does
 not identify the tested bytes.
 
