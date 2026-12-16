@@ -2,10 +2,11 @@
 
 For shared mode, use [shared-memory setup](shared-memory.md) and [security boundaries](shared-security.md). Give each agent only its fixed-grant Owner token. Never add database write keys or mount Owner state into an agent.
 
-Install/configure the [runtime](runtime.md) and verify `init` and `doctor` for an
-authorized private profile. Use absolute executable/profile paths. Merge only
-the selected MCP entry into existing settings. Skill loading does not authorize
-setup changes.
+Check the selected profile read-only first. Use [runtime setup](runtime.md)
+for installation. Only run `init` on a separately authorized destination;
+`doctor` can also open storage. Use absolute executable/profile paths.
+Register only the selected MCP entry with the user's authorization.
+Loading or installing the Skill does not authorize changing settings.
 
 ## Codex CLI
 
@@ -64,14 +65,8 @@ Hermes users can keep native tools and `hermes qdrant-memory` without switching
 profiles. Its CLI provides maintenance/migration. Standalone adds scoped CRUD.
 Avoid concurrent embedded writers against the same storage.
 
-Use one memory interface for each Hermes profile: the native plugin or the
-qdrant-memory MCP server, not both. Before you register this MCP server,
-check `hermes plugins list` for qdrant-memory. If the plugin is installed, ask the user to enable it when needed (`hermes plugins
-enable qdrant-memory`). Then run `hermes memory setup` and select qdrant-memory as the
-memory provider. After that, do not add this server for Hermes. Inform the user that
-Hermes needs no further setup. Other agents can still use this server or the
-CLI. If the plugin cannot be used for that profile, register this server for
-that profile instead. If the plugin is not installed, recommend it for Hermes
-first: the Plugin Catalog provides `hermes plugins install qdrant-memory` and
-the same setup step. Two interfaces show the same tools twice and contend for
-one writer lease. The skill instructions are compatible and do not add tools.
+Use one memory interface per Hermes profile, preferably the native plugin.
+Check `hermes plugins list` and follow [Hermes interface choice](../SKILL.md#hermes-interface-choice).
+Installation alone does not authorize provider switching. Keep the current
+provider and data in place. Register MCP instead only when the user chooses
+that interface, never alongside the native provider for the same profile.

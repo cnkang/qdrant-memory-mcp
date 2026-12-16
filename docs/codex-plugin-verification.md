@@ -1,5 +1,13 @@
 # Qdrant Memory for Codex: engineering and acceptance record
 
+## DSH candidate guidance in the pinned Skill (2026-12-16)
+
+The unpublished Codex 0.1.4 candidate embeds canonical Skill 0.4.10 from
+`b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc` (cnkang/skills#95). Both Skill entry points
+target DSH rc.3 for the Bundle rc.7 candidate and retain the published rc.6
+warning. No public Runtime or MCP pin changes. The earlier 0.4.9 results
+below are historical, not acceptance of this updated Codex archive.
+
 ## Host subprocess environment (2026-12-16)
 
 The POSIX credential-free E2E lane uses the real Codex app-server after ZIP

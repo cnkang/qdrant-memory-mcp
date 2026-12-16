@@ -18,7 +18,7 @@ also applies to this plugin. Use isolated test profiles only.
 Requirements: Codex with portable plugins, Node 20+, uv and Python 3.11
 for the setup below. The pinned requirements include local CPU embeddings:
 Python 3.15 cannot install them until compatible ONNX Runtime wheels exist.
-The plugin candidate is 0.1.4; it pins MCP distribution 0.3.7, Runtime 0.7.3 and Skill 0.4.9 as separate components. MCP 0.3.7 and Runtime 0.7.3 are public PyPI releases. Skill 0.4.9 is pinned at immutable Skills commit `4220a1b39bed505a824c3f6741afea88f5cc2451`.
+The plugin candidate is 0.1.4; it pins MCP distribution 0.3.7, Runtime 0.7.3 and Skill 0.4.10 as separate components. MCP 0.3.7 and Runtime 0.7.3 are public PyPI releases. The unpublished Skill 0.4.10 snapshot is pinned at immutable Skills commit `b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`.
 `requirements.txt` installs the exact public MCP and Runtime distributions.
 `release.json` records immutable source commits as provenance; installing this
 candidate does not require Git or a source build. This is the GitHub-backed Codex

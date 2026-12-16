@@ -49,8 +49,8 @@
   `0.3.0-rc.2`, fail closed: DSH rejects the staged
   Bundle (exact `engines.dsh`) and the overlay setup stops on another
   `dsh --version`. The embedded Codex Skill is also a DSH setup source;
-  its `4220a1b` snapshot still documents rc.2 and must be synchronized
-  with the canonical rc.3 guidance (cnkang/skills#95).
+  the unpublished Codex candidate now embeds Skill 0.4.10 from canonical
+  Skills commit `b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc` (cnkang/skills#95), including the matching rc.3 setup reference.
 
 - Resync the Codex plugin 0.1.4 candidate (not published) to the Qdrant
   Memory Skill 0.4.9 snapshot at Skills `54f5333`, which carries the BLOCKED
