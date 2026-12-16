@@ -9,7 +9,9 @@ exits before starting the backend. The separate lifecycle steps exercise the
 real launcher and Runtime. The probe records names only.
 
 The local macOS run with locked CLI 0.170.0 and Skill 4220a1b passed the
-forwarding check and all 16 existing steps. Desktop and protected Cloud
+forwarding check and all 16 existing steps. The probe writes a POSIX shell
+shim, so its unit test exists only on POSIX; Windows host-launch forwarding
+and the Windows lifecycle lane remain NOT RUN. Desktop and protected Cloud
 remain unverified. The private Creator readback also says 0.1.4, but its
 release metadata pins Runtime 0.6.2, MCP 0.3.3 and Skill 0.4.4. The normalized
 `.mcp.json` contains an empty `env` and no `env_vars`. That older build
