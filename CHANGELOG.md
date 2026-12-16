@@ -45,8 +45,8 @@
   embeds the merged Qdrant Memory Skill 0.4.9 snapshot at Skills commit
   `4220a1b39bed505a824c3f6741afea88f5cc2451`; Skill 0.4.10 is merged
   but unpublished. Keep the published 0.2.6 bytes unchanged.
-- Support only DSH `0.3.0-rc.2`, the latest published 0.3.0 prerelease. DSH
-  0.2.x and earlier 0.3.0 prereleases fail closed: DSH rejects the staged
+- Support only DSH `0.3.0-rc.2`. Other versions, including the newer
+  `0.3.0-rc.3`, fail closed: DSH rejects the staged
   Bundle (exact `engines.dsh`) and the overlay setup stops on another
   `dsh --version`. Resync the Codex plugin 0.1.4 candidate (not published) to
   Skills `4220a1b`, which states this policy; no pin changes.
@@ -67,9 +67,10 @@
 - Publish managed launcher `0.1.0-rc.15` with Runtime 0.7.3. Its `runtime.json`
   records the published 0.7.3 wheel URL, SHA-256 and size, and
   `requirements.lock` carries the same wheel and sdist hashes.
-- Publish DSH Bundle `0.2.0-rc.6` selecting launcher `0.1.0-rc.15`. Both npm
-  tags `latest` and `next` point to the new versions. The
-  published WorkBuddy Connector 0.2.6 remains immutable on launcher rc.10 and
+- Do not install DSH Bundle `0.2.0-rc.6`: the public archive lacks
+  `native/index.js`. The staged `0.2.0-rc.7` candidate restores it but remains
+  [on hold](docs/dsh-native/release-readiness.md). The published WorkBuddy
+  Connector 0.2.6 remains immutable on launcher rc.10 and
   Runtime 0.6.2.
 - Pin DSH cross-harness and WorkBuddy preview inputs to the published Qdrant
   Memory Skill 0.4.8 (`skills-20261123.1`).

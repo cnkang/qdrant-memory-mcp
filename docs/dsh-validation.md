@@ -8,11 +8,12 @@ Earlier baseline checks: 94 Python distribution tests, 22 Node tests and two exp
 official DSH integration tests passed. WorkBuddy's deterministic connector build,
 wheel/sdist build, metadata checks, Ruff and workflow lint also passed.
 
-## DSH support policy (2026-12-15)
-Live npm dist-tags for `@deepseek-ai/dsh` on 2026-12-15: `latest` and `next`
-are `0.3.0-rc.2` (published 2026-12-14), `alpha` is `0.3.0-alpha.1`.
-The staged Bundle and Native source support **DSH `0.3.0-rc.2` only**, the
-latest published 0.3.0 prerelease. A newer DSH version is added only after it
+## DSH support policy (2026-12-16)
+On 2026-12-16 the npm `latest` and `next` tags for `@deepseek-ai/dsh`
+pointed to `0.3.0-rc.3`. Neither tag defines support. The staged Bundle and
+Native source support **DSH `0.3.0-rc.2` only**. The Bundle is still on
+[security hold](dsh-native/release-readiness.md).
+A newer DSH version is added only after it
 passes the real host contract tests below; a version string or allowlist is
 not evidence. DSH 0.2.x (including `0.2.2-rc.5`) and the superseded
 `0.3.0-rc.1` are not supported, and no CI lane tests them.

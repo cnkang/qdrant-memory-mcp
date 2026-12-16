@@ -13,12 +13,21 @@ Plugin Manager in a disposable profile, run `pnpm audit --prod` in that
 profile. On 2026-12-16, pnpm 11.28.5 installed MCP Client 2.2.0 through
 `@deepseek-ai/dsh-mcp-client`. The Bundle's npm lock override to 2.3.0
 did not apply there. [GHSA-6prh-2h8m-c8cw](https://github.com/advisories/GHSA-6prh-2h8m-c8cw)
-affects HTTP redirects with custom headers or request bodies. Unified Owner
-uses authenticated HTTP. Restricting the mode to Legacy stdio would leave
-the affected dependency installed. Require a fixed installed graph and repeat
-Host acceptance before publication. The Python environment also needs its
-own HTTPX security decision. Protected Cloud and supported Desktop acceptance
-remain open.
+affects HTTP transports and OAuth requests that follow cross-origin redirects,
+not stdio itself. Unified Owner uses authenticated HTTP. Selecting Legacy stdio
+leaves the affected dependency installed. The profile audit therefore still
+blocks publication. Require a fixed installed graph and repeat Host acceptance.
+
+The published `@deepseek-ai/dsh-mcp-client` manifests for both
+[0.3.0-rc.2](https://registry.npmjs.org/@deepseek-ai%2fdsh-mcp-client/0.3.0-rc.2)
+and [0.3.0-rc.3](https://registry.npmjs.org/@deepseek-ai%2fdsh-mcp-client/0.3.0-rc.3)
+pin MCP Client 2.2.0. Changing the Host pin alone would not fix the installed
+graph. In the disposable profile, use `pnpm why @modelcontextprotocol/client`
+to verify the actual resolution before repeating the production audit.
+The default Legacy route also selects launcher `0.1.0-rc.15`, whose published
+Python lock includes `httpx==0.28.1`, affected by
+[SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778).
+Protected Cloud and supported Desktop acceptance remain open.
 
 > Historical acceptance record. The DSH versions below are **not supported**.
 > Only DSH `0.3.0-rc.2` is supported; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
