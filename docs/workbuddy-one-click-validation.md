@@ -27,13 +27,15 @@ results do not certify a different platform or a marketplace installation flow.
 | Native platforms | Linux x64, Windows x64 and macOS Apple Silicon CI. GUI claims require that client and OS |
 | Hermes | Full native regression gate before a shared Runtime release |
 
-## The same connector version does not mean the same ZIP
+## Identify the connector and its dependencies
 
 Record the host build and OS separately from the connector version. The
-[published connector](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.6)
-and the [source preview](../integrations/workbuddy/README.md#how-installation-works)
-both declare 0.2.6 but have different launcher, Runtime and Skill pins.
-Verify each ZIP checksum, then record its provenance and configuration.
+[published connector 0.2.6](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.6)
+and the [unpublished 0.2.7 candidate](../integrations/workbuddy/README.md#how-installation-works)
+have different launcher, Runtime and Skill pins. Verify each ZIP checksum,
+then record its provenance and configuration. The candidate's launcher rc.15
+locks `httpx==0.28.1`; passing protocol checks does not clear the
+[Runtime security release blocker](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact).
 A Python SDK run exercises the explicit stdio route; it cannot validate
 Marketplace import, the managed Node runtime or a full desktop restart.
 

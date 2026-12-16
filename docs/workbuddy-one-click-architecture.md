@@ -69,11 +69,14 @@ and collection files remain in place. Incompatible data must fail closed.
 
 ## Release boundary
 
-The Runtime wheel and the canonical Skill pins are public artifacts. The
-historical `0.1.0-rc.3` launcher passed its publication and integrity check
-on 2026-10-16. The release workflow refuses unpublished pins. The public
-acceptance records `NOT VERIFIED` until a pinned version is available. The
-connector pins each artifact exactly. Marketplace ZIP import and managed-Node
+The 0.2.7 candidate uses a published Runtime wheel but pins Skill 0.4.9
+at [merged commit `4220a1b`](https://github.com/cnkang/skills/commit/4220a1b39bed505a824c3f6741afea88f5cc2451),
+not the [published 0.4.9 snapshot](https://github.com/cnkang/skills/releases/tag/skills-20261128.1).
+Check the exact commit, not just the version. The release workflow checks
+the launcher's public registry integrity and the exact Skill checkout. It
+does not verify that the Skill commit has its own published snapshot.
+
+Marketplace ZIP import and managed-Node
 GUI acceptance remain maintainer gates before marketplace submission. The
 repository records only measured, reproducible acceptance. Do not advertise
 marketplace one-click support before those gates pass. Do not replace published
