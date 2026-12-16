@@ -2,7 +2,7 @@ name: DSH native adapter
 
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main]
   pull_request:
     paths:
       - 'integrations/dsh/native/**'

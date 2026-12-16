@@ -1,0 +1,117 @@
+"""Platform scope policy must fail closed and skip native work only for safe changes."""
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / ".github" / "scripts" / "ci_platform_scope.py"
+
+
+def _load():
+    spec = importlib.util.spec_from_file_location("ci_platform_scope", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_docs_and_generic_tests_do_not_need_native_platform():
+    module = _load()
+    assert module.classify("mcp", ["docs/ci.md", "README.md", "CHANGELOG.md"]) is False
+    assert module.classify("mcp", ["tests/test_protocol.py"]) is True
+    assert module.classify("mcp", ["tests/test_cross_harness.py"]) is True
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        ["pyproject.toml"],
+        ["requirements-cross-ci.txt"],
+        ["npm/client.py"],
+        ["integrations/workbuddy/README.md"],
+        ["scripts/prepare_runtime.py"],
+        [".github/workflows/ci.yml"],
+        ["runtime.json"],
+        ["unknown/new-file"],
+        [],
+    ],
+)
+def test_native_or_unknown_changes_fail_closed(files):
+    module = _load()
+    assert module.classify("mcp", files) is True
+
+
+def test_main_cli_fails_closed_when_git_diff_is_unavailable(tmp_path, capsys):
+    module = _load()
+    assert (
+        module.main(
+            [
+                "--profile",
+                "mcp",
+                "--repo",
+                str(tmp_path),
+                "--base",
+                "bad",
+                "--head",
+                "bad",
+            ]
+        )
+        == 0
+    )
+    assert capsys.readouterr().out.strip() == "true"
+
+
+def test_changed_workflows_consult_the_trusted_scope_before_macos_jobs():
+    import yaml
+
+    cases = {
+        "ci.yml": (
+            "distribution",
+            [
+                "distribution-macos-py311-sdk2",
+                "distribution-macos-py311-sdk1",
+                "distribution-macos-py314-sdk1",
+                "distribution-macos-py314-sdk2",
+            ],
+        ),
+        "cross-harness.yml": (
+            "integration",
+            ["integration-macos", "cold-setup-macos", "public-launcher-macos"],
+        ),
+        "managed-bootstrap.yml": ("bootstrap", ["bootstrap-macos"]),
+        "codex-plugin.yml": ("portable", ["portable-macos", "lifecycle-e2e-macos"]),
+    }
+    for filename, (generic_id, mac_ids) in cases.items():
+        workflow = yaml.safe_load(
+            (ROOT / ".github" / "workflows" / filename).read_text(encoding="utf-8")
+        )
+        jobs = workflow["jobs"]
+        assert "scope" in jobs, filename
+        generic = jobs[generic_id]
+        assert "if" not in generic, filename
+        scope_steps = jobs["scope"]["steps"]
+        assert any(
+            "ci_platform_scope.py" in step.get("run", "") for step in scope_steps
+        ), filename
+        for mac_id in mac_ids:
+            mac = jobs[mac_id]
+            assert "scope" in mac.get("needs", []), mac_id
+            assert "matrix." not in mac["if"], mac_id
+            assert "needs.scope" in mac["if"], mac_id
+            assert mac["strategy"]["matrix"]["os"] == ["macos-latest"], mac_id
+    ci_jobs = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    )["jobs"]
+    assert "macos-latest" not in ci_jobs["distribution"]["strategy"]["matrix"]["os"]
+    for mac_id in (
+        "distribution-macos-py311-sdk2",
+        "distribution-macos-py311-sdk1",
+        "distribution-macos-py314-sdk1",
+        "distribution-macos-py314-sdk2",
+    ):
+        assert "always()" in ci_jobs[mac_id]["if"], mac_id
+        assert ci_jobs[mac_id]["steps"][0]["if"] == "needs.scope.result != 'success'", (
+            mac_id
+        )

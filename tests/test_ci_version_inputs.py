@@ -32,7 +32,13 @@ def test_codex_cli_probe_accepts_only_hash_locked_stable_versions():
     assert version_input["default"] == "0.178.0"
     assert version_input["required"] == "false"
     assert version_input["type"] == "choice"
-    assert version_input["options"] == ["0.178.0", "0.177.4", "0.170.0", "0.167.2", "0.165.0"]
+    assert version_input["options"] == [
+        "0.178.0",
+        "0.177.4",
+        "0.170.0",
+        "0.167.2",
+        "0.165.0",
+    ]
     for version in version_input["options"]:
         lock_dir = ROOT / ".github" / "codex-cli-locks" / version
         manifest = json.loads((lock_dir / "package.json").read_text(encoding="utf-8"))
@@ -53,14 +59,19 @@ def test_codex_cli_probe_accepts_only_hash_locked_stable_versions():
                 _assert_codex_archive(binary, f"{version}-{suffix}")
                 assert binary["os"] == [platform]
                 assert binary["cpu"] == [arch]
-    for job_name in ("portable", "lifecycle-e2e"):
+    for job_name in (
+        "portable",
+        "portable-macos",
+        "lifecycle-e2e",
+        "lifecycle-e2e-macos",
+    ):
         step = next(
             step
             for step in workflow["jobs"][job_name]["steps"]
             if step.get("name") == "Install fixed hash-locked Codex CLI version"
         )
         assert step["env"]["CODEX_CLI_VERSION"] == "0.178.0"
-        assert '.github/codex-cli-locks/${CODEX_CLI_VERSION}' in step["run"]
+        assert ".github/codex-cli-locks/${CODEX_CLI_VERSION}" in step["run"]
         assert 'cd "$install_dir" && npm ci' in step["run"]
         assert "package-lock.json" in step["run"]
         assert "--ignore-scripts" in step["run"]
@@ -81,7 +92,7 @@ def test_codex_cli_probe_accepts_only_hash_locked_stable_versions():
         compatibility["env"]["CODEX_CLI_VERSION"]
         == "${{ inputs.codex_cli_version || '0.178.0' }}"
     )
-    assert '.github/codex-cli-locks/${CODEX_CLI_VERSION}' in selected["run"]
+    assert ".github/codex-cli-locks/${CODEX_CLI_VERSION}" in selected["run"]
     assert 'cd "$install_dir" && npm ci' in selected["run"]
     assert "package-lock.json" in selected["run"]
     assert "--ignore-scripts" in selected["run"]
@@ -98,13 +109,23 @@ def test_codex_toolchain_versions_are_optional_and_have_validated_defaults():
     assert inputs["python_version"]["required"] == "false"
     assert inputs["python_version"]["type"] == "choice"
     assert inputs["python_version"]["options"] == ["3.11", "3.14"]
-    for job_name in ("portable", "merged-package", "lifecycle-e2e"):
+    for job_name in (
+        "portable",
+        "portable-macos",
+        "merged-package",
+        "lifecycle-e2e",
+        "lifecycle-e2e-macos",
+    ):
         steps = workflow["jobs"][job_name]["steps"]
         node_setup = next(
-            step for step in steps if step.get("uses", "").startswith("actions/setup-node@")
+            step
+            for step in steps
+            if step.get("uses", "").startswith("actions/setup-node@")
         )
         python_setup = next(
-            step for step in steps if step.get("uses", "").startswith("actions/setup-python@")
+            step
+            for step in steps
+            if step.get("uses", "").startswith("actions/setup-python@")
         )
         assert node_setup["with"]["node-version"] == "22"
         assert python_setup["with"]["python-version"] == "3.11"
@@ -137,7 +158,10 @@ def test_codex_toolchain_versions_are_optional_and_have_validated_defaults():
         if step.get("uses", "").startswith("actions/setup-python@")
     )
     assert node_setup["with"]["node-version"] == "${{ env.CODEX_PLUGIN_NODE_VERSION }}"
-    assert python_setup["with"]["python-version"] == "${{ env.CODEX_PLUGIN_PYTHON_VERSION }}"
+    assert (
+        python_setup["with"]["python-version"]
+        == "${{ env.CODEX_PLUGIN_PYTHON_VERSION }}"
+    )
     uv_setup = next(
         step
         for step in compatibility["steps"]
@@ -146,7 +170,8 @@ def test_codex_toolchain_versions_are_optional_and_have_validated_defaults():
     e2e = next(
         step
         for step in compatibility["steps"]
-        if step.get("name") == "Run the credential-free real CLI compatibility end-to-end"
+        if step.get("name")
+        == "Run the credential-free real CLI compatibility end-to-end"
     )
     uv_install = (
         "python -m pip install --require-hashes --only-binary=:all: "
@@ -165,7 +190,7 @@ def test_codex_e2e_lanes_install_uv_from_its_hash_lock():
     assert pins == ["uv==0.13.6"]
     assert "uv==0.13.6 \\\n    --hash=sha256:" in lock
     workflow = _workflow("codex-plugin.yml")
-    for job_name in ("lifecycle-e2e", "compatibility-probe"):
+    for job_name in ("lifecycle-e2e", "lifecycle-e2e-macos", "compatibility-probe"):
         runs = [step.get("run", "") for step in workflow["jobs"][job_name]["steps"]]
         uv_runs = [run for run in runs if "uv==" in run or "requirements-uv-ci" in run]
         assert uv_runs, job_name
@@ -211,8 +236,7 @@ def test_dsh_compatibility_probe_resolves_selected_host_into_its_lock():
         in run_script
     )
     assert (
-        'npm view "@deepseek-ai/dsh@${DSH_VERSION}" dependencies --json'
-        in run_script
+        'npm view "@deepseek-ai/dsh@${DSH_VERSION}" dependencies --json' in run_script
     )
     assert (
         'DSH_MCP_CLIENT_VERSION="$(resolve_host_dependency '
@@ -227,9 +251,7 @@ def test_dsh_compatibility_probe_resolves_selected_host_into_its_lock():
         ("dsh-mcp-client", "DSH_MCP_CLIENT_VERSION"),
         ("dsh-skill-filesystem", "DSH_SKILL_FILESYSTEM_VERSION"),
     ):
-        assert (
-            "@deepseek-ai/" + package_name + "@${" + env_name + "}"
-        ) in run_script
+        assert ("@deepseek-ai/" + package_name + "@${" + env_name + "}") in run_script
     assert "npm install --package-lock-only" in run_script
 
 
@@ -275,7 +297,7 @@ def test_codex_plugin_published_pin_replaces_the_source_candidate():
         == "Install the published MCP pin used by the current portable plugin"
     ]
 
-    assert len(install_steps) == 3
+    assert len(install_steps) == 4
     for step in install_steps:
         run = step["run"]
         uninstall = "python -m pip uninstall -y qdrant-memory-mcp"

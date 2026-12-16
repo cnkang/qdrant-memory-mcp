@@ -36,7 +36,7 @@ on:
         default: '12.14.0'
         type: string
   push:
-    branches: [main, 'codex/**']
+    branches: [main]
     paths:
       - '.github/workflows/dsh-next.yml'
       - 'integrations/dsh/**'

@@ -23,7 +23,7 @@ Both jobs reject skipped tests.
 
 - Distribution CI builds metadata-only artifacts.
   It tests installed MCP behavior on Linux, macOS, and Windows.
-  Tests cover Python 3.11 and 3.14 with MCP Python SDK 1.x and 2.x.
+  Tests cover Python 3.11, 3.14 and Linux Python 3.15 with MCP Python SDK 1.x and 2.x.
   Publication also tests both SDK versions against wheel and sdist installations with the public Runtime release.
   The protected branch requires all 12 operating system, Python, and SDK combinations.
 - Cross-harness integration runs the official DSH client with a temporary profile.
@@ -142,3 +142,27 @@ The trust boundaries, the findings and the 30-day run baseline are in
 [CI security audit](ci-security-audit.md).
 Free-tier limits and the dashboard settings that only the maintainer can confirm
 are in [CI free-tier policy](ci-free-tier-policy.md).
+
+
+## Linux-first native platform qualification
+
+`ci.yml`, `cross-harness.yml`, `codex-plugin.yml` and `managed-bootstrap.yml`
+now evaluate a Linux `scope` job before scheduling macOS jobs. The policy is
+read from the trusted pull-request base commit
+(`.github/scripts/ci_platform_scope.py`); unavailable diffs fail closed.
+Ordinary/documentation changes skip macOS matrix entries, native-sensitive
+changes run a small representative native subset, and `main` pushes plus
+`workflow_dispatch` with `full_native_qualification=true` run the complete
+existing matrix. Feature-branch pushes no longer duplicate the pull-request
+lane (`push` is `main` only).
+
+The current `protect-main` ruleset still lists the twelve original
+Distribution OS/Python/SDK contexts. All twelve names remain in `ci.yml`
+(Linux/Windows always run; macOS entries honor policy). Because a skipped
+required check is reported as skipped rather than failed, Distribution has an
+explicit fail-closed first step when `scope` did not succeed, so a scope error
+cannot silently turn a required distribution context green. Adding the new
+Linux Python 3.15 distribution contexts to the ruleset is a maintainer action
+after reviewing a green run; this change does not edit rulesets or branch
+protection. `main` pushes continue to run the full matrix for exact-commit
+release-gate evidence. See [Python 3.15 qualification](python-315.md).

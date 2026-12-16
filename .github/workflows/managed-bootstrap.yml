@@ -2,9 +2,15 @@ name: Managed Python prerequisite
 
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      full_native_qualification:
+        description: Run the complete native bootstrap matrix on workflow_dispatch
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -14,6 +20,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    name: Platform qualification scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      native: ${{ steps.classify.outputs.native }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select native qualification policy
+        id: classify
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            policy="$RUNNER_TEMP/ci_platform_scope.py"
+            if git show "$PR_BASE_SHA:.github/scripts/ci_platform_scope.py" > "$policy" 2>/dev/null; then
+              native=$(python3 "$policy" --profile mcp --repo "$GITHUB_WORKSPACE" --base "$PR_BASE_SHA" --head "$PR_HEAD_SHA")
+            else
+              native=true
+            fi
+          else
+            native=true
+          fi
+          case "$native" in true|false) ;; *) native=true ;; esac
+          printf 'native=%s\n' "$native" >> "$GITHUB_OUTPUT"
+
   bootstrap:
     name: Managed Python (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -21,7 +60,32 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '20'
+      - name: Require artifact and archive safety tests
+        run: node --test tests/test_managed_bootstrap.mjs
+      - name: Require native Apple Silicon for macOS acceptance
+        if: runner.os == 'macOS'
+        run: node --eval "if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('macOS acceptance requires native arm64 Node.js');"
+      - name: Prepare a fresh managed Python with no system tools on PATH
+        run: node integrations/managed/bootstrap.mjs --probe
+
+  bootstrap-macos:
+    name: Managed Python (${{ matrix.os }})
+    needs: scope
+    if: ${{ needs.scope.outputs.native == 'true' || inputs.full_native_qualification == true }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
