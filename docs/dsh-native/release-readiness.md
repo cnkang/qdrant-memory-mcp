@@ -8,9 +8,13 @@ Keep working profiles and data intact. For separately authorized explicit tools,
 use the [Python/uvx overlay](../dsh-integration.md#alternative-pythonuvx-overlay)
 alone.
 
-After installing the canonical tarball with the official DSH 0.3.0-rc.2
+After installing the canonical tarball with the official DSH 0.3.0-rc.3
 Plugin Manager in a disposable profile, run `pnpm audit --prod` in that
-profile. On 2026-12-16, pnpm 11.28.5 installed MCP Client 2.2.0 through
+profile. The local macOS arm64 archive built with Node 24.22.3 and npm
+11.19.1 (SHA-256 `894b4691702e7063c8420e6407d85b7829cb519e82e9465d81a645a967dc7381`)
+passed [host acceptance](../dsh-validation.md#dsh-support-policy-2026-12-16),
+but the profile audit returned one moderate finding. On 2026-12-16,
+pnpm 11.28.5 installed MCP Client 2.2.0 through
 `@deepseek-ai/dsh-mcp-client`. The Bundle's npm lock override to 2.3.0
 did not apply there. [GHSA-6prh-2h8m-c8cw](https://github.com/advisories/GHSA-6prh-2h8m-c8cw)
 affects HTTP transports and OAuth requests that follow cross-origin redirects,
@@ -30,7 +34,7 @@ Python lock includes `httpx==0.28.1`, affected by
 Protected Cloud and supported Desktop acceptance remain open.
 
 > Historical acceptance record. The DSH versions below are **not supported**.
-> Only DSH `0.3.0-rc.2` is supported; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
+> Only DSH `0.3.0-rc.3` is supported; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
 
 ## Baseline and gaps (2026-11-09)
 

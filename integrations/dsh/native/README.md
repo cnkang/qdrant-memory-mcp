@@ -5,7 +5,7 @@ and completed-turn capture to DeepSeek Harness. It uses the existing Python
 Runtime through its authenticated HTTPS Owner endpoint. It does not open
 Qdrant, create a second ledger, or change the four public MCP tools.
 
-The package targets only the pinned DSH prerelease `0.3.0-rc.2`, Node.js `^24.22.3 || >=26.13.1`, and Python Runtime 0.6.2 or newer. Runtime 0.6.2 supports versioned
+The package targets only the pinned DSH prerelease `0.3.0-rc.3`, Node.js `^24.22.3 || >=26.13.1`, and Python Runtime 0.6.2 or newer. Runtime 0.6.2 supports versioned
 candidate events and receipt-scoped retries for failed operations. The DSH package
 remains private canonical source. The reviewed packer includes it in the existing
 `@cnkang/qdrant-memory-dsh-bundle` candidate; do not publish a separate Native

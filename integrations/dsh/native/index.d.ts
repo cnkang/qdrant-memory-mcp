@@ -16,7 +16,7 @@ declare module '@deepseek-ai/dsh-llm' {
 export declare const name: string
 export declare const inject: readonly string[]
 export declare const CANDIDATE_SCHEMA: 'qdrant-memory/extraction-v1'
-export declare const SUPPORTED_DSH_RELEASE: '0.3.0-rc.2'
+export declare const SUPPORTED_DSH_RELEASE: '0.3.0-rc.3'
 export declare const RECOVERY_PROGRESS_RECORD: 'plugin:qdrant-memory/recovery-progress'
 export type NativeConfig = {
   auto_recall: Readonly<{

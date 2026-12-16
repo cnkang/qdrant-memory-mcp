@@ -8,30 +8,39 @@ Earlier baseline checks: 94 Python distribution tests, 22 Node tests and two exp
 official DSH integration tests passed. WorkBuddy's deterministic connector build,
 wheel/sdist build, metadata checks, Ruff and workflow lint also passed.
 
+<a id="dsh-support-policy-2026-12-15"></a>
+
 ## DSH support policy (2026-12-16)
 On 2026-12-16 the npm `latest` and `next` tags for `@deepseek-ai/dsh`
 pointed to `0.3.0-rc.3`. Neither tag defines support. The staged Bundle and
-Native source support **DSH `0.3.0-rc.2` only**. The Bundle is still on
+Native source support **DSH `0.3.0-rc.3` only**. The Bundle is still on
 [security hold](dsh-native/release-readiness.md).
 A newer DSH version is added only after it
 passes the real host contract tests below; a version string or allowlist is
 not evidence. DSH 0.2.x (including `0.2.2-rc.5`) and the superseded
-`0.3.0-rc.1` are not supported, and no CI lane tests them.
-Evidence on rc.2 (official packages from the exact test locks):
+`0.3.0-rc.1` and `0.3.0-rc.2` are not supported.
+Local rc.3 acceptance on macOS arm64, Node 24.22.3, with the official
+packages from the exact test locks:
 - 49 Native lifecycle contract fixtures and 19 real AgentLoop, Provider and
   durable Session tests (`tests/dsh_native_e2e/agent-loop.test.mjs`).
 - `validate:host`: install, compose with the three default-off switches, and
   remove in a disposable DSH profile.
 - `tests/dsh_acceptance.py`: official MCP client lifecycle, Office ZIP checks,
   overlay composition, and the official `dsh plugin add` of the packed Bundle,
-  its composed config, rollback and removal.
+  its composed config, rollback and removal. All five passed with pnpm
+  11.28.5 and again with 12.14.0.
+- `tests/cross_client_e2e/acceptance.py`: installed Bundle, real DSH AgentLoop,
+  HTTPS Owner, Python Runtime 0.7.3, Qdrant Client and Docker Qdrant 1.20.0.
+  DSH ↔ MCP, DSH → Pi in two fresh processes and principal isolation passed.
+  Model and embedding responses were deterministic fixtures. This is not GUI,
+  cloud-model, registry or security acceptance.
 Fail-closed behavior on other hosts:
-- `engines.dsh` is the exact version `0.3.0-rc.2`. The official DSH plugin
+- `engines.dsh` is the exact version `0.3.0-rc.3`. The official DSH plugin
   manager refuses `dsh plugin add` on any other version ("installation
   rejected: ... is incompatible with dsh <version>: requirements
-  {"engines.dsh":"0.3.0-rc.2"}") and leaves the profile unchanged. If the host
+  {"engines.dsh":"0.3.0-rc.3"}") and leaves the profile unchanged. If the host
   changes after installation, DSH skips the Bundle at startup with the same
-  message. Verified on real DSH `0.3.0-rc.1` and `0.2.2-rc.5` hosts. DSH lets
+  message. Verified on the previous DSH `0.3.0-rc.2` host. DSH lets
   a user grant an exact-version exemption with `dsh plugin allow-version`; that
   is an explicit risk acceptance and is not a supported configuration.
 - The overlay setup checks `dsh --version` and stops before any change on any
@@ -41,8 +50,7 @@ Fail-closed behavior on other hosts:
   `next` means "rejected safely", not "supported".
 None of this changes the published npm Bundle, which stays blocked.
 ## Historical records (not current support)
-The sections below are dated records. Apart from the `0.3.0-rc.2` dependency
-overrides described next, none of the DSH versions they mention is supported.
+The sections below are dated records, not the current host policy.
 ## DSH 0.3 preview CI dependencies (2026-12-13)
 
 The floating `next` probe resolved DSH 0.3.0-rc.1. Its upstream dependency
@@ -121,7 +129,7 @@ remain unpublished; the native preview is not release-ready.
 
 On 2026-12-02 the test lock used a temporary MCP Client `2.3.0` override for the cross-origin redirect fix.
 Core also resolved to `2.3.0`. The three official DSH packages were then pinned
-to `0.2.1-rc.2`; the current pin is in [DSH support policy](#dsh-support-policy-2026-12-15).
+to `0.2.1-rc.2`; the current pin is in [DSH support policy](#dsh-support-policy-2026-12-16).
 The override affects development tests. It does not add dependencies to the configuration-only Bundle.
 
 A separate Office dependency override selects `fflate 0.8.3` for `@deepseek-ai/libreoffice-kit`.

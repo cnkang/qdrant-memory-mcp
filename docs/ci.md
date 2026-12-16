@@ -47,7 +47,7 @@ Both jobs reject skipped tests.
   It installs the packed Bundle through the real `dsh plugin` command.
   It runs the exact public `npx` launcher commands on Linux, macOS, and Windows.
   Tests cover the initial handshake, preparation, memory operations, and persistence.
-- DSH native adapter runs the pinned `0.3.0-rc.2` native fixtures, installs and
+- DSH native adapter runs the pinned `0.3.0-rc.3` native fixtures, installs and
   composes the plugin in a disposable profile, asserts the three default-off
   switches, removes it, and prints the pack file list on Linux, macOS, and Windows.
   It runs on every `main` push and is required by the tag release gate.
@@ -91,7 +91,7 @@ and push protection. These checks require no additional service token.
 ## DSH dependency security and update channels
 
 The reproducible cross-harness gate pins official DSH packages at
-`0.3.0-rc.2`, the only supported DSH version. A temporary test-only override pins MCP Client to `2.3.0`, with Core `2.3.0`.
+`0.3.0-rc.3`, the only supported DSH version. A temporary test-only override pins MCP Client to `2.3.0`, with Core `2.3.0`.
 It fixes [cross-origin redirect leakage](https://github.com/advisories/GHSA-6prh-2h8m-c8cw).
 The earlier [OAuth fix](https://github.com/advisories/GHSA-6qxp-vccf-f47h) remains included.
 Remove the override after an upstream DSH update uses a fixed client, then rerun the actual client acceptance.
@@ -125,7 +125,7 @@ It fixes the [malformed ZIP64 parser advisory](https://github.com/advisories/GHS
 Additional test-only overrides pin `cross-spawn 7.1.2` and `ws 8.23.1` for
 [Windows batch injection](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and
 [WebSocket pong exhaustion](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
-The three official DSH packages stay at `0.3.0-rc.2`.
+The three official DSH packages stay at `0.3.0-rc.3`.
 Remove these overrides after upstream packages resolve fixed transitive copies.
 Then repeat the clean installation, audit, and actual DSH acceptance tests.
 Do not use `npm audit fix --force`.

@@ -69,7 +69,7 @@ Never remove locks or change fingerprints to force compatibility.
 | DSH bundle | 0.2.0-rc.6 | BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` (`latest` and `next`). The registry archive lacks `native/index.js` and cannot load; see the [DSH guide](dsh-integration.md) |
 | Bootstrap | uv 0.13.1 / Python 3.11.15 | Fixed platform artifacts, verified uv hash |
 | Canonical Skill | 0.4.9 | Published snapshot `skills-20261128.1`; the unpublished WorkBuddy 0.2.7 candidate pins merged Skills commit `4220a1b39bed505a824c3f6741afea88f5cc2451`, and Skill 0.4.10 remains unpublished |
-| DSH contract-test packages | 0.3.0-rc.2 | Exact npm test pins and lockfile; the only supported DSH version, see [Supported DSH version](dsh-integration.md#supported-dsh-version) |
+| DSH contract-test packages | 0.3.0-rc.3 | Exact npm test pins and lockfile; the only supported DSH version, see [Supported DSH version](dsh-integration.md#supported-dsh-version) |
 
 The managed Node launcher selects Runtime 0.7.3 with official FastEmbed 0.9.1
 and Pillow 13.0.0, replacing the temporary compatibility builder. Its

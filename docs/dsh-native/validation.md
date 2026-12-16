@@ -5,7 +5,7 @@
 > Historical results only, not installation guidance. The [current source](../../integrations/dsh/native/README.md)
 > rechecks the Owner each eligible turn instead of reusing the cache described below.
 > It does not erase earlier session messages. See the [Bundle advisory](../dsh-integration.md) before setup.
-> The DSH versions below are historical and **not supported**. Only DSH `0.3.0-rc.2` is supported; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
+> The DSH versions below are historical and **not supported**. Only DSH `0.3.0-rc.3` is supported; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
 
 This report separates local fixtures, GitHub CI, and real-model/desktop evidence. A passing layer does not establish the next layer.
 

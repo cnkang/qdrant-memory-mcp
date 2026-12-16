@@ -11,12 +11,12 @@ every conversation.
 
 ## Supported DSH version
 
-Only DSH `0.3.0-rc.2` is supported. The newer `0.3.0-rc.3` is not qualified.
+Only DSH `0.3.0-rc.3` is supported. For hosts still on `0.3.0-rc.2`, back up the profile and upgrade DSH separately before using this setup. Do not override the host check.
 A passing compatibility probe may mean the host safely refused the Bundle,
 not that it can load it. On other versions, including DSH 0.2.x and earlier
 0.3.0 prereleases, the staged Bundle is rejected by DSH itself
 (`engines.dsh` is the exact version), and the overlay setup below stops before
-any change with "this setup supports DSH 0.3.0-rc.2 only; DSH was not launched".
+any change with "this setup supports DSH 0.3.0-rc.3 only; DSH was not launched".
 
 ## Managed Bundle: installation blocked
 
@@ -45,7 +45,7 @@ completed-turn candidate extraction, then sends the candidates to the existing
 Python Owner. All three switches default to `false`. Recall requires both
 `auto_recall.enabled` and `memory_injection.enabled`.
 
-The staged source targets `@deepseek-ai/dsh@0.3.0-rc.2` exactly and requires Runtime 0.6.2
+The staged source targets `@deepseek-ai/dsh@0.3.0-rc.3` exactly and requires Runtime 0.6.2
 or newer for receipt-scoped recovery of failed operations. Runtime 0.7.3 is
 published on PyPI, but the native adapter package remains private and real-model
 or GUI acceptance is incomplete. The published Bundle above cannot load.
@@ -72,7 +72,7 @@ or PowerShell command with the
 [overlay from the v0.3.4 tag](https://raw.githubusercontent.com/cnkang/qdrant-memory-mcp/v0.3.4/integrations/dsh/qdrant-memory.cordis.yml).
 That download matches the guide's 0.3.4 package check.
 
-This path requires DSH `0.3.0-rc.2`, Python 3.11+, uv/uvx, and a working
+This path requires DSH `0.3.0-rc.3`, Python 3.11+, uv/uvx, and a working
 embedding service, such as Ollama. The setup checks `dsh --version` first and
 stops on any other DSH version. Follow the [quickstart](quickstart.md), using a new dedicated profile
 at `~/.qdrant-memory-dsh` instead of `~/.qdrant-memory`. Put your chosen scope and
@@ -112,8 +112,8 @@ PROFILE="${QDRANT_MEMORY_DSH_PROFILE:-$HOME/.qdrant-memory-dsh}"
 export QDRANT_MEMORY_DSH_PROFILE="$PROFILE"
 # Only the verified DSH host is supported; any other version stops here.
 DSH_FOUND="$(dsh --version 2>/dev/null)"
-{ [ "$DSH_FOUND" = 0.3.0-rc.2 ] || {
-  echo "Unsupported DSH ${DSH_FOUND:-(dsh not found)}: this setup supports DSH 0.3.0-rc.2 only; DSH was not launched." >&2
+{ [ "$DSH_FOUND" = 0.3.0-rc.3 ] || {
+  echo "Unsupported DSH ${DSH_FOUND:-(dsh not found)}: this setup supports DSH 0.3.0-rc.3 only; DSH was not launched." >&2
   false
 }; } &&
 uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" init &&
@@ -278,8 +278,8 @@ if (-not (Get-Command dsh -ErrorAction SilentlyContinue)) {
   throw "dsh is required; DSH was not launched."
 }
 $DshFound = "$(@(dsh --version)[0])".Trim()
-if ($LASTEXITCODE -ne 0 -or $DshFound -ne '0.3.0-rc.2') {
-  throw "Unsupported DSH ${DshFound}: this setup supports DSH 0.3.0-rc.2 only; DSH was not launched."
+if ($LASTEXITCODE -ne 0 -or $DshFound -ne '0.3.0-rc.3') {
+  throw "Unsupported DSH ${DshFound}: this setup supports DSH 0.3.0-rc.3 only; DSH was not launched."
 }
 $MemoryProfile = if ($env:QDRANT_MEMORY_DSH_PROFILE) { $env:QDRANT_MEMORY_DSH_PROFILE } else { Join-Path $HOME ".qdrant-memory-dsh" }
 $env:QDRANT_MEMORY_DSH_PROFILE = $MemoryProfile
