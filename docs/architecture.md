@@ -16,11 +16,12 @@ Publication requires the Runtime version to exist on PyPI.
 
 The development candidate lane is separate from the public dependency. It
 builds a Runtime wheel from the reviewed commit in `runtime-candidate.json`,
-which targets the next Runtime line (MCP Python SDK 2.x only, `httpx2` for
-first-party HTTP and legacy MCP protocol compatibility). `pyproject.toml` and
-`runtime-source.json` stay pinned to the published Runtime until that release
-exists on PyPI; do not publish a candidate that points at an unpublished
-Runtime version.
+then installs the [private test profile](ci.md) in a
+dedicated environment. Only the isolated stdio launcher selects HTTPX2.
+Hermes keeps its native HTTPX dependency and both SDK majors remain covered
+by the public distribution checks. Keep `pyproject.toml` and
+`runtime-source.json` pinned to the published Runtime until its successor
+is available on PyPI.
 
 The only Python files in this repository are release/verification scripts and
 tests. They never implement Qdrant, embedding, ledger or MCP server behavior.

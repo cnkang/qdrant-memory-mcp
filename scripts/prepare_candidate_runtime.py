@@ -3,9 +3,9 @@
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 CANONICAL_REPOSITORY = "https://github.com/cnkang/hermes-plugin-qdrant-memory.git"
@@ -16,15 +16,23 @@ VERSION_PATTERN = re.compile(r"[0-9A-Za-z.!+_-]+")
 def validate_source(source, event=None):
     """Bind the candidate lane to the canonical repository and a full commit."""
     if source.get("repository") != CANONICAL_REPOSITORY:
-        raise ValueError("Runtime candidate source must come from the canonical repository")
+        raise ValueError(
+            "Runtime candidate source must come from the canonical repository"
+        )
     commit = source.get("commit")
     if not isinstance(commit, str) or COMMIT_PATTERN.fullmatch(commit) is None:
-        raise ValueError("Runtime candidate commit must be a full lowercase 40-character Git SHA")
+        raise ValueError(
+            "Runtime candidate commit must be a full lowercase 40-character Git SHA"
+        )
     version = source.get("version")
     if not isinstance(version, str) or VERSION_PATTERN.fullmatch(version) is None:
         raise ValueError("Runtime candidate version must be a valid pinned version")
-    if (event if event is not None else os.environ.get("GITHUB_EVENT_NAME")) == "pull_request":
-        raise ValueError("The Runtime candidate source build is disabled for pull requests")
+    if (
+        event if event is not None else os.environ.get("GITHUB_EVENT_NAME")
+    ) == "pull_request":
+        raise ValueError(
+            "The Runtime candidate source build is disabled for pull requests"
+        )
 
 
 def main(root=None):
@@ -34,24 +42,44 @@ def main(root=None):
     validate_source(source)
     artifacts = root / ".candidate-runtime-dist"
     artifacts.mkdir(exist_ok=True)
-    target = root / ".candidate-runtime"
-    if target.exists():
-        shutil.rmtree(target)
     for stale in artifacts.glob("hermes_plugin_qdrant_memory-*.whl"):
         stale.unlink()
-    subprocess.run(
-        ["git", "clone", "--no-checkout", source["repository"], str(target)],
-        check=True,
+    # Fetch by object ID: rebasing the reviewed branch can remove the original
+    # commit from a normal clone. Never substitute the tip of a moving branch.
+    with tempfile.TemporaryDirectory(prefix="candidate-runtime-") as target:
+        subprocess.run(["git", "init", "--quiet", target], check=True)
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                target,
+                "fetch",
+                "--depth=1",
+                "--no-tags",
+                source["repository"],
+                source["commit"],
+            ],
+            check=True,
+        )
+        subprocess.run(
+            ["git", "-C", target, "checkout", "--detach", source["commit"]],
+            check=True,
+        )
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "build",
+                "--wheel",
+                "--outdir",
+                str(artifacts),
+                target,
+            ],
+            check=True,
+        )
+    built = list(
+        artifacts.glob(f"hermes_plugin_qdrant_memory-{source['version']}-*.whl")
     )
-    subprocess.run(
-        ["git", "-C", str(target), "checkout", "--detach", source["commit"]],
-        check=True,
-    )
-    subprocess.run(
-        [sys.executable, "-m", "build", "--wheel", "--outdir", str(artifacts), str(target)],
-        check=True,
-    )
-    built = list(artifacts.glob(f"hermes_plugin_qdrant_memory-{source['version']}-*.whl"))
     if len(built) != 1:
         raise ValueError("Runtime candidate build did not produce the pinned version")
     print(

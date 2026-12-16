@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cnkang/hermes-plugin-qdrant-memory.git",
-  "commit": "7001d73faca2c37955ed27f43138ba7370615c2c",
+  "commit": "d96b7d46867164d1c70d544553b9b92ee5dc56c5",
   "version": "0.7.3",
   "purpose": "Development-only Runtime candidate wheel from a reviewed commit; public distribution metadata remains pinned to the PyPI release and this file is not used for publication"
 }

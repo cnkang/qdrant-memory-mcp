@@ -32,4 +32,12 @@ def test_public_install_does_not_advertise_the_unreleased_profile():
     assert "prune tests/dev" in (ROOT / "MANIFEST.in").read_text(encoding="utf-8")
     for archive in (ROOT / "dist").glob("*.tar.gz"):
         with tarfile.open(archive) as source:
-            assert not any("/tests/dev/" in name for name in source.getnames())
+            members = {name.partition("/")[2] for name in source.getnames()}
+            assert not any(name.startswith("tests/dev/") for name in members)
+            assert members.isdisjoint(
+                {
+                    "runtime-candidate.json",
+                    "scripts/prepare_candidate_runtime.py",
+                    "tests/test_candidate_runtime.py",
+                }
+            )

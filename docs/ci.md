@@ -26,12 +26,16 @@ Both jobs reject skipped tests.
   Tests cover Python 3.11, 3.14 and Linux Python 3.15 with MCP Python SDK 1.x and 2.x.
   Publication also tests both SDK versions against wheel and sdist installations with the public Runtime release.
   The protected branch requires all 12 operating system, Python, and SDK combinations.
-- The `Runtime candidate integration` job runs outside pull requests and builds
-  a reviewed Runtime wheel from the immutable commit in `runtime-candidate.json`.
-  It verifies that the installed Runtime metadata declares `httpx2>=2.18.1,<3`
-  and `mcp>=2.3,<3`, then runs the stdio protocol, legacy handshake and modern
-  SDK 2.x acceptance suites. Public package metadata remains pinned to the
-  published Runtime; this development lane does not change PyPI dependencies.
+- On pushes to `main` and manual dispatch, the `Runtime candidate integration`
+  jobs build the pinned commit in `runtime-candidate.json`. Pull requests never
+  build that external source. Each job installs the reviewed local wheel by
+  explicit path and verifies its SHA-256, since PyPI can carry the same version.
+  The private profile tests the minimum pair (`httpx2==2.18.1`, `mcp==2.3.0`)
+  and latest compatible pair (`httpx2>=2.18.1,<3`, `mcp>=2.3,<3`) separately.
+  The modern stdio suite uses `python -I -m qdrant_memory.modern_mcp` with a
+  disposable home. It covers protocol negotiation, scoped CRUD, restart,
+  stdout and write recovery. Native Runtime metadata must retain HTTPX and
+  SDK 1.x/2.x support. This is not a release or a security-scan exemption.
 - The managed launcher keeps its published Runtime 0.7.3 locks, wheel hashes and
   `integrations/managed/tools.json` unchanged. Runtime `main` has a schema
   description difference in the search tool added after 0.7.3, so the candidate

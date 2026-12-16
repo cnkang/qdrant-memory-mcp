@@ -1,5 +1,6 @@
 """Explicit candidate-only acceptance; see modern/README.md for the isolated install."""
 
+import asyncio
 import hashlib
 import importlib.metadata
 import json
@@ -8,6 +9,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from mcp import StdioServerParameters
+from packaging.requirements import Requirement
 from test_protocol import exercise_protocol_crud_restart
 from test_protocol import (
     test_failed_write_recovers_through_mcp_after_restart as exercise_retry,
@@ -25,6 +28,10 @@ def require_candidate():
     importlib.metadata.distribution("qdrant-memory-mcp-profile-fixture")
     wheel = Path(os.environ["DIST_TEST_MODERN_RUNTIME_WHEEL"])
     runtime = importlib.metadata.distribution("hermes-plugin-qdrant-memory")
+    requirements = [Requirement(item) for item in runtime.requires]
+    assert Requirement("httpx>=0.28,<1") in requirements
+    assert Requirement('mcp>=1.30,<3; extra == "mcp"') in requirements
+    assert not any(r.name == "httpx2" and r.marker is None for r in requirements)
     origin = json.loads(runtime.read_text("direct_url.json") or "{}")
     assert origin.get("url", "").startswith("file:"), (
         "Install the candidate wheel directly"
@@ -53,3 +60,42 @@ def test_modern_stdout_protocol_only(modern):
 
 def test_modern_failed_write_and_operator_retry(modern):
     exercise_retry(modern)
+
+
+def test_modern_sdk2_protocol_over_stdio(modern):
+    """Exercise the modern 2026-07-28 protocol path through the installed launcher."""
+    profile, _, _, env, script, _, _ = modern
+
+    async def check():
+        """Discover tools and round-trip a memory through the modern SDK client."""
+        from mcp import Client
+
+        parameters = StdioServerParameters(
+            command=script[0],
+            args=[*script[1:], "--home", str(profile), "mcp"],
+            env=env,
+            cwd=str(profile.parent),
+        )
+        async with Client(parameters, mode="2026-07-28") as client:
+            assert client.protocol_version == "2026-07-28"
+            tools = await client.list_tools()
+            assert {tool.name for tool in tools.tools} == {
+                "qdrant_memory_search",
+                "qdrant_memory_add",
+                "qdrant_memory_update",
+                "qdrant_memory_delete",
+            }
+            added = await client.call_tool(
+                "qdrant_memory_add", {"text": "modern protocol distribution fact"}
+            )
+            assert added.model_dump(by_alias=True)["isError"] is False
+            memory_id = json.loads(added.content[0].text)["id"]
+            found = await client.call_tool(
+                "qdrant_memory_search", {"query": "modern protocol distribution fact"}
+            )
+            assert found.model_dump(by_alias=True)["isError"] is False
+            assert memory_id in {
+                row["id"] for row in json.loads(found.content[0].text)["memories"]
+            }
+
+    asyncio.run(check())
