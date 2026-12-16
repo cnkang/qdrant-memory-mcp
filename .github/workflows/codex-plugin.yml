@@ -1,10 +1,15 @@
 name: Codex plugin
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
+      full_native_qualification:
+        description: Run the complete native plugin matrix on workflow_dispatch
+        required: false
+        default: false
+        type: boolean
       node_version:
         description: Select a supported Node.js version for the optional compatibility probe
         required: false
@@ -38,6 +43,47 @@ concurrency:
   group: codex-plugin-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  scope:
+    name: Platform qualification scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      native: ${{ steps.classify.outputs.native }}
+      full: ${{ steps.classify.outputs.full }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select native qualification policy
+        id: classify
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REQUESTED_FULL: ${{ inputs.full_native_qualification || 'false' }}
+        run: |
+          set -euo pipefail
+          full=false
+          if [ "$EVENT_NAME" = "push" ]; then
+            full=true
+          fi
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REQUESTED_FULL" = "true" ]; then
+            full=true
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            policy="$RUNNER_TEMP/ci_platform_scope.py"
+            if git show "$PR_BASE_SHA:.github/scripts/ci_platform_scope.py" > "$policy" 2>/dev/null; then
+              native=$(python3 "$policy" --profile mcp --repo "$GITHUB_WORKSPACE" --base "$PR_BASE_SHA" --head "$PR_HEAD_SHA")
+            else
+              native=true
+            fi
+          else
+            native=true
+          fi
+          case "$native" in true|false) ;; *) native=true ;; esac
+          printf 'native=%s\nfull=%s\n' "$native" "$full" >> "$GITHUB_OUTPUT"
   portable:
     name: Portable package and real CLI (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -45,7 +91,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -110,6 +156,80 @@ jobs:
           path: dist/qdrant-memory-codex-0.1.4.zip
           if-no-files-found: error
 
+
+  portable-macos:
+    name: Portable package and real CLI (${{ matrix.os }})
+    needs: scope
+    if: ${{ needs.scope.result == 'success' && needs.scope.outputs.full == 'true' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install fixed hash-locked Codex CLI version
+        shell: bash
+        env:
+          CODEX_CLI_VERSION: '0.178.0'
+        run: |
+          case "$CODEX_CLI_VERSION" in
+            0.178.0) ;;
+            *) echo "::error::required Codex CLI version must remain 0.178.0"; exit 1 ;;
+          esac
+          lock_dir=".github/codex-cli-locks/${CODEX_CLI_VERSION}"
+          install_dir="$RUNNER_TEMP/codex-cli"
+          mkdir -p "$install_dir"
+          cp "$lock_dir/package.json" "$lock_dir/package-lock.json" "$install_dir/"
+          (cd "$install_dir" && npm ci --ignore-scripts --no-audit --no-fund)
+          node -e 'const p=require(process.argv[1]+"/node_modules/@openai/codex/package.json"); if(p.version!==process.argv[2]) throw new Error("expected "+process.argv[2]+", got "+p.version)' "$install_dir" "$CODEX_CLI_VERSION"
+          echo "$install_dir/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Report package test environment
+        run: |
+          python -c "import platform,sys; print('os='+platform.system()); print('arch='+platform.machine()); print('python='+sys.version); print('implementation='+platform.python_implementation()); print('sys.executable='+sys.executable)"
+          node -e "console.log('node='+process.version); console.log('node_platform='+process.platform); console.log('node_arch='+process.arch)"
+          codex --version
+      - run: |
+          python -m pip install --require-hashes --only-binary=:all: -r .github/requirements-sonar-ci.txt
+          python -m pip install --only-binary=:all: --no-deps --no-build-isolation .
+      - run: python scripts/build_codex_plugin.py --validate
+      - name: Install the published MCP pin used by the current portable plugin
+        run: |
+          python -m pip uninstall -y qdrant-memory-mcp
+          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.3.7
+      - name: Test the portable plugin against its current published pins
+        run: python -m pytest -q "${{ github.workspace }}/tests/test_codex_plugin.py"
+        working-directory: ${{ runner.temp }}
+      - name: Install, check setup file, disable and uninstall without credentials
+        run: python scripts/codex_install_smoke.py --home "${{ runner.temp }}/codex-plugin-smoke"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: cnkang/skills
+          ref: 4220a1b39bed505a824c3f6741afea88f5cc2451
+          path: .skill-source
+          persist-credentials: false
+      - name: Build immutable upstream skill snapshot
+        run: python scripts/build_codex_plugin.py --skill-repo .skill-source
+      - name: Verify candidate archive uses the exact source commit
+        env:
+          EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.4.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: codex-plugin-${{ matrix.os }}
+          path: dist/qdrant-memory-codex-0.1.4.zip
+          if-no-files-found: error
   merged-package:
     name: Validate merged revision with pinned skill snapshot
     runs-on: ubuntu-24.04
@@ -149,7 +269,8 @@ jobs:
     name: Compare cross-platform archive hashes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    needs: portable
+    needs: [portable, portable-macos, scope]
+    if: ${{ needs.scope.outputs.full == 'true' || (github.event_name == 'push' && needs.scope.outputs.native == 'true') }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -182,7 +303,7 @@ jobs:
       matrix:
         # Windows is excluded: the lane's interruption probe integrates POSIX
         # signals; a native Windows interruption lane remains NOT VERIFIED.
-        os: [ubuntu-24.04, macos-latest]
+        os: [ubuntu-24.04]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -231,6 +352,66 @@ jobs:
           path: ${{ runner.temp }}/codex-e2e-report.json
           if-no-files-found: warn
 
+
+  lifecycle-e2e-macos:
+    name: Credential-free real CLI end-to-end (${{ matrix.os }})
+    needs: scope
+    if: ${{ needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows is excluded: the lane's interruption probe integrates POSIX
+        # signals; a native Windows interruption lane remains NOT VERIFIED.
+        os: [macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install fixed hash-locked Codex CLI version
+        shell: bash
+        env:
+          CODEX_CLI_VERSION: '0.178.0'
+        run: |
+          case "$CODEX_CLI_VERSION" in
+            0.178.0) ;;
+            *) echo "::error::required Codex CLI version must remain 0.178.0"; exit 1 ;;
+          esac
+          lock_dir=".github/codex-cli-locks/${CODEX_CLI_VERSION}"
+          install_dir="$RUNNER_TEMP/codex-cli"
+          mkdir -p "$install_dir"
+          cp "$lock_dir/package.json" "$lock_dir/package-lock.json" "$install_dir/"
+          (cd "$install_dir" && npm ci --ignore-scripts --no-audit --no-fund)
+          node -e 'const p=require(process.argv[1]+"/node_modules/@openai/codex/package.json"); if(p.version!==process.argv[2]) throw new Error("expected "+process.argv[2]+", got "+p.version)' "$install_dir" "$CODEX_CLI_VERSION"
+          echo "$install_dir/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: "python -m pip install --require-hashes --only-binary=:all: -r .github/requirements-uv-ci.txt"
+      - run: "python -m pip install --require-hashes --only-binary=:all: -r .github/requirements-sonar-ci.txt"
+      - run: "python -m pip install --only-binary=:all: --no-deps --no-build-isolation ."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: cnkang/skills
+          ref: 4220a1b39bed505a824c3f6741afea88f5cc2451
+          path: .skill-source
+          persist-credentials: false
+      - name: Run the credential-free real CLI end-to-end
+        id: e2e
+        run: |
+          python scripts/codex_plugin_e2e.py --work-dir "${{ runner.temp }}/codex-e2e" --skill-repo .skill-source > "${{ runner.temp }}/codex-e2e-report.json"
+          cat "${{ runner.temp }}/codex-e2e-report.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.e2e.outcome != 'skipped'
+        with:
+          name: codex-e2e-${{ matrix.os }}
+          path: ${{ runner.temp }}/codex-e2e-report.json
+          if-no-files-found: warn
   compatibility-probe:
     name: Optional manual toolchain compatibility probe
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.node_version != '22' || inputs.python_version != '3.11' || inputs.codex_cli_version != '0.178.0') }}

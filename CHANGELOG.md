@@ -30,6 +30,13 @@
   unchanged. They select their own Runtime and package versions.
 
 ## Unreleased
+
+- Add Linux-first native platform qualification: trusted-base changed-path
+  scope, policy-skipped macOS matrix entries on ordinary PRs, representative
+  native acceptance on native-sensitive PRs, full existing matrix on `main`
+  and manual full qualification, and fail-closed required distribution checks
+  when scope evaluation fails. Add Linux Python 3.15 distribution coverage
+  while preserving all current required check names and public package pins.
 - Prepare the unpublished WorkBuddy Connector 0.2.7 candidate against
   public Runtime 0.7.3, public MCP 0.3.7 and launcher 0.1.0-rc.15. It
   embeds the merged Qdrant Memory Skill 0.4.9 snapshot at Skills commit
