@@ -180,15 +180,11 @@ jobs:
 
 
   integration-macos:
-    name: MCP adapters (${{ matrix.os }})
+    name: MCP adapters (macos-latest)
     needs: scope
     if: ${{ needs.scope.result == 'success' && needs.scope.outputs.full == 'true' }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -242,7 +238,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: cross-harness-${{ matrix.os }}
+          name: cross-harness-macos-latest
           path: '*-results.xml'
           if-no-files-found: error
   cold-setup:
@@ -292,15 +288,11 @@ jobs:
 
 
   cold-setup-macos:
-    name: Managed CPU setup (${{ matrix.os }})
+    name: Managed CPU setup (macos-latest)
     needs: scope
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.cold_setup) && (needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -332,7 +324,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: managed-cold-${{ matrix.os }}
+          name: managed-cold-macos-latest
           path: managed-cold-acceptance.log
           retention-days: 7
           if-no-files-found: warn
@@ -375,15 +367,11 @@ jobs:
 
 
   public-launcher-macos:
-    name: Public npm acceptance (${{ matrix.os }})
+    name: Public npm acceptance (macos-latest)
     needs: scope
     if: ${{ needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true' }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -409,7 +397,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: public-launcher-${{ matrix.os }}
+          name: public-launcher-macos-latest
           path: ${{ runner.temp }}/public-launcher-report.json
           if-no-files-found: warn
   existing-hosts:

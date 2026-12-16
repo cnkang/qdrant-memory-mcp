@@ -98,20 +98,24 @@ def test_changed_workflows_consult_the_trusted_scope_before_macos_jobs():
         for mac_id in mac_ids:
             mac = jobs[mac_id]
             assert "scope" in mac.get("needs", []), mac_id
-            assert "matrix." not in mac["if"], mac_id
             assert "needs.scope" in mac["if"], mac_id
-            assert mac["strategy"]["matrix"]["os"] == ["macos-latest"], mac_id
+            assert "strategy" not in mac, mac_id
+            assert "macos-latest" in mac["name"], mac_id
+            assert "matrix." not in str(mac), mac_id
     ci_jobs = yaml.safe_load(
         (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     )["jobs"]
     assert "macos-latest" not in ci_jobs["distribution"]["strategy"]["matrix"]["os"]
-    for mac_id in (
-        "distribution-macos-py311-sdk2",
-        "distribution-macos-py311-sdk1",
-        "distribution-macos-py314-sdk1",
-        "distribution-macos-py314-sdk2",
-    ):
-        assert "always()" in ci_jobs[mac_id]["if"], mac_id
-        assert ci_jobs[mac_id]["steps"][0]["if"] == "needs.scope.result != 'success'", (
-            mac_id
-        )
+    macros = {
+        "distribution-macos-py311-sdk2": ("3.11", "2.x"),
+        "distribution-macos-py311-sdk1": ("3.11", "1.x"),
+        "distribution-macos-py314-sdk1": ("3.14", "1.x"),
+        "distribution-macos-py314-sdk2": ("3.14", "2.x"),
+    }
+    for mac_id, (python, sdk) in macros.items():
+        job = ci_jobs[mac_id]
+        assert "always()" in job["if"], mac_id
+        assert (
+            job["name"] == f"Distribution (macos-latest, Python {python}, SDK {sdk})"
+        ), mac_id
+        assert job["steps"][0]["if"] == "needs.scope.result != 'success'", mac_id
