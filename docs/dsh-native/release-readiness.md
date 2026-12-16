@@ -1,5 +1,25 @@
 # Unified DSH bundle release acceptance
 
+## Recovery candidate 0.2.0-rc.7 (2026-12-16)
+
+**HOLD.** The staged archive restores the missing Native module. npm
+`latest` and `next` still select BLOCKED `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`.
+Keep working profiles and data intact. For separately authorized explicit tools,
+use the [Python/uvx overlay](../dsh-integration.md#alternative-pythonuvx-overlay)
+alone.
+
+After installing the canonical tarball with the official DSH 0.3.0-rc.2
+Plugin Manager in a disposable profile, run `pnpm audit --prod` in that
+profile. On 2026-12-16, pnpm 11.28.5 installed MCP Client 2.2.0 through
+`@deepseek-ai/dsh-mcp-client`. The Bundle's npm lock override to 2.3.0
+did not apply there. [GHSA-6prh-2h8m-c8cw](https://github.com/advisories/GHSA-6prh-2h8m-c8cw)
+affects HTTP redirects with custom headers or request bodies. Unified Owner
+uses authenticated HTTP. Restricting the mode to Legacy stdio would leave
+the affected dependency installed. Require a fixed installed graph and repeat
+Host acceptance before publication. The Python environment also needs its
+own HTTPX security decision. Protected Cloud and supported Desktop acceptance
+remain open.
+
 > Historical acceptance record. The DSH versions below are **not supported**.
 > Only DSH `0.3.0-rc.2` is supported; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
 
