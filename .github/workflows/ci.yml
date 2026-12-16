@@ -166,19 +166,11 @@ jobs:
           if-no-files-found: error
 
   distribution-macos-py311-sdk2:
-    name: Distribution (${{ matrix.os }}, Python ${{ matrix.python }}, SDK ${{ matrix.mcp.name }})
+    name: Distribution (macos-latest, Python 3.11, SDK 2.x)
     needs: scope
     if: ${{ always() && (needs.scope.result != 'success' || needs.scope.outputs.native == 'true') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
-        python: ['3.11']
-        mcp:
-          - name: '2.x'
-            requirement: 'mcp>=2,<3'
     steps:
       - name: Fail closed when platform scope evaluation failed
         if: needs.scope.result != 'success'
@@ -191,7 +183,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: ${{ matrix.python }}
+          python-version: 3.11
       - run: "python -m pip install --only-binary=:all: 'build==1.6.1' 'twine==6.2.0' 'pytest==9.2.0' 'jsonschema==4.26.0'"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -206,7 +198,7 @@ jobs:
         run: |
           python -m venv .wheel-env
           if [ '${{ runner.os }}' = 'Windows' ]; then PY=.wheel-env/Scripts/python.exe; else PY=.wheel-env/bin/python; fi
-          "$PY" -m pip install --find-links .runtime-dist dist/*.whl 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' '${{ matrix.mcp.requirement }}'
+          "$PY" -m pip install --find-links .runtime-dist dist/*.whl 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' 'mcp>=2,<3'
           "$PY" -m pytest -q tests --ignore=tests/test_native_pi_handoff.py \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_real_mcp \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_scope_isolation \
@@ -218,19 +210,13 @@ jobs:
         run: |
           python -m venv .sdist-env
           if [ '${{ runner.os }}' = 'Windows' ]; then PY=.sdist-env/Scripts/python.exe; else PY=.sdist-env/bin/python; fi
-          "$PY" -m pip install --find-links .runtime-dist dist/*.tar.gz 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' '${{ matrix.mcp.requirement }}'
+          "$PY" -m pip install --find-links .runtime-dist dist/*.tar.gz 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' 'mcp>=2,<3'
           "$PY" -m pytest -q tests --ignore=tests/test_native_pi_handoff.py \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_real_mcp \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_scope_isolation \
             --deselect=tests/test_protocol.py::test_copilot_configuration_and_protocol_crud_restart \
             --deselect=tests/test_release_versions.py::test_workbuddy_powershell_migration_example_parses_when_available \
             --junitxml=sdist-results.xml
-      - name: Copilot configuration and protocol regression
-        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.11' && matrix.mcp.name == '1.x'
-        run: >-
-          .wheel-env/bin/python -m pytest -q
-          tests/test_protocol.py::test_copilot_configuration_and_protocol_crud_restart
-          --junitxml=copilot-results.xml
       - name: Parse WorkBuddy PowerShell examples on Windows
         if: runner.os == 'Windows'
         shell: bash
@@ -264,24 +250,16 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: acceptance-${{ matrix.os }}-${{ matrix.python }}-mcp-${{ matrix.mcp.name }}
+          name: acceptance-macos-latest-3.11-mcp-2.x
           path: '*-results.xml'
           if-no-files-found: error
 
   distribution-macos-py311-sdk1:
-    name: Distribution (${{ matrix.os }}, Python ${{ matrix.python }}, SDK ${{ matrix.mcp.name }})
+    name: Distribution (macos-latest, Python 3.11, SDK 1.x)
     needs: scope
     if: ${{ always() && (needs.scope.result != 'success' || needs.scope.outputs.full == 'true') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
-        python: ['3.11']
-        mcp:
-          - name: '1.x'
-            requirement: 'mcp>=1.30,<2'
     steps:
       - name: Fail closed when platform scope evaluation failed
         if: needs.scope.result != 'success'
@@ -294,7 +272,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: ${{ matrix.python }}
+          python-version: 3.11
       - run: "python -m pip install --only-binary=:all: 'build==1.6.1' 'twine==6.2.0' 'pytest==9.2.0' 'jsonschema==4.26.0'"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -309,7 +287,7 @@ jobs:
         run: |
           python -m venv .wheel-env
           if [ '${{ runner.os }}' = 'Windows' ]; then PY=.wheel-env/Scripts/python.exe; else PY=.wheel-env/bin/python; fi
-          "$PY" -m pip install --find-links .runtime-dist dist/*.whl 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' '${{ matrix.mcp.requirement }}'
+          "$PY" -m pip install --find-links .runtime-dist dist/*.whl 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' 'mcp>=1.30,<2'
           "$PY" -m pytest -q tests --ignore=tests/test_native_pi_handoff.py \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_real_mcp \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_scope_isolation \
@@ -321,19 +299,13 @@ jobs:
         run: |
           python -m venv .sdist-env
           if [ '${{ runner.os }}' = 'Windows' ]; then PY=.sdist-env/Scripts/python.exe; else PY=.sdist-env/bin/python; fi
-          "$PY" -m pip install --find-links .runtime-dist dist/*.tar.gz 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' '${{ matrix.mcp.requirement }}'
+          "$PY" -m pip install --find-links .runtime-dist dist/*.tar.gz 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' 'mcp>=1.30,<2'
           "$PY" -m pytest -q tests --ignore=tests/test_native_pi_handoff.py \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_real_mcp \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_scope_isolation \
             --deselect=tests/test_protocol.py::test_copilot_configuration_and_protocol_crud_restart \
             --deselect=tests/test_release_versions.py::test_workbuddy_powershell_migration_example_parses_when_available \
             --junitxml=sdist-results.xml
-      - name: Copilot configuration and protocol regression
-        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.11' && matrix.mcp.name == '1.x'
-        run: >-
-          .wheel-env/bin/python -m pytest -q
-          tests/test_protocol.py::test_copilot_configuration_and_protocol_crud_restart
-          --junitxml=copilot-results.xml
       - name: Parse WorkBuddy PowerShell examples on Windows
         if: runner.os == 'Windows'
         shell: bash
@@ -367,24 +339,16 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: acceptance-${{ matrix.os }}-${{ matrix.python }}-mcp-${{ matrix.mcp.name }}
+          name: acceptance-macos-latest-3.11-mcp-1.x
           path: '*-results.xml'
           if-no-files-found: error
 
   distribution-macos-py314-sdk1:
-    name: Distribution (${{ matrix.os }}, Python ${{ matrix.python }}, SDK ${{ matrix.mcp.name }})
+    name: Distribution (macos-latest, Python 3.14, SDK 1.x)
     needs: scope
     if: ${{ always() && (needs.scope.result != 'success' || needs.scope.outputs.full == 'true') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
-        python: ['3.14']
-        mcp:
-          - name: '1.x'
-            requirement: 'mcp>=1.30,<2'
     steps:
       - name: Fail closed when platform scope evaluation failed
         if: needs.scope.result != 'success'
@@ -397,7 +361,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: ${{ matrix.python }}
+          python-version: 3.14
       - run: "python -m pip install --only-binary=:all: 'build==1.6.1' 'twine==6.2.0' 'pytest==9.2.0' 'jsonschema==4.26.0'"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -412,7 +376,7 @@ jobs:
         run: |
           python -m venv .wheel-env
           if [ '${{ runner.os }}' = 'Windows' ]; then PY=.wheel-env/Scripts/python.exe; else PY=.wheel-env/bin/python; fi
-          "$PY" -m pip install --find-links .runtime-dist dist/*.whl 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' '${{ matrix.mcp.requirement }}'
+          "$PY" -m pip install --find-links .runtime-dist dist/*.whl 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' 'mcp>=1.30,<2'
           "$PY" -m pytest -q tests --ignore=tests/test_native_pi_handoff.py \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_real_mcp \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_scope_isolation \
@@ -424,19 +388,13 @@ jobs:
         run: |
           python -m venv .sdist-env
           if [ '${{ runner.os }}' = 'Windows' ]; then PY=.sdist-env/Scripts/python.exe; else PY=.sdist-env/bin/python; fi
-          "$PY" -m pip install --find-links .runtime-dist dist/*.tar.gz 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' '${{ matrix.mcp.requirement }}'
+          "$PY" -m pip install --find-links .runtime-dist dist/*.tar.gz 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' 'mcp>=1.30,<2'
           "$PY" -m pytest -q tests --ignore=tests/test_native_pi_handoff.py \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_real_mcp \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_scope_isolation \
             --deselect=tests/test_protocol.py::test_copilot_configuration_and_protocol_crud_restart \
             --deselect=tests/test_release_versions.py::test_workbuddy_powershell_migration_example_parses_when_available \
             --junitxml=sdist-results.xml
-      - name: Copilot configuration and protocol regression
-        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.11' && matrix.mcp.name == '1.x'
-        run: >-
-          .wheel-env/bin/python -m pytest -q
-          tests/test_protocol.py::test_copilot_configuration_and_protocol_crud_restart
-          --junitxml=copilot-results.xml
       - name: Parse WorkBuddy PowerShell examples on Windows
         if: runner.os == 'Windows'
         shell: bash
@@ -470,24 +428,16 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: acceptance-${{ matrix.os }}-${{ matrix.python }}-mcp-${{ matrix.mcp.name }}
+          name: acceptance-macos-latest-3.14-mcp-1.x
           path: '*-results.xml'
           if-no-files-found: error
 
   distribution-macos-py314-sdk2:
-    name: Distribution (${{ matrix.os }}, Python ${{ matrix.python }}, SDK ${{ matrix.mcp.name }})
+    name: Distribution (macos-latest, Python 3.14, SDK 2.x)
     needs: scope
     if: ${{ always() && (needs.scope.result != 'success' || needs.scope.outputs.full == 'true') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
-        python: ['3.14']
-        mcp:
-          - name: '2.x'
-            requirement: 'mcp>=2,<3'
     steps:
       - name: Fail closed when platform scope evaluation failed
         if: needs.scope.result != 'success'
@@ -500,7 +450,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: ${{ matrix.python }}
+          python-version: 3.14
       - run: "python -m pip install --only-binary=:all: 'build==1.6.1' 'twine==6.2.0' 'pytest==9.2.0' 'jsonschema==4.26.0'"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -515,7 +465,7 @@ jobs:
         run: |
           python -m venv .wheel-env
           if [ '${{ runner.os }}' = 'Windows' ]; then PY=.wheel-env/Scripts/python.exe; else PY=.wheel-env/bin/python; fi
-          "$PY" -m pip install --find-links .runtime-dist dist/*.whl 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' '${{ matrix.mcp.requirement }}'
+          "$PY" -m pip install --find-links .runtime-dist dist/*.whl 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' 'mcp>=2,<3'
           "$PY" -m pytest -q tests --ignore=tests/test_native_pi_handoff.py \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_real_mcp \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_scope_isolation \
@@ -527,19 +477,13 @@ jobs:
         run: |
           python -m venv .sdist-env
           if [ '${{ runner.os }}' = 'Windows' ]; then PY=.sdist-env/Scripts/python.exe; else PY=.sdist-env/bin/python; fi
-          "$PY" -m pip install --find-links .runtime-dist dist/*.tar.gz 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' '${{ matrix.mcp.requirement }}'
+          "$PY" -m pip install --find-links .runtime-dist dist/*.tar.gz 'pytest>=8,<10' 'requests>=2,<3' 'PyYAML>=6,<7' 'ruamel.yaml==0.19.1' 'mcp>=2,<3'
           "$PY" -m pytest -q tests --ignore=tests/test_native_pi_handoff.py \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_real_mcp \
             --deselect=tests/test_codex_plugin.py::test_node_entrypoint_scope_isolation \
             --deselect=tests/test_protocol.py::test_copilot_configuration_and_protocol_crud_restart \
             --deselect=tests/test_release_versions.py::test_workbuddy_powershell_migration_example_parses_when_available \
             --junitxml=sdist-results.xml
-      - name: Copilot configuration and protocol regression
-        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.11' && matrix.mcp.name == '1.x'
-        run: >-
-          .wheel-env/bin/python -m pytest -q
-          tests/test_protocol.py::test_copilot_configuration_and_protocol_crud_restart
-          --junitxml=copilot-results.xml
       - name: Parse WorkBuddy PowerShell examples on Windows
         if: runner.os == 'Windows'
         shell: bash
@@ -573,7 +517,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: acceptance-${{ matrix.os }}-${{ matrix.python }}-mcp-${{ matrix.mcp.name }}
+          name: acceptance-macos-latest-3.14-mcp-2.x
           path: '*-results.xml'
           if-no-files-found: error
   registry:

@@ -158,15 +158,11 @@ jobs:
 
 
   portable-macos:
-    name: Portable package and real CLI (${{ matrix.os }})
+    name: Portable package and real CLI (macos-latest)
     needs: scope
     if: ${{ needs.scope.result == 'success' && needs.scope.outputs.full == 'true' }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -227,7 +223,7 @@ jobs:
           python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.4.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: codex-plugin-${{ matrix.os }}
+          name: codex-plugin-macos-latest
           path: dist/qdrant-memory-codex-0.1.4.zip
           if-no-files-found: error
   merged-package:
@@ -354,17 +350,11 @@ jobs:
 
 
   lifecycle-e2e-macos:
-    name: Credential-free real CLI end-to-end (${{ matrix.os }})
+    name: Credential-free real CLI end-to-end (macos-latest)
     needs: scope
     if: ${{ needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true' }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        # Windows is excluded: the lane's interruption probe integrates POSIX
-        # signals; a native Windows interruption lane remains NOT VERIFIED.
-        os: [macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -409,7 +399,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && steps.e2e.outcome != 'skipped'
         with:
-          name: codex-e2e-${{ matrix.os }}
+          name: codex-e2e-macos-latest
           path: ${{ runner.temp }}/codex-e2e-report.json
           if-no-files-found: warn
   compatibility-probe:
