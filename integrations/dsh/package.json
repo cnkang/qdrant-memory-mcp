@@ -7,7 +7,13 @@
     "@deepseek-ai/dsh-cua-mcp@0.3.0-rc.2": {
       "@modelcontextprotocol/server": "2.3.0"
     },
+    "@deepseek-ai/dsh-cua-mcp@0.3.0-rc.3": {
+      "@modelcontextprotocol/server": "2.3.0"
+    },
     "@deepseek-ai/dsh-upstream-skills@0.3.0-rc.2": {
+      "tar": "8.1.8"
+    },
+    "@deepseek-ai/dsh-upstream-skills@0.3.0-rc.3": {
       "tar": "8.1.8"
     },
     "@deepseek-ai/libreoffice-kit": {
