@@ -9,7 +9,7 @@
 
 ## 支持的 DSH 版本
 
-仅支持 DSH `0.3.0-rc.2`，即当前最新发布的 0.3.0 预发布版。更新的 DSH 版本只有在通过真实宿主契约测试后才会支持。DSH 0.2.x（包括 `0.2.2-rc.5`）和更早的 0.3.0 预发布版均不受支持：在这些宿主上，DSH 会因 `engines.dsh` 精确版本拒绝暂存 Bundle；下方 overlay 设置在做任何修改前就会停止，并提示 “this setup supports DSH 0.3.0-rc.2 only; DSH was not launched”。
+仅支持 DSH `0.3.0-rc.2`。新版 `0.3.0-rc.3` 尚未通过支持验收。兼容性探测通过可能仅表示宿主安全地拒绝了 Bundle，不代表能加载使用。其他版本（包括 DSH 0.2.x 和更早的 0.3.0 预发布版）会因 `engines.dsh` 精确版本限制拒绝暂存 Bundle；下方 overlay 设置在做任何修改前就会停止，并提示 “this setup supports DSH 0.3.0-rc.2 only; DSH was not launched”。
 
 ## 托管 Bundle：暂停安装
 
@@ -19,6 +19,7 @@
 launcher `0.1.0-rc.15` 都无法补齐文件。新版本通过独立验证前，请勿使用
 未固定版本的安装命令、`latest` 或 `next`。
 
+未发布的 `0.2.0-rc.7` 候选包已补齐文件，但[安全验收尚未通过](dsh-native/release-readiness.md)，不要从源码安装。
 保留现有可用安装及数据。不要为绕过此问题降级、切换提供方或迁移 profile。
 
 如已另行授权配置显式工具，可参阅下方 Python/uvx overlay 方案。

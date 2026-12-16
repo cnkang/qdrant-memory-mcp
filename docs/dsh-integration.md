@@ -11,10 +11,10 @@ every conversation.
 
 ## Supported DSH version
 
-Only DSH `0.3.0-rc.2`, the latest published 0.3.0 prerelease, is supported.
-A newer DSH version is supported only after it passes the real host contract
-tests. DSH 0.2.x (including `0.2.2-rc.5`) and earlier 0.3.0 prereleases are not
-supported. On those hosts the staged Bundle is rejected by DSH itself
+Only DSH `0.3.0-rc.2` is supported. The newer `0.3.0-rc.3` is not qualified.
+A passing compatibility probe may mean the host safely refused the Bundle,
+not that it can load it. On other versions, including DSH 0.2.x and earlier
+0.3.0 prereleases, the staged Bundle is rejected by DSH itself
 (`engines.dsh` is the exact version), and the overlay setup below stops before
 any change with "this setup supports DSH 0.3.0-rc.2 only; DSH was not launched".
 
@@ -27,6 +27,8 @@ Changing mirrors, installing the same tarball or preparing launcher
 `0.1.0-rc.15` cannot fix missing files. Avoid unpinned installs, `latest`
 and `next` until a new version is independently verified.
 
+The unpublished `0.2.0-rc.7` candidate restores the file but remains on
+[security hold](dsh-native/release-readiness.md). Do not install it from source.
 Keep working installations and their data in place. Do not downgrade, change
 providers or migrate a profile to work around this packaging issue.
 
