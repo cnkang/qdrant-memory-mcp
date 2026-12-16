@@ -10,6 +10,9 @@ __pycache__/
 .publisher/
 .runtime/
 .runtime-dist/
+.candidate-runtime/
+.candidate-runtime-dist/
+.candidate-env/
 .wheel-env/
 .sdist-env/
 .public-env/
