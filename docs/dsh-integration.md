@@ -111,11 +111,10 @@ file is removed after the check. A failed or invalid dump also blocks launch.
 PROFILE="${QDRANT_MEMORY_DSH_PROFILE:-$HOME/.qdrant-memory-dsh}"
 export QDRANT_MEMORY_DSH_PROFILE="$PROFILE"
 # Only the verified DSH host is supported; any other version stops here.
-DSH_FOUND="$(dsh --version 2>/dev/null)"
-{ [ "$DSH_FOUND" = 0.3.0-rc.3 ] || {
+if ! DSH_FOUND="$(dsh --version 2>/dev/null)" || [ "$DSH_FOUND" != 0.3.0-rc.3 ]; then
   echo "Unsupported DSH ${DSH_FOUND:-(dsh not found)}: this setup supports DSH 0.3.0-rc.3 only; DSH was not launched." >&2
   false
-}; } &&
+fi &&
 uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" init &&
 uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" doctor &&
 (
