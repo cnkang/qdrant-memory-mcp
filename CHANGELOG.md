@@ -37,10 +37,9 @@
   and manual full qualification, and fail-closed required distribution checks
   when scope evaluation fails. Add Linux Python 3.15 distribution coverage
   while preserving all current required check names and public package pins.
-- Add a development-only Runtime candidate integration lane for the next
-  Runtime line (0.8.0): it builds a reviewed Runtime wheel from
-  `runtime-candidate.json` and verifies `httpx2>=2.18.1,<3`, `mcp>=2.3,<3`
-  and the installed stdio protocol without changing the public Runtime pin.
+- Test reviewed Runtime candidates in disposable environments with SDK 2.x
+  and HTTPX2 (minimum and latest compatible versions). Preserve native Hermes
+  dependencies, public Runtime pins and the SDK 1.x/2.x distribution matrix.
 - Prepare the unpublished WorkBuddy Connector 0.2.7 candidate against
   public Runtime 0.7.3, public MCP 0.3.7 and launcher 0.1.0-rc.15. It
   embeds the merged Qdrant Memory Skill 0.4.9 snapshot at Skills commit

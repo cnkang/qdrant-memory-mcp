@@ -521,7 +521,17 @@ jobs:
           path: '*-results.xml'
           if-no-files-found: error
   candidate-runtime:
-    name: Runtime candidate integration (SDK 2.x)
+    name: Runtime candidate integration (SDK 2.x ${{ matrix.profile }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: minimum
+            sdk: 'mcp==2.3.0'
+            transport: 'httpx2==2.18.1'
+          - profile: latest
+            sdk: 'mcp>=2.3,<3'
+            transport: 'httpx2>=2.18.1,<3'
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -544,6 +554,9 @@ jobs:
           python scripts/verify_metadata.py
       - name: Exercise candidate Runtime through fresh installed distribution
         shell: bash
+        env:
+          SDK: ${{ matrix.sdk }}
+          TRANSPORT: ${{ matrix.transport }}
         run: |
           python -m venv .candidate-env
           # The published Runtime shares the candidate's version; require the local wheel explicitly.
@@ -553,30 +566,17 @@ jobs:
             echo "::error::Expected exactly one reviewed Runtime candidate wheel"
             exit 1
           fi
+          export DIST_TEST_MODERN_RUNTIME_WHEEL="$PWD/${candidate_wheels[0]}"
           .candidate-env/bin/python -m pip install "${candidate_wheels[0]}" dist/*.whl \
             'pytest==9.2.0' 'requests==2.34.2' 'PyYAML==6.0.3' 'ruamel.yaml==0.19.1' \
-            'jsonschema==4.26.0' 'mcp==2.3.0' 'packaging==26.3'
-          .candidate-env/bin/python - <<'PY'
-          import importlib.metadata as metadata
-          import json
-          from pathlib import Path
-
-          from packaging.requirements import Requirement
-          from packaging.version import Version
-
-          source = json.loads(Path("runtime-candidate.json").read_text(encoding="utf-8"))
-          assert metadata.version("hermes-plugin-qdrant-memory") == source["version"]
-          assert Version(metadata.version("httpx2")) >= Version("2.18.1")
-          assert metadata.version("mcp") == "2.3.0"
-          requirements = [Requirement(item) for item in metadata.distribution("hermes-plugin-qdrant-memory").requires]
-          assert not any(requirement.name == "httpx" and requirement.marker is None for requirement in requirements)
-          assert any(requirement.name == "httpx2" and requirement.marker is None and requirement.specifier.contains("2.18.1") for requirement in requirements)
-          assert any(requirement.name == "mcp" and ">=2.3" in str(requirement.specifier) for requirement in requirements)
-          PY
-          .candidate-env/bin/python -m pytest -q tests/test_protocol.py tests/test_distribution.py tests/test_runtime_source.py tests/test_candidate_runtime.py --junitxml=candidate-results.xml
+            'jsonschema==4.26.0' 'tests/dev/modern[modern]' "$SDK" "$TRANSPORT" 'packaging==26.3'
+          .candidate-env/bin/python -m pip check
+          .candidate-env/bin/python -m pytest -q tests/test_protocol.py tests/test_distribution.py \
+            tests/test_runtime_source.py tests/test_candidate_runtime.py tests/dev/test_modern_profile.py \
+            tests/dev/modern_acceptance.py --junitxml=candidate-results.xml
       - name: Reject skipped candidate acceptance
         run: |
-          python -c "import xml.etree.ElementTree as E; s=E.parse('candidate-results.xml').findall('.//testsuite'); assert sum(int(x.get('tests',0)) for x in s)>=20; assert sum(int(x.get('skipped',0)) for x in s)==0"
+          python -c "import xml.etree.ElementTree as E; s=E.parse('candidate-results.xml').findall('.//testsuite'); assert sum(int(x.get('tests',0)) for x in s)>=25; assert sum(int(x.get('skipped',0)) for x in s)==0"
 
   registry:
     runs-on: ubuntu-24.04
