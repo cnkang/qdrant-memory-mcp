@@ -39,10 +39,12 @@ def test_candidate_lane_is_disabled_for_pull_requests_and_runs_sdk2():
     )
     assert "python scripts/prepare_candidate_runtime.py" in candidate["run"]
     install = next(
-        step for step in steps if "pip install --find-links .candidate-runtime-dist" in step.get("run", "")
+        step for step in steps if 'pip install "${candidate_wheels[0]}"' in step.get("run", "")
     )
     assert "'mcp==2.3.0'" in install["run"]
     assert "httpx2" in install["run"]
+    assert "candidate_wheels=(.candidate-runtime-dist/hermes_plugin_qdrant_memory-*.whl)" in install["run"]
+    assert '"${#candidate_wheels[@]}" -ne 1' in install["run"]
 
 
 def test_candidate_script_rejects_foreign_sources_and_pr_events(monkeypatch, tmp_path):
