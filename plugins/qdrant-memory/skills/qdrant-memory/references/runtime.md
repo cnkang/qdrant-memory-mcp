@@ -8,7 +8,18 @@ versions do not provide the Runtime 0.5.0 Owner controls. This skill targets
 Runtime 0.7.3. Its `mcp` extra provides the standalone stdio server directly.
 The separately versioned metadata-only [MCP distribution](https://pypi.org/project/qdrant-memory-mcp/)
 is published at 0.3.7. The Runtime and MCP distribution versions are independent.
-The installer accepts an installed Runtime that is at least the requested version.
+Runtime 0.7.3 and MCP 0.3.7 support MCP Python SDK 1.x and 2.x. The
+unpublished Runtime candidate preserves Hermes Native and both standalone SDK
+majors. Only its optional modern stdio path needs a separate environment with
+`mcp>=2.3,<3` and `httpx2>=2.18.1,<3`. See [SDK and wire protocol](mcp.md#python-sdk-and-protocol-compatibility).
+Do not upgrade the Hermes host for it or install unpublished versions from PyPI.
+
+The Runtime installer needs Python 3.11+. Python 3.15 installer qualification
+does not cover Hermes Native, local ONNX embeddings or free-threaded 3.15t.
+The Runtime can resolve [affected HTTPX versions](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+through 0.29.0. Check the [release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)
+before rollout. A Skill update does not patch Runtime dependencies.
+Use only trusted endpoints; that precaution does not clear the advisory.
 
 Older CPU profiles may use FastEmbed 0.9.0. Runtime 0.5.5 and later use the
 0.9.1 pipeline with a different fingerprint. Keep the old environment, cache and
@@ -115,7 +126,8 @@ The original v0.1.0 release predates standalone interfaces. PyPI Runtime 0.2.0
 includes them. Version 0.2.1 fixes highly similar explicit adds without an LLM.
 Runtime 0.2.2 supports MCP Python SDK 1.x and 2.x (`mcp>=1.30,<3`).
 No prerelease selector is required. The four tools and stdio launch arguments
-are the same for both SDK majors.
+are the same for both SDK majors. This is the historical 0.2.2 compatibility
+baseline, not the optional modern stdio path.
 
 If your private environment specifically requires SDK 2.x, install both
 constraints together:
@@ -150,9 +162,10 @@ Use a parent directory controlled by your account. The installer rejects grantin
 macOS ACL entries and Windows write grants to other accounts before it creates
 or runs the environment. It does not change the parent directory's ACL.
 The installer installs an exact PyPI version with its official MCP SDK in a new
-venv, then verifies package version, imports and CLI. A matching existing environment
-is reused without an upgrade. An incomplete or different-version environment fails
-and is retained, with a suggestion to choose a new private environment.
+venv, then verifies package version, imports and CLI. By default it can reuse
+a verified newer release without downgrading it. A requirements lock requires
+the exact version; a source pin requires the exact revision. An incompatible
+or incomplete installation is retained, not overwritten.
 Choose a new path to retry rather than deleting another installation.
 Use a new private environment for an authorized Runtime upgrade. Back up the
 profile and destination, and retain the same scope. Reuse the collection only

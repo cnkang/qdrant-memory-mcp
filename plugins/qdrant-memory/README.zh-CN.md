@@ -19,7 +19,7 @@ Marketplace 展示名为 **Kang's plugins**，标识为 `cnkang`；安装选择�
 也适用于此插件。请仅使用隔离测试环境。
 插件通过公开 PyPI 安装精确锁定的 MCP 0.3.7 和 Runtime 0.7.3；安装不需要 Git 或源码构建。
 `release.json` 中不可变源码提交仅用于记录来源。插件候选版本为 0.1.4，固定使用
-MCP 0.3.7、Runtime 0.7.3 和 Skill 0.4.9（固定 Skills 提交 `4220a1b39bed505a824c3f6741afea88f5cc2451`）。没有新增记忆引擎；
+MCP 0.3.7、Runtime 0.7.3 和 Skill 0.4.10（未发布的 Skill 快照，固定 Skills 提交 `b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`）。没有新增记忆引擎；
 Hermes、DSH 和 WorkBuddy 按各自的版本及验收门禁独立发布。
 
 每次更新插件后，重新执行英文指南中固定的 `uv pip install` 命令，再重新连接。

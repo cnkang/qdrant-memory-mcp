@@ -4,7 +4,7 @@ description: Use when a task continues earlier work, depends on a past decision 
 license: MIT
 compatibility: Requires a configured Qdrant memory runtime and embedding service. Use scoped MCP tools or the qdrant-memory standalone CLI without Hermes. Existing Hermes tools and hermes qdrant-memory remain compatible. Install and configure the runtime separately.
 metadata:
-  version: "0.4.9"
+  version: "0.4.10"
 ---
 
 # Qdrant memory
@@ -68,10 +68,11 @@ prefix. Match the discovered schema and raw tool suffix. Never invent a tool or
 strip scope checks. Do not install, update to, or enable the published npm Bundle
 `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`: the tarball omits
 `native/index.js`, so all modes fail to load. Keep existing profiles intact.
-Only DSH `0.3.0-rc.2` is supported; on any other DSH version, including 0.2.x,
-do not set up or enable Qdrant Memory. For an authorized new explicit MCP setup,
-use the Python/uvx overlay in [DSH setup](references/dsh.md). It does not
-capture or prefetch turns.
+The DSH Bundle rc.7 candidate targets DSH `0.3.0-rc.3` only; do not
+set up or enable it on other versions, including 0.2.x and 0.3.0-rc.2. For an
+authorized new explicit MCP setup, confirm the current MCP installation guide matches
+your host before using the Python/uvx overlay in [DSH setup](references/dsh.md).
+The overlay does not capture or prefetch turns.
 
 ## Memory judgment
 
@@ -156,8 +157,8 @@ unchanged and stop before `hermes memory setup` or connecting to a collection.
 Do not request Qdrant credentials just to install the plugin. Ask separately
 before switching providers, connecting a destination or migrating data.
 
-For a new, empty destination, or after the user explicitly authorizes a
-provider switch, follow the Runtime installation guide. Enable the plugin with
+Follow the Runtime installation guide only after the user authorizes setup
+of a new, empty destination or a provider switch. Enable the plugin with
 `hermes plugins enable qdrant-memory`, then run the interactive
 `hermes memory setup` and select qdrant-memory only for the authorized target
 profile. If the plugin cannot be used for that profile, register this skill's

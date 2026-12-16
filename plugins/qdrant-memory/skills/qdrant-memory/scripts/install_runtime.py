@@ -545,20 +545,15 @@ def hermes_advisory() -> str:
             "Other agents can still use the skill, for example Codex, Claude Code,\n"
             "OpenCode or Pi."
         )
-    if state == "inactive":
+    if state in {"inactive", "disabled"}:
+        status = "disabled" if state == "disabled" else "not selected as its memory provider"
+        enable = 'enable it with "hermes plugins enable qdrant-memory", then ' if state == "disabled" else ""
         return (
             "Note: Hermes on this machine has the qdrant-memory plugin installed but\n"
-            "not selected as its memory provider. Run \"hermes memory setup\" and\n"
-            "select qdrant-memory, or register this skill's MCP server for the profile\n"
-            "instead. Other agents can still use the runtime."
-        )
-    if state == "disabled":
-        return (
-            "Note: Hermes on this machine has the qdrant-memory plugin installed but\n"
-            "disabled. Enable it for the native memory tools (\"hermes plugins enable\n"
-            "qdrant-memory\"). Then run \"hermes memory setup\" and select\n"
-            "qdrant-memory, or register this skill's MCP server for the profile\n"
-            "instead. Other agents can use the runtime either way."
+            f"{status}. Installation alone does not authorize configuration.\n"
+            "Keep the current provider unless the user authorizes a switch.\n"
+            f'For an authorized native setup, {enable}run "hermes memory setup".\n'
+            "Register an MCP server instead only if the user chooses that interface."
         )
     return (
         "Note: Hermes is present on this machine, but its qdrant-memory plugin is not\n"

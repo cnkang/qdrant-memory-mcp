@@ -28,21 +28,28 @@ separate from Hermes.
 
 ## Setup and verification
 
-Follow [runtime setup](runtime.md) to install the pinned PyPI MCP distribution
-or Runtime with its `mcp` extra, configure embeddings and initialize the private profile. Register
-the absolute executable/profile paths using [agent setup](agent-setup.md).
-Verify a connected server and discovery of all four tools, then perform an
-authorized search. A saved settings entry alone does not verify a connection.
+Follow [runtime setup](runtime.md) for an authorized installation. Check the
+selected profile read-only before connecting. Installing the Skill or Runtime
+does not authorize initialization, a provider switch, migration or connecting
+an existing collection. Register the absolute executable/profile paths using
+[agent setup](agent-setup.md) only for the authorized interface. Verify one
+connected server and all four tools, then perform an authorized search.
+A saved settings entry alone does not verify a connection.
 
-Check `hermes plugins list` before you register this server. If the native plugin is installed for Hermes, ask the user to enable it when needed
-(`hermes plugins enable qdrant-memory`). Then run `hermes memory setup` and select
-qdrant-memory as the memory provider. After that, do not register this
-server there. Inform the user that Hermes needs no further setup. Other agents
-can still use this server or the CLI. If the plugin cannot be used for that
-profile, register this server for that profile instead. If the plugin is not
-installed, recommend it for Hermes first (`hermes plugins install
-qdrant-memory`) and the same setup step. Register one MCP server for each
-profile. Duplicate registrations contend for one writer lease.
+## Python SDK and protocol compatibility
+
+Published Runtime 0.7.3 and MCP distribution 0.3.7 support MCP Python SDK 1.x
+and 2.x (`mcp>=1.30,<3`). The unpublished Runtime candidate retains this
+standalone path. Only the opt-in `qdrant_memory.modern_mcp` server requires
+a dedicated virtual environment with isolated Python (`-I`), `mcp>=2.3,<3`
+and `httpx2>=2.18.1,<3`. Do not install candidate dependencies into Hermes
+Native. Neither the bundled installer nor the published MCP package selects
+this entry point. The client and server negotiate the MCP wire protocol;
+a client in a different process need not use the server's Python SDK major.
+
+Prefer the native plugin for Hermes. Check `hermes plugins list` and follow
+[Hermes interface choice](../SKILL.md#hermes-interface-choice). Do not
+register a duplicate server: both interfaces would contend for one writer lease.
 
 The transport is local stdio. The backend advertises tools, with no resources
 or prompts, HTTP/SSE listener or remote authentication service. Export, migration,

@@ -8,11 +8,12 @@
 to load. A local checkout or successful launcher preparation does not verify
 the npm artifact. Do not downgrade or change an existing profile as a workaround.
 
-**Supported DSH version: `0.3.0-rc.2` only**, the latest published 0.3.0
-prerelease. A newer DSH version is supported only after the MCP repository's
-real host contract tests pass on it. DSH 0.2.x (including `0.2.2-rc.5`) and
-earlier 0.3.0 prereleases are not supported. Check `dsh --version` before any
-setup. On another version, do not set up or enable Qdrant Memory and do not
+**DSH Bundle rc.7 candidate target: DSH `0.3.0-rc.3` only.** This does
+not make a published npm Bundle installable. New versions require passing real
+host contract tests in the MCP repository. DSH 0.2.x and earlier 0.3.0
+prereleases, including `0.3.0-rc.2`, are not supported by the rc.7 candidate.
+Check `dsh --version` and confirm the current installation guide agrees before
+any setup. On another version, do not set up or enable Qdrant Memory and do not
 work around the check: DSH rejects the staged Bundle ("is incompatible with
 dsh"), and the overlay setup stops with "DSH was not launched". An
 exact-version exemption (`dsh plugin allow-version`) is a user's explicit risk
@@ -22,13 +23,14 @@ For a separately authorized explicit MCP setup in a dedicated profile, use
 the **Python/uvx overlay** with DSH's official `@deepseek-ai/dsh-mcp-client`.
 Follow only the overlay section of the [English installation guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-integration.md#alternative-pythonuvx-overlay)
 or [中文说明](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-integration.zh-CN.md#备选pythonuvx-overlay).
-This route requires DSH `0.3.0-rc.2` and does not load the Bundle, capture
-turns or prefetch memory.
+For DSH `0.3.0-rc.3`, use this route only once the current installation guide
+explicitly supports that exact version. The overlay does not load the Bundle,
+capture turns or prefetch memory.
 Loading this Skill does not authorize installing software or modifying a profile.
 
 ## Native lifecycle adapter status (source preview only)
 
-The source candidate pins exactly DSH `0.3.0-rc.2` and its Node.js floor; read
+The source candidate pins exactly DSH `0.3.0-rc.3` and its Node.js floor; read
 the current pins from the [MCP guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-integration.md#native-lifecycle-adapter-unreleased-preview)
 instead of assuming a version. A passing source check does not make any npm
 Bundle installable.
