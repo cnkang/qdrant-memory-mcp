@@ -61,6 +61,7 @@ def test_candidate_script_rejects_foreign_sources_and_pr_events(monkeypatch, tmp
 def test_candidate_script_builds_the_pinned_wheel(monkeypatch, tmp_path):
     """The candidate builder clones the reviewed commit and accepts one pinned wheel."""
     module = load_script("prepare_candidate_runtime")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
     source = json.loads((ROOT / "runtime-candidate.json").read_text(encoding="utf-8"))
     (tmp_path / "runtime-candidate.json").write_text(json.dumps(source), encoding="utf-8")
     commands = []
