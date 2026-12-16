@@ -11,7 +11,13 @@ until the native client actually adopts the facts; no unsupported native writes.
 
 Marketplace: **Kang's plugins** (`cnkang`). Plugin: **Qdrant Memory for Codex**.
 
-Requirements: Codex with portable plugins, Node 20+, uv and Python 3.11+.
+**Unpublished candidate.** Runtime 0.7.3 still requires `httpx`. The
+[security release blocker](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)
+also applies to this plugin. Use isolated test profiles only.
+
+Requirements: Codex with portable plugins, Node 20+, uv and Python 3.11
+for the setup below. The pinned requirements include local CPU embeddings:
+Python 3.15 cannot install them until compatible ONNX Runtime wheels exist.
 The plugin candidate is 0.1.4; it pins MCP distribution 0.3.7, Runtime 0.7.3 and Skill 0.4.9 as separate components. MCP 0.3.7 and Runtime 0.7.3 are public PyPI releases. Skill 0.4.9 is pinned at immutable Skills commit `4220a1b39bed505a824c3f6741afea88f5cc2451`.
 `requirements.txt` installs the exact public MCP and Runtime distributions.
 `release.json` records immutable source commits as provenance; installing this

@@ -12,13 +12,17 @@ HANDOFF_PENDING，不能将文件生成成功当作原生接管成功。
 Marketplace 展示名为 **Kang's plugins**，标识为 `cnkang`；安装选择器为
 `qdrant-memory@cnkang`。
 其中 `test_evidence` 路径相对于插件 ZIP 根目录（`VERIFICATION.md`）。
-采用可移植 Agent Plugins 格式、Node 20+ stdio 启动层和已有 Python 3.11+ Runtime。
+采用可移植 Agent Plugins 格式和 Node 20+ stdio 启动层。英文指南的安装示例使用 Python 3.11。
+固定依赖包含本地 CPU 嵌入；Python 3.15 仍缺少兼容的 ONNX Runtime wheel。
+**候选版尚未发布。** Runtime 0.7.3 依赖 `httpx`，
+[安全发布阻塞](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)
+也适用于此插件。请仅使用隔离测试环境。
 插件通过公开 PyPI 安装精确锁定的 MCP 0.3.7 和 Runtime 0.7.3；安装不需要 Git 或源码构建。
 `release.json` 中不可变源码提交仅用于记录来源。插件候选版本为 0.1.4，固定使用
 MCP 0.3.7、Runtime 0.7.3 和 Skill 0.4.9（固定 Skills 提交 `4220a1b39bed505a824c3f6741afea88f5cc2451`）。没有新增记忆引擎；
 Hermes、DSH 和 WorkBuddy 按各自的版本及验收门禁独立发布。
 
-每次更新插件后，重新执行下方固定的 `uv pip install` 命令，再重新连接。
+每次更新插件后，重新执行英文指南中固定的 `uv pip install` 命令，再重新连接。
 启动器会核对已安装的 MCP distribution 版本是否与 `release.json` 一致；版本过期时会停止，
 并且不会在启动时联网安装或升级依赖。
 

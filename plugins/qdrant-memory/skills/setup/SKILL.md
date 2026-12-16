@@ -11,8 +11,10 @@ external services or migrating existing native memories.
 
 1. Check `codex --version`, `codex plugin --help`, `node --version`, `uv --version`
    and the pinned `release.json` in this plugin. Use Node 20+ for the thin stdio
-   launcher and Python 3.11+ for the sole existing memory Runtime. The plugin does
-   not implement another memory engine. Never extract Codex credentials.
+   launcher and select Python 3.11 for the pinned Runtime environment. The
+   requirements include the local CPU extra, which lacks an ONNX Runtime wheel
+   for Python 3.15. The plugin does not implement another memory engine.
+   Never extract Codex credentials.
 2. Inspect the intended profile, existing collection/ledger, current Hermes/other
    agent destinations, and effective native-memory settings. Use the Runtime's
    `qdrant-memory --home PROFILE codex --codex-home CANONICAL_HOME inspect`
