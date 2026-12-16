@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -86,6 +87,8 @@ def classify(profile: str, files: list[str]) -> bool:
 
 
 def _git_files(repo: Path, base: str, head: str) -> list[str]:
+    if any(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", sha) is None for sha in (base, head)):
+        raise ValueError("base and head must be full lowercase Git object IDs")
     result = subprocess.run(
         [
             "git",
@@ -95,6 +98,7 @@ def _git_files(repo: Path, base: str, head: str) -> list[str]:
             "--name-only",
             "--no-renames",
             f"{base}...{head}",
+            "--",
         ],
         check=True,
         capture_output=True,
