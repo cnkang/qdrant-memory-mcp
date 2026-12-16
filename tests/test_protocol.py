@@ -334,3 +334,42 @@ def test_failed_write_recovers_through_mcp_after_restart(sandbox):
     # Never rewrite ledger rows or invoke private Runtime methods in acceptance.
     cli("retry")
     asyncio.run(run(False))
+
+
+def test_modern_sdk2_protocol_over_stdio(sandbox):
+    """Exercise the modern 2026-07-28 protocol path through the installed launcher."""
+    profile, _, _, env, script, _, _ = sandbox
+
+    async def check():
+        """Discover tools and round-trip a memory through the modern SDK client."""
+        from mcp import Client
+
+        parameters = StdioServerParameters(
+            command=script[0],
+            args=[*script[1:], "--home", str(profile), "mcp"],
+            env=env,
+            cwd=str(profile.parent),
+        )
+        async with Client(parameters, mode="2026-07-28") as client:
+            assert client.protocol_version == "2026-07-28"
+            tools = await client.list_tools()
+            assert {tool.name for tool in tools.tools} == {
+                "qdrant_memory_search",
+                "qdrant_memory_add",
+                "qdrant_memory_update",
+                "qdrant_memory_delete",
+            }
+            added = await client.call_tool(
+                "qdrant_memory_add", {"text": "modern protocol distribution fact"}
+            )
+            assert added.model_dump(by_alias=True)["isError"] is False
+            memory_id = json.loads(added.content[0].text)["id"]
+            found = await client.call_tool(
+                "qdrant_memory_search", {"query": "modern protocol distribution fact"}
+            )
+            assert found.model_dump(by_alias=True)["isError"] is False
+            assert memory_id in {
+                row["id"] for row in json.loads(found.content[0].text)["memories"]
+            }
+
+    asyncio.run(check())
