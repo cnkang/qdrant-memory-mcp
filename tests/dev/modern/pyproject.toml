@@ -1,5 +1,4 @@
-# Development-only dependency overlay. Never resolve the same-version
-# Runtime from PyPI here: the caller supplies the reviewed wheel directly.
+# Development-only dependency overlay. Never resolve the Runtime dynamically here: the caller supplies the verified public wheel directly.
 [build-system]
 requires = ["setuptools>=77,<85"]
 build-backend = "setuptools.build_meta"

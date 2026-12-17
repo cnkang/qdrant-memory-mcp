@@ -18,7 +18,7 @@ version from PyPI; PR candidates do not need to exist on PyPI.
 Distribution CI does not select `tests/test_native_pi_handoff.py`.
 The test needs a Hermes host checkout and a Pi workspace.
 The `owner-lifecycle` job supplies both inputs.
-That job checks out Runtime `cc5cac025f5d18afb5c698b2b5db444e30fc240e`, the public 0.7.1 release source, which provides `remote-call` and `remote-event`.
+That job checks out Runtime `144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`, the public 0.8.0 release source, which provides `remote-call` and `remote-event`.
 Both jobs reject skipped tests.
 
 - Distribution CI builds metadata-only artifacts.
@@ -26,16 +26,12 @@ Both jobs reject skipped tests.
   Tests cover Python 3.11, 3.14 and Linux Python 3.15 with MCP Python SDK 1.x and 2.x.
   Publication also tests both SDK versions against wheel and sdist installations with the public Runtime release.
   The protected branch requires all 12 operating system, Python, and SDK combinations.
-- On pushes to `main` and manual dispatch, the `Runtime candidate integration`
-  jobs build the pinned commit in `runtime-candidate.json`. Pull requests never
-  build that external source. Each job installs the reviewed local wheel by
-  explicit path and verifies its SHA-256, since PyPI can carry the same version.
-  The private profile tests the minimum pair (`httpx2==2.18.1`, `mcp==2.3.0`)
-  and latest compatible pair (`httpx2>=2.18.1,<3`, `mcp>=2.3,<3`) separately.
-  The modern stdio suite uses `python -I -m qdrant_memory.modern_mcp` with a
-  disposable home. It covers protocol negotiation, scoped CRUD, restart,
-  stdout and write recovery. Native Runtime metadata must retain HTTPX and
-  SDK 1.x/2.x support. This is not a release or a security-scan exemption.
+- The `Public isolated MCP integration` jobs replace the source candidate
+  lane. They install the hash-verified public Runtime wheel and test the
+  minimum and latest compatible SDK/HTTPX2 pairs in separate environments.
+  The modern suite uses `python -I -m qdrant_memory.modern_mcp` with a
+  disposable home and tests negotiation, scopes, CRUD, restart, stdout and
+  recovery. The default entry point and its SDK 1.x/2.x matrix are unchanged.
 - The managed launcher keeps its published Runtime 0.7.3 locks, wheel hashes and
   `integrations/managed/tools.json` unchanged. Runtime `main` has a schema
   description difference in the search tool added after 0.7.3, so the candidate
@@ -43,6 +39,9 @@ Both jobs reject skipped tests.
   resynchronised. Do that and regenerate immutable Runtime locks only when the
   next Runtime release is published; do not alter launcher `0.1.0-rc.15`
   metadata in place.
+- Managed bridge tests use the launcher’s own hash-locked Runtime in a separate
+  environment. They still require exact tool catalogue parity and exercise CRUD,
+  scope, writer protection, restart and stdout with the actual Node bridge.
 - Cross-harness integration runs the official DSH client with a temporary profile.
   It installs the packed Bundle through the real `dsh plugin` command.
   It runs the exact public `npx` launcher commands on Linux, macOS, and Windows.
@@ -137,8 +136,8 @@ They verify a ZIP roundtrip and reject a malformed ZIP64 archive within a fixed 
 These npm dependencies serve development tests only.
 Python artifacts and the configuration-only Bundle do not include them.
 
-The Runtime dependency uses the exact version `0.7.1`.
-For a Runtime update, also update compatibility expectations and the preparation fixture.
+The distribution uses Runtime `0.8.0` from public PyPI.
+For a Runtime update, also verify the released wheel and sdist provenance and update the hash locks.
 A dependency-only PR cannot bypass distribution metadata and protocol checks.
 This repository scans distribution scripts and workflows.
 The upstream Runtime repository scans Runtime business code.

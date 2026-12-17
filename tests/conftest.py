@@ -23,9 +23,13 @@ def sandbox(tmp_path):
         """Serve deterministic vectors and controlled failures over local HTTP."""
 
         failures = 0
+        request_headers = []
 
         def do_POST(self):
             """Return aligned vectors or an injected retryable embedding failure."""
+            type(self).request_headers.append((
+                self.headers.get("User-Agent"), self.headers.get("Accept-Encoding")
+            ))
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             if (
                 any(text.startswith("doc:recover-fixture") for text in body["input"])
@@ -92,8 +96,9 @@ def sandbox(tmp_path):
     )
     # Resolve the installed console script through sysconfig: on Windows the
     # scripts live in a Scripts/ subdirectory, unlike POSIX prefixes.
+    program = "qdrant-memory" if os.environ.get("DIST_TEST_MANAGED_RUNTIME") else "qdrant-memory-mcp"
     script = Path(sysconfig.get_path("scripts")) / (
-        "qdrant-memory-mcp.exe" if sys.platform == "win32" else "qdrant-memory-mcp"
+        program + ".exe" if sys.platform == "win32" else program
     )
     launch = [str(script)]
     runtime_wheels = os.environ.get("DIST_TEST_UVX_RUNTIME_WHEELS")

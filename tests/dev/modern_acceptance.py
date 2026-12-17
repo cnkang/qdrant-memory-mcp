@@ -1,10 +1,11 @@
-"""Explicit candidate-only acceptance; see modern/README.md for the isolated install."""
+"""Exercise isolated stdio from the exact hash-verified public Runtime wheel."""
 
 import asyncio
 import hashlib
 import importlib.metadata
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,26 +20,28 @@ from test_protocol import test_stdout_is_jsonrpc_only as exercise_stdout
 
 
 @pytest.fixture(scope="session", autouse=True)
-def require_candidate():
-    """Do not silently test the same-version release or an external uvx environment."""
+def require_public_runtime():
+    """Do not substitute a same-version source build or an external uvx environment."""
     assert sys.prefix != sys.base_prefix
     assert not os.getenv("DIST_TEST_UVX") and not os.getenv(
         "DIST_TEST_UVX_RUNTIME_WHEELS"
     )
     importlib.metadata.distribution("qdrant-memory-mcp-profile-fixture")
+    source = json.loads((Path(__file__).resolve().parents[2] / "runtime-source.json").read_text(encoding="utf-8"))
     wheel = Path(os.environ["DIST_TEST_MODERN_RUNTIME_WHEEL"])
     runtime = importlib.metadata.distribution("hermes-plugin-qdrant-memory")
+    assert runtime.version == source["version"]
     requirements = [Requirement(item) for item in runtime.requires]
     assert Requirement("httpx>=0.28,<1") in requirements
     assert Requirement('mcp>=1.30,<3; extra == "mcp"') in requirements
     assert not any(r.name == "httpx2" and r.marker is None for r in requirements)
     origin = json.loads(runtime.read_text("direct_url.json") or "{}")
     assert origin.get("url", "").startswith("file:"), (
-        "Install the candidate wheel directly"
+        "Install the verified public wheel directly"
     )
     with wheel.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    assert origin["archive_info"]["hashes"]["sha256"] == digest
+    assert origin["archive_info"]["hashes"]["sha256"] == digest == source["wheel_sha256"]
     assert "qdrant_memory/modern_mcp.py" in {str(path) for path in runtime.files or []}
 
 
@@ -64,7 +67,8 @@ def test_modern_failed_write_and_operator_retry(modern):
 
 def test_modern_sdk2_protocol_over_stdio(modern):
     """Exercise the modern 2026-07-28 protocol path through the installed launcher."""
-    profile, _, _, env, script, _, _ = modern
+    profile, _, _, env, script, _, embeddings = modern
+    embeddings.request_headers.clear()
 
     async def check():
         """Discover tools and round-trip a memory through the modern SDK client."""
@@ -72,7 +76,7 @@ def test_modern_sdk2_protocol_over_stdio(modern):
 
         parameters = StdioServerParameters(
             command=script[0],
-            args=[*script[1:], "--home", str(profile), "mcp"],
+            args=[*script[1:], "--home", str(profile)],
             env=env,
             cwd=str(profile.parent),
         )
@@ -99,3 +103,21 @@ def test_modern_sdk2_protocol_over_stdio(modern):
             }
 
     asyncio.run(check())
+
+    assert embeddings.request_headers
+    assert all(
+        agent and agent.startswith("python-httpx2/") and encoding == "identity"
+        for agent, encoding in embeddings.request_headers
+    )
+
+
+def test_missing_isolation_fails_before_touching_profile(tmp_path):
+    """Unisolated launch reports an error without opening or creating a profile."""
+    profile = tmp_path / "must-not-create"
+    result = subprocess.run(
+        [sys.executable, "-m", "qdrant_memory.modern_mcp", "--home", str(profile)],
+        cwd=tmp_path, capture_output=True, text=True, timeout=15,
+    )
+    assert result.returncode == 2
+    assert "dedicated virtual environment's Python and -I" in result.stderr
+    assert not result.stdout and not profile.exists()

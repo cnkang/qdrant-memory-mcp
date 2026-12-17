@@ -34,7 +34,7 @@ repository.
 | `dsh-next.yml` | weekly, selected paths, dispatch | `GITHUB_TOKEN` (`contents: read`) | Tier 3 |
 | `codex-plugin-cloud.yml` | dispatch | environment | Tier 3 |
 | `publish.yml` | tag `v*`, dispatch | build: OIDC and attestations (no environment); PyPI/Registry: OIDC behind protected environments | Tier 4 |
-| `workbuddy-release.yml` | tag, dispatch | `contents: write` in attach job (no environment) | Tier 4 |
+| `workbuddy-release.yml` | tag `workbuddy-v*`, dispatch | `contents: write` in attach job (no environment) | Tier 4 |
 | `dsh-bundle-release.yml` | tag, dispatch | `contents: write` in attach job (no environment) | Tier 4 |
 | `scorecard.yml` | push `main`, weekly, dispatch on `main` | read-only `GITHUB_TOKEN`; OIDC `id-token: write` | Tier 3 |
 
@@ -47,8 +47,9 @@ whose head repository differs from this one. No workflow uses
 
 **Release workflows.** `publish.yml`, `workbuddy-release.yml` and
 `dsh-bundle-release.yml` also support `workflow_dispatch`. Their build jobs
-require a matching release tag (`refs/tags/v*` or
-`refs/tags/dsh-bundle-v*`), so dispatching from a branch skips the build and
+require a matching release tag (`refs/tags/v*`, `refs/tags/workbuddy-v*` or
+`refs/tags/dsh-bundle-v*`). WorkBuddy automatic runs use only `workbuddy-v*`;
+a manual run on a historical `v*` release remains supported. Dispatching from a branch skips the build and
 its dependent privileged jobs. None declares a `pull_request` trigger. The
 `publish.yml` build job requests `id-token: write` and `attestations: write`
 without an environment; it needs these permissions only to attest newly built

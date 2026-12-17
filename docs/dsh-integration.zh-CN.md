@@ -34,7 +34,7 @@ launcher `0.1.0-rc.15` 都无法补齐文件。新版本通过独立验证前，
 `auto_recall.enabled` 和 `memory_injection.enabled`。
 
 候选源码仅针对 `@deepseek-ai/dsh@0.3.0-rc.3`（精确版本），要求 Runtime 0.6.2 或更高版本提供失败操作的 receipt 级恢复。Runtime 0.7.3 已公开发布到 PyPI，但原生适配器包仍为 private，真实模型和 GUI 验收也未完成。此处仅验证该 0.3 预览版源码，不代表公开发行包已支持。修正后的公开 Bundle 必须另行授权并使用新版本号。
-上方已发布的 Bundle 无法加载。下方 Python/uvx overlay 使用已发布的 MCP 0.3.7。
+上方 rc.6 Bundle 无法加载。下方 Python/uvx overlay 与 npm Bundle 独立。
 原生包尚未发布，也没有真实模型或 GUI 验收结论。详见
 [原生设计与支持状态](dsh-native/design.md)。配置、回退和验证边界见
 [英文设置指南](../integrations/dsh/native/README.md)、
@@ -43,10 +43,10 @@ launcher `0.1.0-rc.15` 都无法补齐文件。新版本通过独立验证前，
 
 ## 备选：Python/uvx overlay
 
-当前公开版 qdrant-memory-mcp==0.3.7 固定依赖 Runtime 0.7.3。请使用已发布的
-`qdrant-memory-mcp-0.3.7.cordis.yml` overlay。已有安装可以继续使用匹配的
-0.3.6 包和 overlay。详见 [PyPI](https://pypi.org/project/qdrant-memory-mcp/0.3.7/)。
-在此之前，请使用[已发布的 0.3.5 指南](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.5/docs/dsh-integration.zh-CN.md)。
+下文示例面向 qdrant-memory-mcp==0.4.0 和 Runtime 0.8.0。待 0.4.0 在
+[PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) 公开后再用
+`qdrant-memory-mcp-0.4.0.cordis.yml`。此前按[已发布的 0.3.7 指南](https://github.com/cnkang/qdrant-memory-mcp/blob/5e76ed098ed99b2e5206c413b65c61e57a792653/docs/dsh-integration.zh-CN.md)
+使用 `qdrant-memory-mcp==0.3.7` 与 `qdrant-memory-mcp-0.3.7.cordis.yml`。
 此 overlay 路径无需检出源码。
 
 如果按 0.3.4 指南安装，请将 shell 或 PowerShell 命令中的 overlay 下载地址替换为
@@ -66,7 +66,7 @@ launcher `0.1.0-rc.15` 都无法补齐文件。新版本通过独立验证前，
 shell 文件操作和 Runtime 使用同一目录。
 
 为保留旧版本或自定义 patch，本指南使用带版本号的路径
-`$PROFILE/qdrant-memory-mcp-0.3.7.cordis.yml`。已有
+`$PROFILE/qdrant-memory-mcp-0.4.0.cordis.yml`。已有
 `qdrant-memory.cordis.yml` 会保持不变。请检查旧文件，并把需要保留的本地修改
 移植到新文件；不要改变 `QDRANT_MEMORY_DSH_PROFILE`。启动前校验器会确认
 `--home` 与所选 profile 一致。
@@ -90,18 +90,18 @@ if ! DSH_FOUND="$(dsh --version 2>/dev/null)" || [ "$DSH_FOUND" != 0.3.0-rc.3 ];
   echo "Unsupported DSH ${DSH_FOUND:-(dsh not found)}: this setup supports DSH 0.3.0-rc.3 only; DSH was not launched." >&2
   false
 fi &&
-uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" init &&
-uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" doctor &&
+uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp --home "$PROFILE" init &&
+uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp --home "$PROFILE" doctor &&
 (
   mkdir -p "$PROFILE"
-  PATCH="$PROFILE/qdrant-memory-mcp-0.3.7.cordis.yml"
+  PATCH="$PROFILE/qdrant-memory-mcp-0.4.0.cordis.yml"
   if [ ! -e "$PATCH" ]; then
     TMP="$(mktemp "${PATCH}.XXXXXX")"
     # Bash 可能在失败分支执行前退出（例如 Ctrl-C），因此任何退出路径都要
     # 保证残留的半下载文件不留在 profile 目录里。
     trap 'rm -f "$TMP"' EXIT INT
     if curl -fsSL -o "$TMP" \
-      https://raw.githubusercontent.com/cnkang/qdrant-memory-mcp/main/integrations/dsh/qdrant-memory-mcp-0.3.7.cordis.yml; then
+      https://raw.githubusercontent.com/cnkang/qdrant-memory-mcp/main/integrations/dsh/qdrant-memory-mcp-0.4.0.cordis.yml; then
       mv "$TMP" "$PATCH"
       trap - EXIT INT
     else
@@ -113,7 +113,7 @@ uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "$PROFILE" doctor &
   # 仅解析 YAML 节点，不执行 !!js 表达式。
   COMPOSED="$(mktemp)"
   if dsh web --dump-config > "$COMPOSED"; then
-    if uv run --no-project --with PyYAML==6.0.3 python -I - "$PATCH" qdrant-memory-mcp==0.3.7 "$PROFILE" "$COMPOSED" <<'PY'
+    if uv run --no-project --with PyYAML==6.0.3 python -I - "$PATCH" qdrant-memory-mcp==0.4.0 "$PROFILE" "$COMPOSED" <<'PY'
 import sys
 import yaml
 from pathlib import Path
@@ -224,7 +224,7 @@ try:
         assert home.tag == 'tag:yaml.org,2002:str'
         assert Path(home.value).expanduser().resolve() == Path(sys.argv[3]).expanduser().resolve(), 'Profile mismatch'
 except (AssertionError, KeyError, AttributeError, OSError, yaml.YAMLError):
-    sys.exit('Invalid patch: require one unambiguous memory server, qdrant-memory-mcp==0.3.7 and the prepared profile; DSH was not launched.')
+    sys.exit('Invalid patch: require one unambiguous memory server, qdrant-memory-mcp==0.4.0 and the prepared profile; DSH was not launched.')
 PY
     then
       rm -f "$COMPOSED"
@@ -257,17 +257,17 @@ if ($LASTEXITCODE -ne 0 -or $DshFound -ne '0.3.0-rc.3') {
 }
 $MemoryProfile = if ($env:QDRANT_MEMORY_DSH_PROFILE) { $env:QDRANT_MEMORY_DSH_PROFILE } else { Join-Path $HOME ".qdrant-memory-dsh" }
 $env:QDRANT_MEMORY_DSH_PROFILE = $MemoryProfile
-uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home $MemoryProfile init
+uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp --home $MemoryProfile init
 if ($LASTEXITCODE -ne 0) { throw "Runtime init failed; DSH was not launched." }
-uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home $MemoryProfile doctor
+uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp --home $MemoryProfile doctor
 if ($LASTEXITCODE -ne 0) { throw "Runtime doctor failed; DSH was not launched." }
 $PatchDir = $MemoryProfile
-$Patch = Join-Path $PatchDir "qdrant-memory-mcp-0.3.7.cordis.yml"
+$Patch = Join-Path $PatchDir "qdrant-memory-mcp-0.4.0.cordis.yml"
 New-Item -ItemType Directory -Force -Path $PatchDir | Out-Null
 if (-not (Test-Path $Patch)) {
   $Draft = "$Patch.download"
   try {
-    Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/cnkang/qdrant-memory-mcp/main/integrations/dsh/qdrant-memory-mcp-0.3.7.cordis.yml" -OutFile $Draft -ErrorAction Stop
+    Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/cnkang/qdrant-memory-mcp/main/integrations/dsh/qdrant-memory-mcp-0.4.0.cordis.yml" -OutFile $Draft -ErrorAction Stop
     Move-Item $Draft $Patch
   } catch {
     # 默认错误偏好下 Write-Error 不会中断脚本；改为 throw，避免继续执行
@@ -389,7 +389,7 @@ try:
         assert home.tag == 'tag:yaml.org,2002:str'
         assert Path(home.value).expanduser().resolve() == Path(sys.argv[3]).expanduser().resolve(), 'Profile mismatch'
 except (AssertionError, KeyError, AttributeError, OSError, yaml.YAMLError):
-    sys.exit('Invalid patch: require one unambiguous memory server, qdrant-memory-mcp==0.3.7 and the prepared profile; DSH was not launched.')
+    sys.exit('Invalid patch: require one unambiguous memory server, qdrant-memory-mcp==0.4.0 and the prepared profile; DSH was not launched.')
 '@
 $Composed = [IO.Path]::GetTempFileName()
 try {
@@ -403,7 +403,7 @@ try {
   }
   if ($LASTEXITCODE -ne 0) { throw "Profile config dump failed; DSH was not launched." }
   [IO.File]::WriteAllText($Composed, ($Dump -join "`n"))
-  $ValidatePatch | uv run --no-project --with PyYAML==6.0.3 python -I - $Patch qdrant-memory-mcp==0.3.7 $MemoryProfile $Composed
+  $ValidatePatch | uv run --no-project --with PyYAML==6.0.3 python -I - $Patch qdrant-memory-mcp==0.4.0 $MemoryProfile $Composed
   if ($LASTEXITCODE -ne 0) { throw "Patch/profile validation failed; DSH was not launched." }
 } finally {
   Remove-Item -Force $Composed -ErrorAction SilentlyContinue
@@ -411,7 +411,7 @@ try {
 dsh web --patch $Patch
 ```
 
-带版本号的 overlay 文件与 `0.3.7` 包版本一致。请把文件放在包环境之外，并在每次
+带版本号的 overlay 文件与 `0.4.0` 包版本一致。请把文件放在包环境之外，并在每次
 启动 DSH 时把其本地路径传给 `--patch`。
 
 Windows 请使用对应的绝对路径。启动 DSH 前可用环境变量

@@ -23,7 +23,7 @@ def test_modern_profile_is_private_and_dependency_only():
     ]
 
 
-def test_public_install_does_not_advertise_the_unreleased_profile():
+def test_optional_modern_profile_is_not_a_default_dependency():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
         "project"
     ]

@@ -234,6 +234,37 @@ def test_similar_explicit_facts_survive_sdk_calls_and_restart(sandbox):
     } == ids
 
 
+def test_replayed_add_does_not_restore_corrected_memory(sandbox):
+    """The installed server preserves an explicit correction across a late repeat."""
+    profile, _, _, env, script, cli, _ = sandbox
+    params = StdioServerParameters(
+        command=script[0], args=[*script[1:], "--home", str(profile), "mcp"], env=env
+    )
+
+    async def write_and_correct():
+        async with stdio_client(params) as streams:
+            async with ClientSession(*streams) as session:
+                await session.initialize()
+                changed = await session.call_tool(
+                    "qdrant_memory_update", {"id": memory_id, "text": corrected}
+                )
+                assert not changed.model_dump(by_alias=True)["isError"]
+                repeated = await session.call_tool("qdrant_memory_add", {"text": original})
+                assert repeated.model_dump(by_alias=True)["isError"]
+                assert json.loads(repeated.content[0].text) == {
+                    "error": {"type": "OccupiedAddError", "retryable": False},
+                }
+
+    original = "Project Alder's review day is Tuesday."
+    corrected = "Project Alder's review day is Thursday."
+    memory_id = cli("add", "--text", original)["id"]
+    asyncio.run(write_and_correct())
+    memories = cli("search", "--query", "Project Alder's review day")["memories"]
+    assert [(row["id"], row["text"]) for row in memories] == [
+        (memory_id, corrected),
+    ]
+
+
 def test_stdout_is_jsonrpc_only(sandbox):
     """Require stdout to contain only the expected JSON-RPC responses."""
     profile, _, _, env, script, _, _ = sandbox

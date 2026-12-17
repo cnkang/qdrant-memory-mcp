@@ -3,12 +3,14 @@
 **One Memory. Multiple Agents. No Lock-in.**
 
 Codex 与其他非 Hermes Agent 的默认入口是公开稳定的 stdio MCP。
-从[快速开始](docs/quickstart.zh-CN.md)开始：`qdrant-memory-mcp==0.3.7`
-固定依赖 Runtime 0.7.3，并提供四个显式记忆工具。Hermes 用户请使用
+从[快速开始](docs/quickstart.zh-CN.md)开始。此源码准备的 `qdrant-memory-mcp==0.4.0`
+固定依赖 Runtime 0.8.0，并提供四个显式记忆工具。Hermes 用户请使用
 [Hermes 原生 Plugin Catalog 安装指南](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md)。
 
-MCP 0.3.7 已发布到 PyPI 和 MCP Registry。客户端应使用精确参数前缀
-`["--from", "qdrant-memory-mcp==0.3.7", "qdrant-memory-mcp"]`。
+请在 PyPI 和 MCP Registry 上确认 0.4.0 已公开；此前使用
+[已发布的 0.3.7 指南](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.7/README.zh-CN.md)。
+0.4.0 客户端使用精确参数前缀
+`["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp"]`。
 
 面向 AI Agent 的持久化、可移植、权限感知记忆，以 MCP 适配层分发 Qdrant Memory Runtime。
 
@@ -16,16 +18,13 @@ MCP 0.3.7 已发布到 PyPI 和 MCP Registry。客户端应使用精确参数前
 
 ## One Memory, Multiple Agents — 可选启用的共享 owner
 
-本分发新增显式启用的单 owner 共享服务和 stdio 桥接，需安装 Runtime 0.7.3。见[共享接入指南](integrations/shared/README.md)。私有默认配置与 DSH/WorkBuddy 托管配置不变；Hermes Native Provider 自动共享提取尚未实现。
-
-当前公开 MCP 版本为 `qdrant-memory-mcp==0.3.7`，固定依赖公开 Runtime 0.7.3。
-安装前请在 PyPI 和 MCP Registry 确认精确版本。
+Runtime 提供显式启用的单 owner 共享服务和 stdio 桥接。见[共享接入指南](integrations/shared/README.md)。私有默认配置与 DSH/WorkBuddy 托管配置不变；Hermes Native Provider 自动共享提取尚未实现。
 
 ## 已发布路径与验收范围
 
 | 路径 | 已发布产物与固定依赖 | 当前状态与验收边界 |
 |---|---|---|
-| [稳定 stdio MCP](docs/quickstart.zh-CN.md) | PyPI `qdrant-memory-mcp==0.3.7`，Runtime 0.7.3 | 已发布到 PyPI 和 MCP Registry；发布验收使用隔离 profile 和确定性 embedding fixture，不代表所有真实模型/Provider 组合均已验收 |
+| [稳定 stdio MCP](docs/quickstart.zh-CN.md) | PyPI `qdrant-memory-mcp==0.4.0`，Runtime 0.8.0 | 0.4.0 发布候选，0.3.7 仍公开；发布验收使用隔离 profile 和确定性 embedding fixture，不代表所有真实模型/Provider 组合均已验收 |
 | [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 候选版 0.1.4；MCP 0.3.7、Runtime 0.7.3（`62cf418f3de3ab59dd93989eb5f5c40131317605`）、Skill 0.4.10（`b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`） | 尚未提交公共插件目录；有官方 Codex CLI 检查，Desktop GUI 与原生记忆接管另行验证 |
 | [DSH Bundle](docs/dsh-integration.zh-CN.md) | **BLOCKED：请勿安装或更新** npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`（缺少 `native/index.js`）；仅暂存源码面向 DSH 0.3.0-rc.3（仅此版本，其他 DSH 版本会被拒绝）、launcher 0.1.0-rc.15、Runtime 0.7.3 | 真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`；launcher 0.1.0-rc.10、Runtime 0.6.2、Skill 0.4.4 | 精确 tag 打包与协议门禁通过；Marketplace GUI 导入、干净机器配置和完整重启仍未验证 |
@@ -36,22 +35,22 @@ MCP 0.3.7 已发布到 PyPI 和 MCP Registry。客户端应使用精确参数前
 所有业务逻辑来自唯一的 [Python Runtime](https://github.com/cnkang/hermes-plugin-qdrant-memory)，
 本仓库不复制 Runtime 或 [Agent Skill](https://github.com/cnkang/skills/tree/main/qdrant-memory)。
 `qdrant-memory-mcp` 直接引用 `qdrant_memory.standalone:main`，固定依赖
-`hermes-plugin-qdrant-memory[mcp]==0.7.3`，不需要安装 Hermes。
+`hermes-plugin-qdrant-memory[mcp]==0.8.0`，不需要安装 Hermes。
 
-Runtime 固定版本和升级指导见 [0.3.7 发布说明](docs/releases/0.3.7.zh-CN.md)。
+Runtime 固定版本和升级指导见 [0.4.0 发布说明](docs/releases/0.4.0.zh-CN.md)。
 
-使用固定版本安装命令前，请在 [PyPI 版本页面](https://pypi.org/project/qdrant-memory-mcp/0.3.7/)
+使用固定版本安装命令前，请在 [PyPI 版本页面](https://pypi.org/project/qdrant-memory-mcp/0.4.0/)
 确认该版本已公开发布。
-[已发布的 0.3.5 指南](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.5/README.zh-CN.md)仍可用于上一版。
 源码候选版不代表对应的 PyPI 或 npm 版本已经可用。
 
-**版本：** 分发 0.3.7 固定依赖 Runtime 0.7.3，支持 MCP Python SDK 1.x 和 2.x
+**版本：** 分发 0.4.0 固定依赖 Runtime 0.8.0，支持 MCP Python SDK 1.x 和 2.x
 （`mcp>=1.30,<3`）；四个固定作用域工具和 stdio 启动参数保持一致。
 下文安装命令使用这些精确版本。发行产物见
 [分发 PyPI 页面](https://pypi.org/project/qdrant-memory-mcp/) 和
 [Runtime PyPI 页面](https://pypi.org/project/hermes-plugin-qdrant-memory/)。三个仓库的版本独立管理。
 发布顺序见[发布清单](docs/publishing.zh-CN.md)。
-[开发期候选集成测试](docs/ci.md)使用独立环境，不改变已发布安装包或 Hermes 插件的依赖要求。
+[可选的隔离 SDK 2.x 配置](docs/releases/0.4.0.zh-CN.md#可选隔离-stdio)使用独立 venv，
+不改变默认入口或 Hermes 的依赖要求。
 Skill 仅提供可选指导，不是运行依赖。Hermes 的自动提取和 prefetch 仍属于
 原生集成；普通 MCP 仅执行明确请求的记忆操作，不自动提取每轮对话。
 
@@ -88,7 +87,7 @@ Codex `config.toml`：
 ```toml
 [mcp_servers.qdrant_memory]
 command = "uvx"
-args = ["--from", "qdrant-memory-mcp==0.3.7", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"]
+args = ["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"]
 ```
 
 OpenCode `opencode.json`：
@@ -99,7 +98,7 @@ OpenCode `opencode.json`：
   "mcp": {
     "qdrant_memory": {
       "type": "local",
-      "command": ["uvx", "--from", "qdrant-memory-mcp==0.3.7", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"],
+      "command": ["uvx", "--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"],
       "enabled": true
     }
   }
@@ -151,12 +150,8 @@ CI 对 Linux/macOS/Windows、Python 3.11/3.14 的 wheel/sdist 安装运行真实
 使用临时目录、Embedded Qdrant、确定性本地 HTTP Embedding fixture，
 不访问私人 Qdrant、Hermes profile 或个人记忆。云服务兼容性参见 Runtime 的验证证据。
 
-CI 优先使用正式 PyPI Runtime。新 Runtime 发布前，CI 使用 `runtime-source.json` 固定的不可变修订
-构建本地 wheel；正式包元数据始终依赖固定 PyPI 版本，发布流程禁止这种回退。
-详见 [CI 与依赖维护](docs/ci.md)、[发布清单](docs/publishing.md)、
-[架构](docs/architecture.md) 与
-[Runtime 验证](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/validation.md)，
-以及可选的 [Skill](https://github.com/cnkang/skills/tree/main/qdrant-memory)。
+CI 从 PyPI 下载 Runtime wheel，并与 `runtime-source.json` 中的 SHA-256 核对。
+不使用源码构建代替公开产物。发布流程另行验证 PyPI 上实际安装的包。
 
 ## 依赖边界
 

@@ -262,3 +262,10 @@ def test_manual_release_dispatch_requires_a_matching_tag():
         assert workflow["jobs"]["build"]["if"] == expected_tag_guard
         for job, needs in downstream_needs.items():
             assert workflow["jobs"][job]["needs"] == needs
+
+
+def test_python_tag_does_not_prepare_workbuddy_assets():
+    """PyPI/Registry writes never dispatch the distinct WorkBuddy package."""
+    workbuddy = _workflow("workbuddy-release.yml")
+    assert workbuddy["on"]["push"]["tags"] == ["workbuddy-v*"]
+    assert "workflow_dispatch" in workbuddy["on"]

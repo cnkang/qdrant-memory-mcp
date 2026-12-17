@@ -1,6 +1,24 @@
-# 0.3.1 发布清单
+# 发布清单
 
 [English](publishing.md) | [简体中文](publishing.zh-CN.md)
+
+## MCP 0.4.0 发布候选
+
+MCP 0.4.0 仅更新 Python 包和 Registry，与 npm Launcher、Bundle、WorkBuddy 和
+Codex 各自的发布独立。[发布说明](releases/0.4.0.zh-CN.md)记录精确的公开 Runtime
+0.8.0 和隔离安装方式。用 [Runtime 发布工作流](https://github.com/cnkang/hermes-plugin-qdrant-memory/actions/runs/50064788562)
+核对 `runtime-source.json` 中的两个公开产物摘要与证明。
+
+[SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+未针对 MCP 分发解除之前暂缓发布。Runtime 0.8.0 的一次性例外不适用于此分发；
+依赖审查绿灯或隔离传输测试通过也不能替代该决定。隔离路径仍安装标准 HTTPX。
+
+安全评估完成且该主干提交通过全部规定检查后，受保护的 `v0.4.0` 工作流先发布 PyPI，
+验证公开安装，再发布 Registry 条目。两处都验证成功后才宣布可用。Python 版本 tag
+不再自动准备新的 WorkBuddy 草稿；其独立发布仍使用 `workbuddy-v*`，历史 tag
+上的 WorkBuddy 重试不受影响。
+
+## 0.3.1 历史发布清单
 
 在操作员明确确认 Runtime/PyPI/Registry 发布之前，不执行任何发布 tag 或 workflow
 dispatch。

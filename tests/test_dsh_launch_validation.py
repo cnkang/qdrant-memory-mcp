@@ -93,10 +93,10 @@ def test_effective_args_select_prepared_package(tmp_path, guide, inline, version
     selected.write_text(patch, encoding='utf-8')
     for validator in validators:
         result = subprocess.run(
-            [sys.executable, '-c', validator, str(selected), f'qdrant-memory-mcp=={PUBLISHED_MCP_VERSION}', str(tmp_path), str(tmp_path / 'composed.yml')],
+            [sys.executable, '-c', validator, str(selected), f'qdrant-memory-mcp=={CANDIDATE_MCP_VERSION}', str(tmp_path), str(tmp_path / 'composed.yml')],
             capture_output=True, encoding='utf-8', timeout=10,
         )
-        assert (result.returncode == 0) == (version == PUBLISHED_MCP_VERSION), result.stderr
+        assert (result.returncode == 0) == (version == CANDIDATE_MCP_VERSION), result.stderr
 
 
 @pytest.mark.parametrize('mutation', [

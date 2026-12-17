@@ -2,26 +2,21 @@
 
 `pyproject.toml` declares no packages or Python modules. Its console script
 references `qdrant_memory.standalone:main`, supplied by the exact upstream
-dependency `hermes-plugin-qdrant-memory[mcp]==0.7.3`. A wheel contains only
+dependency `hermes-plugin-qdrant-memory[mcp]==0.8.0`. A wheel contains only
 dist-info metadata and the license. There is no shim or business implementation.
 
 Runtime source: https://github.com/cnkang/hermes-plugin-qdrant-memory
 
 Skill source: https://github.com/cnkang/skills/tree/main/qdrant-memory
 
-Version lines are independent: public Runtime 0.7.3, Skill 0.4.9, and public MCP
-0.3.7. The previous public MCP release is 0.3.6. Runtime source and
-schema snapshots used for preparation are immutable.
-Publication requires the Runtime version to exist on PyPI.
+Versions are independent: the 0.4.0 MCP candidate pins public Runtime 0.8.0.
+The managed launcher and existing adapters retain their own published pins.
+`runtime-source.json` records the immutable Runtime commit and PyPI hashes.
+Release acceptance uses the public wheel, never a source-built replacement.
 
-The development candidate lane is separate from the public dependency. It
-builds a Runtime wheel from the reviewed commit in `runtime-candidate.json`,
-then installs the [private test profile](ci.md) in a
-dedicated environment. Only the isolated stdio launcher selects HTTPX2.
-Hermes keeps its native HTTPX dependency and both SDK majors remain covered
-by the public distribution checks. Keep `pyproject.toml` and
-`runtime-source.json` pinned to the published Runtime until its successor
-is available on PyPI.
+Only the [opt-in isolated stdio launcher](releases/0.4.0.md#optional-isolated-stdio)
+selects HTTPX2 for its embedding requests. Both SDK majors remain supported by
+the unchanged default installer. Hermes keeps its own dependency environment.
 
 The only Python files in this repository are release/verification scripts and
 tests. They never implement Qdrant, embedding, ledger or MCP server behavior.

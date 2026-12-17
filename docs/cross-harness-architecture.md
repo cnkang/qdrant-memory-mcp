@@ -63,8 +63,8 @@ Never remove locks or change fingerprints to force compatibility.
 
 | Component | Pin | Availability |
 | --- | --- | --- |
-| Python MCP | 0.3.7 | Public PyPI and MCP Registry release, pinned to public Runtime 0.7.3 |
-| Runtime | 0.7.3 | Public PyPI wheel; selected by the managed launcher |
+| Python MCP | 0.4.0 | Release candidate pins public Runtime 0.8.0; 0.3.7 remains available |
+| Runtime | 0.8.0 | Public PyPI release pinned by the Python MCP candidate; managed launcher remains on 0.7.3 |
 | Node launcher | 0.1.0-rc.15 | Release candidate pinned by WorkBuddy and DSH sources. It installs Runtime 0.7.3 for standalone MCP use; verify this exact version on npm |
 | DSH bundle | 0.2.0-rc.6 | BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` (`latest` and `next`). The registry archive lacks `native/index.js` and cannot load; see the [DSH guide](dsh-integration.md) |
 | Bootstrap | uv 0.13.1 / Python 3.11.15 | Fixed platform artifacts, verified uv hash |
@@ -74,8 +74,7 @@ Never remove locks or change fingerprints to force compatibility.
 The managed Node launcher selects Runtime 0.7.3 with official FastEmbed 0.9.1
 and Pillow 13.0.0, replacing the temporary compatibility builder. Its
 WorkBuddy/DSH child process runs the standalone MCP entrypoint and does not
-construct Hermes' native MemoryProvider. This coordinated update requires new
-launcher and DSH bundle npm artifacts; old immutable versions stay unchanged.
+construct Hermes' native MemoryProvider. The Python MCP update does not update launcher or Bundle npm artifacts.
 
 The managed installer verifies its uv executable and public Runtime wheel
 before execution. uv verifies its managed Python artifacts. Runtime verifies

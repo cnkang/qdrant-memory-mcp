@@ -1,5 +1,6 @@
 """Guard the boundary between end-user MCP artifacts and test-only harnesses."""
 
+import json
 import tarfile
 import tomllib
 from pathlib import Path
@@ -26,7 +27,7 @@ def test_manifest_excludes_test_only_harness_artifacts():
     # The existing-host handoff harness needs an external Runtime checkout.
     assert "exclude tests/test_native_pi_handoff.py" in manifest
     # The managed bridge test needs the Node fixture the sdist does not carry.
-    assert "exclude tests/test_managed_bridge.py" in manifest
+    assert "exclude tests/managed_acceptance.py" in manifest
     assert "recursive-include tests *.py" in manifest
 
 
@@ -38,7 +39,8 @@ def test_pyproject_declares_dev_dependencies_separately():
     dev = project["optional-dependencies"]["dev"]
     assert any(requirement.startswith("pytest") for requirement in dev)
     # Runtime dependency stays minimal and exact.
-    assert project["dependencies"] == ["hermes-plugin-qdrant-memory[mcp]==0.7.3"]
+    runtime = json.loads((ROOT / "runtime-source.json").read_text(encoding="utf-8"))
+    assert project["dependencies"] == [f"hermes-plugin-qdrant-memory[mcp]=={runtime['version']}"]
 
 
 def test_dev_security_audits_live_outside_shipped_tests():
@@ -55,7 +57,7 @@ def test_dev_security_audits_live_outside_shipped_tests():
             name.endswith(
                 (
                     "tests/dsh_acceptance.py",
-                    "tests/test_managed_bridge.py",
+                    "tests/managed_acceptance.py",
                     "tests/test_native_pi_handoff.py",
                 )
             )
@@ -76,7 +78,7 @@ def test_dev_security_audits_live_outside_shipped_tests():
         assert "prune tests/dev" in manifest
         assert "exclude tests/dsh_acceptance.py" in manifest
         assert "exclude tests/test_native_pi_handoff.py" in manifest
-        assert "exclude tests/test_managed_bridge.py" in manifest
+        assert "exclude tests/managed_acceptance.py" in manifest
         assert "integrations/agent-hosts/package" not in manifest
         assert "recursive-include integrations/dsh *.yml *.md *.json" not in manifest
         assert "recursive-include tests *.mjs" not in manifest
