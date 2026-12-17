@@ -2,13 +2,13 @@
 
 import importlib
 import json
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from test_pack_scripts import write_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_VERSION = json.loads(
@@ -51,6 +51,7 @@ def staging_repo(tmp_path):
     git(repo, "config", "--local", "user.email", "candidate-test@example.invalid")
     git(repo, "config", "--local", "user.name", "Candidate Test")
     git(repo, "config", "--local", "commit.gpgsign", "false")
+    git(repo, "config", "--local", "core.symlinks", "false")
     source = repo / "integrations/managed"
     shutil.copytree(ROOT / "integrations/managed", source)
     shutil.copy(ROOT / "launcher-source.json", repo / "launcher-source.json")
@@ -92,12 +93,8 @@ def test_candidate_cannot_use_stale_base(staging_repo):
         builder.checked_source(repo, candidate)
 
 
-@pytest.mark.skipif(
-    os.name == "nt" or shutil.which("npm") is None,
-    reason="Pack workflow uses Ubuntu and npm",
-)
 def test_packer_uses_git_blobs_not_worktree_and_preserves_public_pin(
-    staging_repo, tmp_path
+    staging_repo, tmp_path, monkeypatch
 ):
     repo, candidate = staging_repo
     git(repo, "update-ref", "refs/remotes/origin/candidate", candidate)
@@ -105,6 +102,34 @@ def test_packer_uses_git_blobs_not_worktree_and_preserves_public_pin(
     (repo / "integrations/managed/tools.json").write_text(
         "uncommitted", encoding="utf-8"
     )
+    expected_tools = subprocess.check_output(
+        ["git", "show", f"{candidate}:integrations/managed/tools.json"],
+        cwd=repo,
+        timeout=30,
+    )
+
+    check_output = subprocess.check_output
+
+    def npm_fixture(argv, *args, **kwargs):
+        if argv[0] != "npm":
+            return check_output(argv, *args, **kwargs)
+        # Exercise the actual pack command and its argument/environment
+        # contract without requiring an npm launcher or filesystem mode bits.
+        assert argv == ["npm", "pack", "--json", "--ignore-scripts"]
+        assert kwargs["text"] is True
+        assert "NPM_TOKEN" not in kwargs["env"]
+        stage = kwargs["cwd"]
+        output = Path(kwargs["env"]["npm_config_pack_destination"])
+        assert (stage / "tools.json").read_bytes() == expected_tools
+        filename = "cnkang-qdrant-memory-launcher-0.1.0-rc.999.tgz"
+        archive = output / filename
+        write_archive(archive, builder, stage, "launcher.mjs")
+        return json.dumps(
+            [{"filename": filename, "integrity": builder.sha512_integrity(archive)}]
+        )
+
+    monkeypatch.setenv("NPM_TOKEN", "synthetic-candidate-test-token")
+    monkeypatch.setattr(builder.subprocess, "check_output", npm_fixture)
     evidence = builder.build(repo, candidate, tmp_path / "bundle")
     assert evidence["kind"] == "launcher-candidate"
     assert evidence["source_sha"] == candidate
@@ -116,16 +141,19 @@ def test_packer_uses_git_blobs_not_worktree_and_preserves_public_pin(
     assert (repo / "launcher-source.json").read_bytes() == public_pin
 
 
-@pytest.mark.skipif(os.name == "nt", reason="Fixture creates a native symlink")
 def test_packer_rejects_a_nonregular_candidate_member(staging_repo, tmp_path):
     repo, _ = staging_repo
     git(repo, "switch", "-q", "candidate")
-    member = repo / "integrations/managed/tools.json"
-    member.unlink()
-    member.symlink_to("runtime.json")
-    git(repo, "add", str(member))
+    relative = "integrations/managed/tools.json"
+    member = repo / relative
+    # Build the rejected Git mode directly. Windows runners do not need the
+    # privilege to create a symlink on disk for this Git object test.
+    member.write_bytes(b"runtime.json")
+    blob = git(repo, "hash-object", "-w", "--", relative)
+    git(repo, "update-index", "--cacheinfo", f"120000,{blob},{relative}")
     git(repo, "commit", "-qm", "unsupported payload member")
     unsafe = git(repo, "rev-parse", "HEAD")
+    assert git(repo, "ls-tree", unsafe, "--", relative).startswith("120000 blob ")
     git(repo, "update-ref", "refs/remotes/origin/candidate", unsafe)
     git(repo, "switch", "-q", "main")
     with pytest.raises(ValueError, match="not a regular file"):
