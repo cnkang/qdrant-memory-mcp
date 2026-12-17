@@ -30,8 +30,8 @@ published `mcp.json` declares:
 ```
 
 The current managed route selects launcher `0.1.0-rc.15` with Runtime 0.7.3
-for the next connector build. The separate uvx route is preparing MCP 0.3.7
-with Runtime 0.7.3. These source pins are not part of the published Connector
+for the next connector build. The separate uvx route is preparing MCP 0.4.0
+with Runtime 0.8.0. These source pins are not part of the published Connector
 0.2.6 ZIP and do not change its bytes. The example above is the
 published 0.2.6 configuration; verify it against `mcp.json` and
 `provenance.json` inside that release ZIP.
@@ -338,8 +338,10 @@ the uvx alternative. The builder rejects drift from checked-in pins:
 
 ## Alternative: custom MCP with Python/uvx
 
-`mcp.uvx.json` documents the advanced custom-MCP route for users who run
-their own Python backend instead of the managed launcher:
+`mcp.uvx.json` previews the advanced custom-MCP route for
+`qdrant-memory-mcp==0.4.0` (Runtime 0.8.0).
+Use it only after that exact version appears on PyPI. Existing users on 0.3.7
+can keep their current configuration:
 
 The public `qdrant-memory-mcp==0.3.7` package uses Runtime 0.7.3. It is not
 part of the published Connector 0.2.6. The uvx route remains independent from

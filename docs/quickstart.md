@@ -3,10 +3,12 @@
 Use an existing Ollama embedding model and embedded Qdrant with WorkBuddy or
 another stdio MCP client. No Docker, Qdrant server, cloud account or embedding
 API key is required. Python/uv and one-time configuration are still necessary.
-This route uses the public stable `qdrant-memory-mcp==0.3.7` package, which pins
-Runtime 0.7.3. Ordinary MCP performs explicit memory operations; it does not
+The examples target `qdrant-memory-mcp==0.4.0`, which pins
+Runtime 0.8.0. Ordinary MCP performs explicit memory operations; it does not
 automatically extract conversation turns or prefetch memories. Installing a
-connector does not initialize its storage.
+connector does not initialize its storage. Until 0.4.0 is on PyPI and the
+Registry, follow the [published 0.3.7 quickstart](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.7/docs/quickstart.md).
+The [optional SDK 2.x/HTTPX2 path](releases/0.4.0.md#optional-isolated-stdio) uses a separate venv.
 
 ## 1. Start the embedding service
 
@@ -61,9 +63,9 @@ the new directory:
 }
 ```
 
-The stable commands below use the published `qdrant-memory-mcp==0.3.7`, which
-pins Runtime 0.7.3. Confirm exact version 0.3.7 on [PyPI](https://pypi.org/project/qdrant-memory-mcp/0.3.7/)
-and the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.3.7)
+The commands below target `qdrant-memory-mcp==0.4.0`, which
+pins Runtime 0.8.0. Confirm exact version 0.4.0 on [PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/)
+and the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0)
 before installation.
 
 Use a separate directory and `agent_id` for each client. Replace every
@@ -72,8 +74,8 @@ around paths with spaces. On Windows, use your Windows path. Double backslashes
 inside JSON, or use forward slashes.
 
 ```sh
-uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "/path/to/workbuddy-profile" init
-uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp --home "/path/to/workbuddy-profile" doctor
+uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp --home "/path/to/workbuddy-profile" init
+uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp --home "/path/to/workbuddy-profile" doctor
 ```
 
 Initialization calls the local model, creates local storage and validates its
@@ -98,7 +100,7 @@ VS Code's native Copilot `mcpServers` format. In the chat session, select the
 Copilot harness. `.vscode/mcp.json` is for the deprecated Local harness and is
 not the native Copilot configuration.
 
-Use the published MCP 0.3.7 configuration, which pins Runtime 0.7.3:
+After publication, use the MCP 0.4.0 configuration, which pins Runtime 0.8.0:
 
 ```json
 {
@@ -106,7 +108,7 @@ Use the published MCP 0.3.7 configuration, which pins Runtime 0.7.3:
     "qdrant-memory": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "qdrant-memory-mcp==0.3.7", "qdrant-memory-mcp", "--home", "/path/to/copilot-profile", "mcp"]
+      "args": ["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp", "--home", "/path/to/copilot-profile", "mcp"]
     }
   }
 }
@@ -119,7 +121,7 @@ automatically extract conversation history and needs no Hermes or Agent Skill.
 
 For a pre-release test, build the wheel with `uv build --wheel`. Create a
 separate virtual environment with `uv venv`, activate it, and install the wheel
-with `uv pip install /path/to/qdrant_memory_mcp-0.3.7-py3-none-any.whl`.
+with `uv pip install /path/to/qdrant_memory_mcp-0.4.0-py3-none-any.whl`.
 Set `command` to the absolute path of the installed `qdrant-memory-mcp`
 executable and use `["--home", "/path/to/copilot-profile", "mcp"]` as `args`.
 Use a disposable profile or a copy of the test profile taken while its MCP
@@ -168,7 +170,7 @@ the managed data root. It does not select this custom profile. The direct uvx
 launcher without `--home` defaults to `~/.qdrant-memory`. Do not
 enable both the packaged default and this custom instance for this setup.
 
-The configuration below uses published MCP 0.3.7, pinned to Runtime 0.7.3.
+The configuration below targets MCP 0.4.0, pinned to Runtime 0.8.0.
 
 ```json
 {
@@ -176,7 +178,7 @@ The configuration below uses published MCP 0.3.7, pinned to Runtime 0.7.3.
     "qdrant-memory": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "qdrant-memory-mcp==0.3.7", "qdrant-memory-mcp", "--home", "/path/to/workbuddy-profile", "mcp"],
+      "args": ["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp", "--home", "/path/to/workbuddy-profile", "mcp"],
       "timeout": 30000
     }
   }

@@ -21,6 +21,8 @@ PUBLIC_DSH_BUNDLE = "0.2.0-rc.6"
 
 def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
     """Keep stable installation first and host artifact claims separate."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    runtime = json.loads((ROOT / "runtime-source.json").read_text(encoding="utf-8"))["version"]
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     chinese = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
     for name, text, quickstart in (
@@ -28,8 +30,8 @@ def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
         ("README.zh-CN.md", chinese, "docs/quickstart.zh-CN.md"),
     ):
         assert quickstart in text[:2500], name
-        assert "qdrant-memory-mcp==0.3.7" in text
-        assert "Runtime 0.7.3" in text
+        assert f"qdrant-memory-mcp=={project['version']}" in text
+        assert f"Runtime {runtime}" in text
         assert "0.2.0-rc.6" in text
         assert "0.1.0-rc.15" in text
         assert "0.1.0-rc.10" in text
@@ -45,8 +47,8 @@ def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
 
     for name in ("docs/quickstart.md", "docs/quickstart.zh-CN.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
-        assert "qdrant-memory-mcp==0.3.7" in text
-        assert "Runtime 0.7.3" in text
+        assert f"qdrant-memory-mcp=={project['version']}" in text
+        assert f"Runtime {runtime}" in text
         assert "--force" in text
         assert "does not automatically" in text or "不会自动提取" in text
         assert "recreate the profile" in text or "重建 profile" in text

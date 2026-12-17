@@ -1,7 +1,7 @@
 name: Prepare WorkBuddy draft release assets
 on:
   push:
-    tags: ['v*', 'workbuddy-v*']
+    tags: ['workbuddy-v*']
   workflow_dispatch:
 permissions:
   contents: read

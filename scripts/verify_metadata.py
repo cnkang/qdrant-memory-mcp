@@ -2,6 +2,7 @@
 
 import configparser
 import json
+import re
 import subprocess
 import tarfile
 import tomllib
@@ -48,6 +49,8 @@ def verify():
     assert len(source["commit"]) == 40 and all(
         c in "0123456789abcdef" for c in source["commit"]
     )
+    for artifact in ("wheel_sha256", "sdist_sha256"):
+        assert re.fullmatch(r"[0-9a-f]{64}", source[artifact])
     for name in ("README.md", "README.zh-CN.md"):
         active = (ROOT / name).read_text(encoding="utf-8")
         assert f"qdrant-memory-mcp=={project['version']}" in active

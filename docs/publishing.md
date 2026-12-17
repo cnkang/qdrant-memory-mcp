@@ -1,6 +1,29 @@
-# 0.3.1 publication checklist
+# Publication checklist
 
 [English](publishing.md) | [简体中文](publishing.zh-CN.md)
+
+## MCP 0.4.0 release candidate
+
+MCP 0.4.0 is a Python/Registry release, independent of the npm launcher,
+Bundle, WorkBuddy and Codex releases. The [release notes](releases/0.4.0.md)
+record the exact public Runtime 0.8.0 and isolated setup. Verify both Runtime
+hashes against `runtime-source.json` and the
+[attested Runtime publishing run](https://github.com/cnkang/hermes-plugin-qdrant-memory/actions/runs/50064788562).
+
+Keep this release on hold while
+[SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+is unresolved for the MCP distribution. Runtime 0.8.0's one-time decision is not
+an authorization for this package. A green dependency review or modern-transport
+test does not replace that decision. The modern path still installs standard HTTPX.
+
+After security clearance and all required push-to-main checks pass on the exact
+commit, the protected `v0.4.0` workflow publishes to PyPI, verifies the installed
+package and then publishes the Registry entry. Confirm both public artifacts and
+Registry metadata before announcing availability. Python version tags no longer
+trigger new WorkBuddy drafts; use its existing `workbuddy-v*` tag flow. Historical
+WorkBuddy retries on a release tag are unchanged.
+
+## Historical 0.3.1 checklist
 
 No publishing tag or workflow dispatch is executed before the operator gives
 explicit confirmation for the Runtime/PyPI/Registry publication.

@@ -1,6 +1,7 @@
 """Verify transparent warm behavior through the actual Node readiness boundary."""
 
 import asyncio
+import importlib.metadata
 import json
 import shutil
 import time
@@ -9,6 +10,21 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from test_protocol import test_stdout_is_jsonrpc_only as exercise_stdout
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_bridge_catalogue_is_exact_runtime_schema():
+    """Compare the managed catalogue to its own hash-locked Runtime."""
+    from qdrant_memory.tools import schemas
+
+    folder = ROOT / "integrations/managed"
+    version = json.loads((folder / "runtime.json").read_text(encoding="utf-8"))["version"]
+    assert importlib.metadata.version("hermes-plugin-qdrant-memory") == version
+    expected = [dict(name=t["name"], description=t["description"], inputSchema=t["parameters"])
+                for t in schemas()]
+    assert json.loads((folder / "tools.json").read_text(encoding="utf-8")) == expected
 
 
 def is_error(result):

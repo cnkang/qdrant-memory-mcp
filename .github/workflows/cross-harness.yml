@@ -82,13 +82,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: cnkang/hermes-plugin-qdrant-memory
-          ref: 62cf418f3de3ab59dd93989eb5f5c40131317605
+          ref: 144f3b716aa953c6a7c5e3bf0d5a1e47960bba56
           path: .scratch/owner-runtime
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: NousResearch/hermes-agent
-          ref: 8f5693af418256b89da17ddda18a9242f113dcf6
+          ref: 1432f26bd6df5474ce36fb3c77acf4555de283c7 # Hermes 1.0.1
           path: .scratch/hermes-host
           persist-credentials: false
       - name: Install the reviewed Runtime and the exact Pi family
@@ -157,7 +157,18 @@ jobs:
         if: runner.os != 'Windows'
         run: python scripts/verify_published_launcher.py
       - name: WorkBuddy connector and shared bridge integration
-        run: python -m pytest -q tests/test_workbuddy_mcp.py tests/test_workbuddy_package.py tests/test_managed_bridge.py tests/test_cross_harness.py tests/test_dsh_bundle.py tests/dev/test_dsh_lock_audit.py tests/test_shared_preview_configs.py --junitxml=workbuddy-results.xml
+        run: python -m pytest -q tests/test_workbuddy_mcp.py tests/test_workbuddy_package.py tests/test_cross_harness.py tests/test_dsh_bundle.py tests/dev/test_dsh_lock_audit.py tests/test_shared_preview_configs.py --junitxml=workbuddy-results.xml
+      - name: Test managed bridge with its own locked Runtime
+        shell: bash
+        env:
+          DIST_TEST_MANAGED_RUNTIME: '1'
+        run: |
+          python -m venv .managed-check
+          if [ "$RUNNER_OS" = Windows ]; then PY=.managed-check/Scripts/python.exe; else PY=.managed-check/bin/python; fi
+          "$PY" -m pip install --require-hashes --only-binary=:all: -r integrations/managed/requirements.lock
+          "$PY" -m pip install --only-binary=:all: 'pytest==9.2.0'
+          "$PY" -m pip check
+          "$PY" -m pytest -q tests/managed_acceptance.py --junitxml=managed-results.xml
       - name: Official DSH client probe, unload, CRUD, bundle install and fresh-process persistence
         env:
           DSH_TEST_MODULES: ${{ github.workspace }}/integrations/dsh/node_modules
@@ -166,7 +177,7 @@ jobs:
       - name: Reject skipped integration acceptance
         run: >-
           python -c "import xml.etree.ElementTree as E;
-          suites=[s for p in ['workbuddy-results.xml','dsh-results.xml'] for s in E.parse(p).findall('.//testsuite')];
+          suites=[s for p in ['workbuddy-results.xml','managed-results.xml','dsh-results.xml'] for s in E.parse(p).findall('.//testsuite')];
           assert sum(int(s.get('tests',0)) for s in suites)>=13;
           assert sum(int(s.get('skipped',0)) for s in suites)==0"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -219,7 +230,18 @@ jobs:
         if: runner.os != 'Windows'
         run: python scripts/verify_published_launcher.py
       - name: WorkBuddy connector and shared bridge integration
-        run: python -m pytest -q tests/test_workbuddy_mcp.py tests/test_workbuddy_package.py tests/test_managed_bridge.py tests/test_cross_harness.py tests/test_dsh_bundle.py tests/dev/test_dsh_lock_audit.py tests/test_shared_preview_configs.py --junitxml=workbuddy-results.xml
+        run: python -m pytest -q tests/test_workbuddy_mcp.py tests/test_workbuddy_package.py tests/test_cross_harness.py tests/test_dsh_bundle.py tests/dev/test_dsh_lock_audit.py tests/test_shared_preview_configs.py --junitxml=workbuddy-results.xml
+      - name: Test managed bridge with its own locked Runtime
+        shell: bash
+        env:
+          DIST_TEST_MANAGED_RUNTIME: '1'
+        run: |
+          python -m venv .managed-check
+          if [ "$RUNNER_OS" = Windows ]; then PY=.managed-check/Scripts/python.exe; else PY=.managed-check/bin/python; fi
+          "$PY" -m pip install --require-hashes --only-binary=:all: -r integrations/managed/requirements.lock
+          "$PY" -m pip install --only-binary=:all: 'pytest==9.2.0'
+          "$PY" -m pip check
+          "$PY" -m pytest -q tests/managed_acceptance.py --junitxml=managed-results.xml
       - name: Official DSH client probe, unload, CRUD, bundle install and fresh-process persistence
         env:
           DSH_TEST_MODULES: ${{ github.workspace }}/integrations/dsh/node_modules
@@ -228,7 +250,7 @@ jobs:
       - name: Reject skipped integration acceptance
         run: >-
           python -c "import xml.etree.ElementTree as E;
-          suites=[s for p in ['workbuddy-results.xml','dsh-results.xml'] for s in E.parse(p).findall('.//testsuite')];
+          suites=[s for p in ['workbuddy-results.xml','managed-results.xml','dsh-results.xml'] for s in E.parse(p).findall('.//testsuite')];
           assert sum(int(s.get('tests',0)) for s in suites)>=13;
           assert sum(int(s.get('skipped',0)) for s in suites)==0"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -432,7 +454,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: cnkang/hermes-plugin-qdrant-memory
-          ref: 62cf418f3de3ab59dd93989eb5f5c40131317605
+          ref: 144f3b716aa953c6a7c5e3bf0d5a1e47960bba56
           path: .scratch/runtime
           persist-credentials: false
       - name: Install standalone Runtime and existing-host test dependencies
