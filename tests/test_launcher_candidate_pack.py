@@ -11,6 +11,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+PUBLIC_VERSION = json.loads(
+    (ROOT / "launcher-source.json").read_text(encoding="utf-8")
+)["version"]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 builder = importlib.import_module("pack_launcher_candidate")
@@ -68,8 +71,12 @@ def staging_repo(tmp_path):
 
 def test_candidate_requires_full_sha_and_own_remote_ref(staging_repo):
     repo, candidate = staging_repo
-    with pytest.raises(ValueError, match="full lower-case Git SHA"):
-        builder.checked_source(repo, "candidate")
+    for ref in ("candidate", "HEAD~1", "--all", candidate[:-1], candidate.upper()):
+        with pytest.raises(ValueError, match="full lower-case Git SHA"):
+            builder.checked_source(repo, ref)
+    blob = git(repo, "rev-parse", f"{candidate}:integrations/managed/tools.json")
+    with pytest.raises(ValueError, match="must name a commit directly"):
+        builder.checked_source(repo, blob)
     git(repo, "update-ref", "refs/remotes/fork/candidate", candidate)
     with pytest.raises(ValueError, match="branch in this repository"):
         builder.checked_source(repo, candidate)
@@ -123,3 +130,27 @@ def test_packer_rejects_a_nonregular_candidate_member(staging_repo, tmp_path):
     git(repo, "switch", "-q", "main")
     with pytest.raises(ValueError, match="not a regular file"):
         builder.build(repo, unsafe, tmp_path / "bundle")
+
+
+@pytest.mark.parametrize(
+    ("overrides", "error"),
+    [
+        ({"name": "@other/launcher"}, "Expected a prerelease"),
+        ({"version": "0.1.0"}, "Expected a prerelease"),
+        ({"version": PUBLIC_VERSION}, "must not reuse the pinned public version"),
+        ({"bin": {"launcher": "other.mjs"}}, "Unexpected candidate executable"),
+        ({"dependencies": {"other": "1.0.0"}}, "must not install npm dependencies"),
+        ({"files": []}, "Unexpected candidate npm allowlist"),
+    ],
+)
+def test_candidate_rejects_wrong_identity_or_install_contract(
+    tmp_path, overrides, error
+):
+    """The prepublication path cannot relabel or extend an unrelated package."""
+    manifest = json.loads(
+        (ROOT / "integrations/managed/package.json").read_text(encoding="utf-8")
+    )
+    manifest.update({"version": "0.1.0-rc.999", **overrides})
+    (tmp_path / "package.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match=error):
+        builder.candidate_filename(tmp_path, PUBLIC_VERSION)
