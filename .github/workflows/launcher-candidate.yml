@@ -1,0 +1,97 @@
+name: Qualify unpublished Launcher candidate
+run-name: Launcher candidate ${{ inputs.source_sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Full SHA of a pushed Launcher release-candidate branch
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: launcher-candidate-${{ inputs.source_sha }}
+  cancel-in-progress: false
+jobs:
+  build:
+    name: Pack one candidate from immutable Git bytes
+    # The workflow, packer and harness always come from the default branch.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+      integrity: ${{ steps.pack.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Pack exact Git blobs without lifecycle scripts
+        id: pack
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          python scripts/pack_launcher_candidate.py --source-sha "$SOURCE_SHA" --output-dir "$RUNNER_TEMP/launcher-candidate"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = json.loads((Path(os.environ["RUNNER_TEMP"]) / "launcher-candidate/candidate.json").read_text())
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              for key in ("sha256", "integrity"):
+                  print(f"{key}={data[key]}", file=out)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: launcher-prepublication-candidate
+          path: ${{ runner.temp }}/launcher-candidate
+          if-no-files-found: error
+          retention-days: 14
+  qualify:
+    name: Candidate npm acceptance (${{ matrix.os }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Require Apple Silicon for macOS acceptance
+        if: runner.os == 'macOS'
+        run: node --eval "if (process.arch !== 'arm64') throw new Error('Expected macOS arm64');"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: launcher-prepublication-candidate
+          path: ${{ runner.temp }}/launcher-candidate
+      - name: Verify and install candidate bytes using disposable profiles
+        env:
+          LAUNCHER_CANDIDATE_DIR: ${{ runner.temp }}/launcher-candidate
+          LAUNCHER_CANDIDATE_SHA: ${{ inputs.source_sha }}
+          LAUNCHER_CANDIDATE_SHA256: ${{ needs.build.outputs.sha256 }}
+          LAUNCHER_CANDIDATE_INTEGRITY: ${{ needs.build.outputs.integrity }}
+          QDRANT_MEMORY_MANAGED_ROOT: ${{ runner.temp }}/launcher-candidate-profile
+          LAUNCHER_CANDIDATE_REPORT: ${{ runner.temp }}/launcher-candidate-report.json
+        run: node tests/launcher-candidate-acceptance.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: launcher-candidate-report-${{ matrix.os }}
+          path: ${{ runner.temp }}/launcher-candidate-report.json
+          if-no-files-found: error
+          retention-days: 14
