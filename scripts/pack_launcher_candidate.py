@@ -14,47 +14,75 @@ NAME = "@cnkang/qdrant-memory-launcher"
 MAX_FILE = 4 * 1024 * 1024
 
 
-def git(repo, *args):
-    """Read Git objects without invoking checkout hooks or candidate code."""
-    return subprocess.check_output(["git", "-C", str(repo), *args], timeout=30).strip()
+def git_object_id(value):
+    """Canonicalize a Git object ID; never accept a revision expression or option."""
+    if not re.fullmatch(r"[0-9a-f]{40}", value):
+        raise ValueError("Candidate source or blob must be a full lower-case Git SHA")
+    return bytes.fromhex(value).hex()
 
 
 def checked_source(repo, source_sha):
     """Limit candidates to pushed descendants of the trusted workflow checkout."""
-    if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
-        raise ValueError("Candidate source must be a full lower-case Git SHA")
-    if git(repo, "cat-file", "-t", source_sha) != b"commit":
+    source = git_object_id(source_sha)
+    kind = subprocess.check_output(
+        ["git", "cat-file", "-t", "--end-of-options", source], cwd=repo, timeout=30
+    )
+    if kind.strip() != b"commit":
         raise ValueError("Candidate source must name a commit directly")
-    refs = git(
-        repo,
-        "for-each-ref",
-        f"--contains={source_sha}",
-        "--format=%(refname)",
-        "refs/remotes/origin",
+    refs = subprocess.check_output(
+        [
+            "git",
+            "for-each-ref",
+            f"--contains={source}",
+            "--format=%(refname)",
+            "--",
+            "refs/remotes/origin",
+        ],
+        cwd=repo,
+        timeout=30,
     )
     if not set(refs.splitlines()) - {b"refs/remotes/origin/HEAD"}:
         raise ValueError("Candidate must be reachable from a branch in this repository")
-    git(repo, "merge-base", "--is-ancestor", "HEAD", source_sha)
+    subprocess.run(
+        ["git", "merge-base", "--is-ancestor", "--end-of-options", "HEAD", source],
+        cwd=repo,
+        timeout=30,
+        check=True,
+    )
+    return source
 
 
-def stage_source(repo, source_sha, stage):
+def stage_source(repo, source, stage):
     """Copy only the allowlisted regular Git blobs to the npm packing directory."""
     for name in sorted(FILES):
         path = "integrations/managed/" + name
-        mode, kind, oid = git(
-            repo,
-            "ls-tree",
-            "--format=%(objectmode) %(objecttype) %(objectname)",
-            source_sha,
-            "--",
-            path,
+        mode, kind, oid, size = subprocess.check_output(
+            [
+                "git",
+                "ls-tree",
+                "--format=%(objectmode) %(objecttype) %(objectname) %(objectsize)",
+                "--end-of-options",
+                source,
+                "--",
+                path,
+            ],
+            cwd=repo,
+            timeout=30,
         ).split()
         if kind != b"blob" or mode not in {b"100644", b"100755"}:
             raise ValueError(f"Candidate launcher member is not a regular file: {name}")
-        if int(git(repo, "cat-file", "-s", oid.decode())) > MAX_FILE:
+        if int(size) > MAX_FILE:
             raise ValueError(f"Candidate launcher member is too large: {name}")
         blob = subprocess.check_output(
-            ["git", "-C", str(repo), "cat-file", "blob", oid.decode()], timeout=30
+            [
+                "git",
+                "cat-file",
+                "blob",
+                "--end-of-options",
+                git_object_id(oid.decode("ascii")),
+            ],
+            cwd=repo,
+            timeout=30,
         )
         local = stage / name
         local.write_bytes(blob)
@@ -107,7 +135,7 @@ def pack(stage, output, workspace):
 
 def build(repo, source_sha, output):
     """Write a single immutable candidate artifact and its evidence manifest."""
-    checked_source(repo, source_sha)
+    source = checked_source(repo, source_sha)
     public_version = json.loads(
         (repo / "launcher-source.json").read_text(encoding="utf-8")
     )["version"]
@@ -116,7 +144,7 @@ def build(repo, source_sha, output):
         workspace = Path(directory)
         stage = workspace / "source"
         stage.mkdir()
-        stage_source(repo, source_sha, stage)
+        stage_source(repo, source, stage)
         version, filename = candidate_filename(stage, public_version)
         report = pack(stage, output, workspace)
         if report["filename"] != filename:
@@ -130,7 +158,7 @@ def build(repo, source_sha, output):
         "kind": "launcher-candidate",
         "name": NAME,
         "version": version,
-        "source_sha": source_sha,
+        "source_sha": source,
         "filename": filename,
         "sha256": sha256,
         "integrity": integrity,
