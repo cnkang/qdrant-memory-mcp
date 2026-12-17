@@ -90,6 +90,31 @@ installed dependency graph and fresh packed install, upgrade and rollback
 acceptance. Do not suppress the floating probe failure or substitute the
 isolated replay for the release gate.
 
+### Attribute advisories to the affected release
+
+The floating `DSH next compatibility` probe retains its findings and can reject
+a preview Host. It is not an input to the [exact-main release gate](../scripts/check_release_gate.py).
+The fixed supported-Host Native and cross-client workflows remain required.
+The Python MCP distribution installs its Python Runtime, and the managed
+Launcher provisions its own Python environment: neither installs DSH.
+
+Compare the exact Host by itself, the Bundle's dependency graph without the
+Host, and the resulting installed profile. For this rc.4 investigation, two
+fresh metadata-only npm resolutions without overrides omitted `tar` and MCP
+Server: the published rc.7 Bundle alone and an unshipped manifest selecting
+the matching rc.4 companion packages only. Both resolved MCP **Client**
+`2.2.0` through the Bundle's own `dsh-mcp-client` dependency. The Legacy route
+also explicitly starts the pinned Launcher and inherits its dependency risks.
+A test-workspace override is not evidence that either public graph is fixed.
+
+Keep Host-only findings visible without holding an artifact whose shipped
+graph and supported execution paths are unaffected. If the artifact brings a
+dependency in or enables an affected route, assess it under that artifact's
+security gate. When attribution is uncertain, hold the affected integration
+until the installed-graph comparison and route checks resolve it. Qualify a
+new supported Host separately; do not treat passing synthetic behavior or a
+previous release's approval as approval for a different release.
+
 ## Historical records (not current support)
 The sections below are dated records, not the current host policy.
 ## DSH 0.3 preview CI dependencies (2026-12-13)
