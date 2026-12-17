@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { verifyCandidate } from './launcher-candidate-acceptance.mjs';
+import { verifyCandidate, withVerifiedCandidate } from './launcher-candidate-acceptance.mjs';
 import {
   createAcceptanceChildEnvironment,
   createPublicNpmEnvironment,
@@ -117,13 +117,25 @@ test('only the candidate build SHA and exact bytes can be passed to npm', async 
   try {
     await writeFile(manifestPath, JSON.stringify(manifest));
     await writeFile(path, blob);
-    assert.deepEqual(await verifyCandidate(dir, expected), { path, manifest });
+    assert.deepEqual(await verifyCandidate(dir, expected), { bytes: blob, manifest });
+    let stagedPath;
+    await withVerifiedCandidate(dir, expected, async (verifiedPath, verifiedManifest) => {
+      stagedPath = verifiedPath;
+      assert.notEqual(stagedPath, path);
+      assert.deepEqual(verifiedManifest, manifest);
+      await writeFile(path, Buffer.alloc(blob.length));
+      assert.deepEqual(await readFile(stagedPath), blob);
+    });
+    await assert.rejects(readFile(stagedPath), { code: 'ENOENT' });
+    await writeFile(path, blob);
     await assert.rejects(verifyCandidate(dir, { ...expected, sourceSha: 'd'.repeat(40) }));
     await assert.rejects(verifyCandidate(dir, { ...expected, sha256: 'a'.repeat(64) }));
     await writeFile(path, Buffer.alloc(blob.length));
     await assert.rejects(verifyCandidate(dir, expected));
     await writeFile(manifestPath, JSON.stringify({ ...manifest, filename: '../outside.tgz' }));
     await assert.rejects(verifyCandidate(dir, expected));
+    await writeFile(manifestPath, Buffer.alloc(16 * 1024 + 1));
+    await assert.rejects(verifyCandidate(dir, expected), /bounded/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
