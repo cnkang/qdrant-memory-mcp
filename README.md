@@ -34,7 +34,7 @@ MCP, the managed launcher and the canonical Skill.
 |---|---|---|
 | [Stable stdio MCP](docs/quickstart.md) | PyPI `qdrant-memory-mcp==0.3.7`, Runtime 0.7.3 | Public stable release on PyPI and the MCP Registry; release acceptance uses isolated profiles and a deterministic embedding fixture. This does not establish every live model/provider combination. |
 | [Codex plugin](plugins/qdrant-memory/README.md) | Candidate 0.1.4; MCP 0.3.7, Runtime 0.7.3 (`62cf418f3de3ab59dd93989eb5f5c40131317605`), Skill 0.4.10 (`b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`) | Not submitted to the public plugin directory. Official Codex CLI checks are recorded; Desktop GUI and native-memory adoption are separate. |
-| [DSH Bundle](docs/dsh-integration.md) | **BLOCKED: do not install or update** npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` (missing `native/index.js`); staged source only: DSH 0.3.0-rc.3 exactly (other DSH versions are rejected), launcher 0.1.0-rc.15, Runtime 0.7.3 | Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
+| [DSH Bundle](docs/dsh-integration.md) | npm prerelease `0.2.0-rc.7` supports DSH `0.3.0-rc.3` only; launcher 0.1.0-rc.15, Runtime 0.7.3. **BLOCKED:** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js`. | Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`; launcher 0.1.0-rc.10, Runtime 0.6.2, Skill 0.4.4 | Exact-tag packaging and protocol gates passed. Marketplace GUI import, clean-machine provisioning and full application restart remain unverified. |
 
 The host adapters keep independent versions. A candidate or npm-installable RC
@@ -79,7 +79,7 @@ SDK/CLI tested, real host tested, real desktop GUI tested, not verified.
 | Hermes | Yes | Yes (via standalone) | Yes | Yes | Opt-in | Yes | Real host tested |
 | OpenCode | No | Yes | No | No | Via Owner | Yes | Real host tested (dual-device) |
 | Pi | No | Yes (extension) | Opt-in adapter | Opt-in adapter | Via Owner | Yes | Real host tested |
-| DeepSeek Harness | No (lifecycle adapter) | Yes (Python overlay) | Opt-in preview | Opt-in preview | Via Owner | Yes | npm Bundle 0.2.0-rc.6 fails to load; real model/Cloud/Desktop acceptance incomplete |
+| DeepSeek Harness | No (lifecycle adapter) | Yes (Python overlay) | Opt-in preview | Opt-in preview | Via Owner | Yes | Bundle `0.2.0-rc.7` published for exact DSH `0.3.0-rc.3`; real model/Cloud/Desktop acceptance incomplete |
 | WorkBuddy | No | Yes (connector) | No | No | Via Owner | Yes | Connector 0.2.6 packaging/protocol passed; GUI Marketplace, clean-machine and restart unverified |
 | Codex | No | Yes | No | No | Via Owner | Yes | Candidate 0.1.4; official CLI tested, public directory not submitted |
 | VS Code Copilot | No | Yes (four MCP tools) | No | No | Via Owner | Yes | [CI config/protocol PASS](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/44061227907); Copilot CLI 1.0.112 PASS; VS Code 1.146.0 Copilot desktop add/restart recall PASS; GitHub Registry one-click install NOT VERIFIED |
