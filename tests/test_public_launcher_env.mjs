@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
+import { verifyCandidate, withVerifiedCandidate } from './launcher-candidate-acceptance.mjs';
 import {
   createAcceptanceChildEnvironment,
   createPublicNpmEnvironment,
@@ -89,9 +93,57 @@ test('Windows acceptance retains only required process-launch variables', async 
   assert.equal(sandbox.env.npm_config_registry, 'https://registry.npmjs.org/');
 });
 
-test('public acceptance routes every child through the isolated environment', async () => {
-  const source = await readFile(new URL('./public-launcher-acceptance.mjs', import.meta.url), 'utf8');
+test('both launcher acceptance modes route children through the isolated environment', async () => {
+  const source = await readFile(new URL('./launcher-acceptance.mjs', import.meta.url), 'utf8');
   assert.equal((source.match(/\bspawn\s*\(/g) ?? []).length, 1);
   assert.match(source, /env:\s*npmEnvironment\.env/);
   assert.doesNotMatch(source, /\.\.\.process\.env|stderrDetail|line\.slice\(0,\s*200\)/);
+});
+
+test('only the candidate build SHA and exact bytes can be passed to npm', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'launcher-candidate-test-'));
+  const blob = Buffer.from('synthetic launched bytes');
+  const expected = {
+    sourceSha: 'c'.repeat(40),
+    sha256: createHash('sha256').update(blob).digest('hex'),
+    integrity: 'sha512-' + createHash('sha512').update(blob).digest('base64'),
+  };
+  const filename = 'cnkang-qdrant-memory-launcher-0.1.0-rc.999.tgz';
+  const path = join(dir, filename);
+  const manifestPath = join(dir, 'candidate.json');
+  const manifest = { kind: 'launcher-candidate', name: '@cnkang/qdrant-memory-launcher',
+    source_sha: expected.sourceSha, sha256: expected.sha256, integrity: expected.integrity,
+    version: '0.1.0-rc.999', filename, size: blob.length };
+  try {
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    await writeFile(path, blob);
+    assert.deepEqual(await verifyCandidate(dir, expected), { bytes: blob, manifest });
+    let stagedPath;
+    await withVerifiedCandidate(dir, expected, async (verifiedPath, verifiedManifest) => {
+      stagedPath = verifiedPath;
+      assert.notEqual(stagedPath, path);
+      assert.deepEqual(verifiedManifest, manifest);
+      await writeFile(path, Buffer.alloc(blob.length));
+      assert.deepEqual(await readFile(stagedPath), blob);
+    });
+    await assert.rejects(readFile(stagedPath), { code: 'ENOENT' });
+    await writeFile(path, blob);
+    await assert.rejects(verifyCandidate(dir, { ...expected, sourceSha: 'd'.repeat(40) }));
+    await assert.rejects(verifyCandidate(dir, { ...expected, sha256: 'a'.repeat(64) }));
+    await writeFile(path, Buffer.alloc(blob.length));
+    await assert.rejects(verifyCandidate(dir, expected));
+    await writeFile(manifestPath, JSON.stringify({ ...manifest, filename: '../outside.tgz' }));
+    await assert.rejects(verifyCandidate(dir, expected));
+    await writeFile(manifestPath, Buffer.alloc(16 * 1024 + 1));
+    await assert.rejects(verifyCandidate(dir, expected), /bounded/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('public acceptance cannot select a local candidate artifact', async () => {
+  const source = await readFile(new URL('./public-launcher-acceptance.mjs', import.meta.url), 'utf8');
+  assert.match(source, /launcher-source\.json/);
+  assert.match(source, /spec:\s*`\$\{launcher\.name\}@\$\{launcher\.version\}`/);
+  assert.doesNotMatch(source, /LAUNCHER_CANDIDATE|verifyCandidate|--package/);
 });
