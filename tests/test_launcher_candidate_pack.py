@@ -11,12 +11,11 @@ import pytest
 from test_pack_scripts import write_archive
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_VERSION = json.loads(
-    (ROOT / "launcher-source.json").read_text(encoding="utf-8")
-)["version"]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 builder = importlib.import_module("pack_launcher_candidate")
+PUBLIC_VERSION = builder.published_launcher_pin(ROOT)["version"]
+PUBLIC_RECEIPT = Path("launcher-releases") / f"{PUBLIC_VERSION}.json"
 
 
 def git(root, *args):
@@ -54,7 +53,7 @@ def staging_repo(tmp_path):
     git(repo, "config", "--local", "core.symlinks", "false")
     source = repo / "integrations/managed"
     shutil.copytree(ROOT / "integrations/managed", source)
-    shutil.copy(ROOT / "launcher-source.json", repo / "launcher-source.json")
+    shutil.copytree(ROOT / "launcher-releases", repo / "launcher-releases")
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "public baseline")
     base = git(repo, "rev-parse", "HEAD")
@@ -98,7 +97,7 @@ def test_packer_uses_git_blobs_not_worktree_and_preserves_public_pin(
 ):
     repo, candidate = staging_repo
     git(repo, "update-ref", "refs/remotes/origin/candidate", candidate)
-    public_pin = (repo / "launcher-source.json").read_bytes()
+    public_pin = (repo / PUBLIC_RECEIPT).read_bytes()
     (repo / "integrations/managed/tools.json").write_text(
         "uncommitted", encoding="utf-8"
     )
@@ -138,7 +137,7 @@ def test_packer_uses_git_blobs_not_worktree_and_preserves_public_pin(
     assert len(evidence["sha256"]) == 64
     assert evidence["integrity"].startswith("sha512-")
     assert (tmp_path / "bundle" / evidence["filename"]).is_file()
-    assert (repo / "launcher-source.json").read_bytes() == public_pin
+    assert (repo / PUBLIC_RECEIPT).read_bytes() == public_pin
 
 
 def test_packer_rejects_a_nonregular_candidate_member(staging_repo, tmp_path):

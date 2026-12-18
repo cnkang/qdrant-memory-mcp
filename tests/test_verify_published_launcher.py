@@ -2,7 +2,7 @@
 
 import base64
 import hashlib
-import importlib.util
+import importlib
 import io
 import json
 import tarfile
@@ -14,14 +14,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(autouse=True)
+def script_imports(monkeypatch):
+    """Load verifier dependencies from the scripts directory, as its CLI does."""
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+
+
 def verifier():
-    """Load the published launcher verification module."""
-    spec = importlib.util.spec_from_file_location(
-        "verify_published_launcher", ROOT / "scripts/verify_published_launcher.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return importlib.import_module("verify_published_launcher")
 
 
 class Response:
@@ -82,7 +82,9 @@ def build(root, files, members=None):
         "runtime_version": runtime["version"],
         "integrity": integrity(body),
     }
-    (root / "launcher-source.json").write_text(json.dumps(pin), encoding="utf-8")
+    receipts = root / "launcher-releases"
+    receipts.mkdir()
+    (receipts / f"{package['version']}.json").write_text(json.dumps(pin), encoding="utf-8")
     return source, pin, body
 
 
@@ -175,6 +177,41 @@ def test_main_verifies_the_pinned_tarball(tmp_path, capsys, monkeypatch):
         "version": pin["version"],
         "integrity": pin["integrity"],
     }
+
+
+def test_current_release_receipt_does_not_fall_back_to_an_adapter_pin(tmp_path):
+    """A missing managed receipt is an error even if an adapter receipt exists."""
+    _, pin, _ = build(tmp_path, {})
+    (tmp_path / "launcher-source.json").write_text(json.dumps(pin), encoding="utf-8")
+    receipt = tmp_path / "launcher-releases" / f"{pin['version']}.json"
+    receipt.unlink()
+    with pytest.raises(FileNotFoundError, match="launcher-releases"):
+        verifier().published_launcher_pin(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("name", "@outside/launcher", "checkout"),
+        ("version", "0.1.0-rc.2", "checkout"),
+        ("runtime_version", "0.7.2", "checkout"),
+        ("manifest_version", "../outside", "exact managed launcher prerelease"),
+        ("manifest_version", "0.1.0-rc.13/", "exact managed launcher prerelease"),
+    ],
+)
+def test_current_release_receipt_rejects_drift(tmp_path, field, value, message):
+    source, pin, _ = build(tmp_path, {})
+    receipt = tmp_path / "launcher-releases" / f"{pin['version']}.json"
+    if field == "manifest_version":
+        manifest = source / "package.json"
+        package = json.loads(manifest.read_text(encoding="utf-8"))
+        package["version"] = value
+        manifest.write_text(json.dumps(package), encoding="utf-8")
+    else:
+        pin[field] = value
+        receipt.write_text(json.dumps(pin), encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        verifier().published_launcher_pin(tmp_path)
 
 
 def test_main_rejects_a_registry_integrity_mismatch(tmp_path, monkeypatch):

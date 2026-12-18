@@ -8,9 +8,9 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from pack_launcher import FILES, ROOT, inspect, normalize, sha512_integrity
-
-NAME = "@cnkang/qdrant-memory-launcher"
+from pack_launcher import (
+    FILES, NAME, PRERELEASE, ROOT, inspect, normalize, published_launcher_pin, sha512_integrity,
+)
 MAX_FILE = 4 * 1024 * 1024
 
 
@@ -93,7 +93,7 @@ def candidate_filename(stage, public_version):
     """Reject reusing the public answer or packaging an unrelated npm project."""
     package = json.loads((stage / "package.json").read_text(encoding="utf-8"))
     version = package["version"]
-    if package["name"] != NAME or not re.fullmatch(r"\d+\.\d+\.\d+-rc\.\d+", version):
+    if package["name"] != NAME or not isinstance(version, str) or not PRERELEASE.fullmatch(version):
         raise ValueError("Expected a prerelease managed launcher package")
     if version == public_version:
         raise ValueError("Candidate must not reuse the pinned public version")
@@ -136,9 +136,7 @@ def pack(stage, output, workspace):
 def build(repo, source_sha, output):
     """Write a single immutable candidate artifact and its evidence manifest."""
     source = checked_source(repo, source_sha)
-    public_version = json.loads(
-        (repo / "launcher-source.json").read_text(encoding="utf-8")
-    )["version"]
+    public_version = published_launcher_pin(repo)["version"]
     output.mkdir(parents=True, exist_ok=False)
     with TemporaryDirectory(prefix="launcher-candidate-") as directory:
         workspace = Path(directory)
