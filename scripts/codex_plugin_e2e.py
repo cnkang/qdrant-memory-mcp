@@ -695,7 +695,9 @@ def execute(work, evidence, args):
     codex_home.mkdir(mode=0o700)
 
     # A. Repository marketplace: install, inspect, disable-proof, remove.
-    repo = install_plugin(env, work, ROOT, codex_home)
+    repo = install_plugin(
+        env, work, acceptance.prepare_source_marketplace(work), codex_home
+    )
     assert repo["version"] == release["plugin_version"], repo
     assert repo["env_forwarding"]["all_present"], repo["env_forwarding"]
     evidence.step(

@@ -11,7 +11,7 @@ until the native client actually adopts the facts; no unsupported native writes.
 
 Marketplace: **Kang's plugins** (`cnkang`). Plugin: **Qdrant Memory for Codex**.
 
-**Unpublished portable 0.1.5 candidate.** MCP 0.4.0 and Runtime 0.8.0 are published. Runtime limits first-party HTTP responses, but standard HTTPX remains installed. Its [advisory](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778) is open; prior release exceptions do not cover this plugin. Use an isolated test profile until qualification is complete.
+**Unpublished portable 0.1.5 candidate.** MCP 0.4.0 and Runtime 0.8.0 are published. Runtime limits first-party HTTP responses, but standard HTTPX remains installed. The maintainer approved a [version-specific risk exception](#httpx-risk-accepted-for-015-only) for its open advisory. That decision does not carry to other versions or remove the affected dependency. Use an isolated test profile until qualification is complete.
 
 Requirements: Codex with portable plugins, Node 20+, uv and Python 3.11
 for the setup below. The pinned requirements include local CPU embeddings:
@@ -114,6 +114,15 @@ codex plugin remove qdrant-memory@cnkang
 Uninstall never deletes Qdrant, native data, model cache or exports. Roll back by
 reinstalling the previous exact plugin commit and selecting the retained profile;
 do not reset the collection. JSON/Markdown remains readable without any plugin.
+
+## HTTPX risk accepted for 0.1.5 only
+
+The maintainer approved a one-time exception on 2026-12-18 for portable plugin
+0.1.5 in the `cnkang` Git marketplace, using public MCP 0.4.0 and Runtime 0.8.0.
+It covers [SNYK-PYTHON-HTTPX-23352778 / CVE-2026-142228](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+for standard HTTPX 0.29.0 as resolved in qualification. The [verification record](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/codex-plugin-verification.md#portable-015-httpx-release-decision)
+describes the dependency paths and what Runtime does and does not protect.
+This is a release decision, not a patched dependency or a waived CI check.
 
 ## Release status and privacy
 

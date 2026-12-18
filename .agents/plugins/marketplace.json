@@ -1,11 +1,21 @@
 {
   "name": "cnkang",
-  "interface": {"displayName": "Kang's plugins"},
+  "interface": {
+    "displayName": "Kang's plugins"
+  },
   "plugins": [
     {
       "name": "qdrant-memory",
-      "source": {"source": "local", "path": "./plugins/qdrant-memory"},
-      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cnkang/qdrant-memory-mcp.git",
+        "path": "./plugins/qdrant-memory",
+        "sha": "33ae09d4ad4c24b69720f86d59d5e4a2d0818f4c"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
       "category": "Productivity"
     }
   ]
