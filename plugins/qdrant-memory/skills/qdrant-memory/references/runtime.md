@@ -5,11 +5,11 @@ This skill supplies instructions. The shared [Qdrant memory backend](https://git
 The private compatibility examples pin Runtime 0.2.2 and MCP distribution 0.1.3,
 the verified private compatibility baseline for this skill. These minimum
 versions do not provide the Runtime 0.5.0 Owner controls. This skill targets
-Runtime 0.7.3. Its `mcp` extra provides the standalone stdio server directly.
+Runtime 0.8.0. Its `mcp` extra provides the standalone stdio server directly.
 The separately versioned metadata-only [MCP distribution](https://pypi.org/project/qdrant-memory-mcp/)
-is published at 0.3.7. The Runtime and MCP distribution versions are independent.
-Runtime 0.7.3 and MCP 0.3.7 support MCP Python SDK 1.x and 2.x. The
-unpublished Runtime candidate preserves Hermes Native and both standalone SDK
+is published at 0.4.0. The Runtime and MCP distribution versions are independent.
+Runtime 0.8.0 and MCP 0.4.0 support MCP Python SDK 1.x and 2.x. The
+published Runtime preserves Hermes Native (Hermes 1.0.1+) and both standalone SDK
 majors. Only its optional modern stdio path needs a separate environment with
 `mcp>=2.3,<3` and `httpx2>=2.18.1,<3`. See [SDK and wire protocol](mcp.md#python-sdk-and-protocol-compatibility).
 Do not upgrade the Hermes host for it or install unpublished versions from PyPI.
@@ -17,7 +17,7 @@ Do not upgrade the Hermes host for it or install unpublished versions from PyPI.
 The Runtime installer needs Python 3.11+. Python 3.15 installer qualification
 does not cover Hermes Native, local ONNX embeddings or free-threaded 3.15t.
 The Runtime can resolve [affected HTTPX versions](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
-through 0.29.0. Check the [release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)
+through 0.29.0. Check the [release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/144f3b716aa953c6a7c5e3bf0d5a1e47960bba56/docs/design/httpx-snyk-23352778-decision.md#release-impact)
 before rollout. A Skill update does not patch Runtime dependencies.
 Use only trusted endpoints; that precaution does not clear the advisory.
 
@@ -33,22 +33,22 @@ sizes/hashes and atomic cache publication. Managed launchers allow forty
 minutes for setup. Authorize the initial model download explicitly; ordinary
 memory operations do not download models.
 
-## Install Runtime 0.7.3 for Owner controls and Codex portability
+## Install Runtime 0.8.0 for Owner controls and Codex portability
 
 When Owner setup is explicitly authorized, select a new private environment and
 request the version that provides the controls:
 
 ```bash
 python3 /path/to/installed/qdrant-memory/scripts/install_runtime.py \
-  --venv /private/path/qdrant-owner-env --version 0.7.3
+  --venv /private/path/qdrant-owner-env --version 0.8.0
 /private/path/qdrant-owner-env/bin/qdrant-memory --help
 ```
 
-The published `v0.7.3` tag resolves to immutable source commit
-[`62cf418f3de3ab59dd93989eb5f5c40131317605`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/62cf418f3de3ab59dd93989eb5f5c40131317605).
+The published `v0.8.0` tag resolves to immutable source commit
+[`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/144f3b716aa953c6a7c5e3bf0d5a1e47960bba56).
 The PyPI wheel SHA-256 is
-`ae41d7f7be6058f262e727e205914a81df4531a1a926226c79fd134a150e46ed`.
-Runtime 0.7.3 binds upgrade plans to the Ledger write watermark and reset epoch,
+`fa6c37c07a83f7dfd1f83f590976f8cbe311bbe9215ff99db65b2f5fca89a15b`.
+Since 0.7.3, the Runtime binds upgrade plans to the Ledger write watermark and reset epoch,
 verifies the Qdrant snapshot and copied SQLite Ledger before publishing an
 embedded recovery point, and preserves a valid checkpoint when storage is full.
 See [operator workflows](operator-workflows.md) for the resume and plan
@@ -149,7 +149,7 @@ available, the agent can run the installed skill's [installer](../scripts/instal
 
 ```bash
 python3 /path/to/installed/qdrant-memory/scripts/install_runtime.py \
-  --venv /private/path/qdrant-env --version 0.7.3
+  --venv /private/path/qdrant-env --version 0.8.0
 ```
 
 Use the actual installed skill path reported by `npx skills` (global Codex usually
@@ -172,12 +172,12 @@ profile and destination, and retain the same scope. Reuse the collection only
 when the embedding pipeline is unchanged. For FastEmbed 0.9.0 to 0.9.1, use the
 new profile and collection procedure above.
 For an explicitly authorized candidate/development/fallback source, use
-`--version 0.7.3 --revision FULL_40_CHARACTER_SHA`. The installer verifies both
+`--version 0.8.0 --revision FULL_40_CHARACTER_SHA`. The installer verifies both
 version and VCS commit. A moving `main` or short SHA is rejected. Source installs
 are optional and never the production default. Never silently fall back from PyPI.
-The immutable Runtime 0.7.3 release commit is
-`62cf418f3de3ab59dd93989eb5f5c40131317605`; CI's current-release acceptance
-installs published Runtime 0.7.3 from PyPI and exercises the default installer
+The immutable Runtime 0.8.0 release commit is
+`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`; CI's current-release acceptance
+installs published Runtime 0.8.0 from PyPI and exercises the default installer
 path. The standalone compatibility lane retains Runtime 0.2.2 at commit
 `c85d2bce788b117dddd854bb124971f7de8e564c`. The published release tag is the
 source of truth.
@@ -262,7 +262,7 @@ installation remains a separate operator-authorized development route. Existing
 environments are verified without reinstallation, so this flag does not
 retroactively certify their bytes.
 
-New installations default to Runtime 0.7.3. Runtime 0.2.2 remains the tested
+New installations default to Runtime 0.8.0. Runtime 0.2.2 remains the tested
 private-compatibility baseline in explicit examples and CI fixture pins. Runtime
 0.4.0 adds the separately configured shared owner. Use Runtime 0.5.0 or later for
 protected policy, doctor and remote Owner features, and discover its schemas before

@@ -8,7 +8,7 @@
   "runtime_commit": "144f3b716aa953c6a7c5e3bf0d5a1e47960bba56",
   "runtime_repository": "https://github.com/cnkang/hermes-plugin-qdrant-memory",
   "skill_version": "0.4.10",
-  "skill_commit": "b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc",
+  "skill_commit": "85f50ff8a880538031f27cab42c9976f571f9b2b",
   "skill_repository": "https://github.com/cnkang/skills",
   "dependency_policy": "direct pins; transitive hashes NOT VERIFIED for public-directory bundle",
   "test_evidence": "VERIFICATION.md",

@@ -8,10 +8,9 @@
 to load. A local checkout or successful launcher preparation does not verify
 the npm artifact. Do not downgrade or change an existing profile as a workaround.
 
-**DSH Bundle rc.7 candidate target: DSH `0.3.0-rc.3` only.** This does
-not make a published npm Bundle installable. New versions require passing real
-host contract tests in the MCP repository. DSH 0.2.x and earlier 0.3.0
-prereleases, including `0.3.0-rc.2`, are not supported by the rc.7 candidate.
+**Published DSH Bundle rc.7 supports DSH `0.3.0-rc.3` only.**
+Use the [versioned npm package](https://www.npmjs.com/package/@cnkang/qdrant-memory-dsh-bundle/v/0.2.0-rc.7).
+DSH 0.2.x and other 0.3.0 prereleases are not supported by rc.7.
 Check `dsh --version` and confirm the current installation guide agrees before
 any setup. On another version, do not set up or enable Qdrant Memory and do not
 work around the check: DSH rejects the staged Bundle ("is incompatible with
@@ -28,13 +27,13 @@ explicitly supports that exact version. The overlay does not load the Bundle,
 capture turns or prefetch memory.
 Loading this Skill does not authorize installing software or modifying a profile.
 
-## Native lifecycle adapter status (source preview only)
+## Native lifecycle adapter (Bundle rc.7)
 
-The source candidate pins exactly DSH `0.3.0-rc.3` and its Node.js floor; read
+The released Bundle pins exactly DSH `0.3.0-rc.3` and its Node.js floor; read
 the current pins from the [MCP guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-integration.md#native-lifecycle-adapter-unreleased-preview)
 instead of assuming a version. A passing source check does not make any npm
 Bundle installable.
-The published launcher pin is `0.1.0-rc.15` and selects Runtime 0.7.3.
+Bundle rc.7 pins Launcher `0.1.0-rc.15`, which selects Runtime 0.7.3.
 The private Native module is not a separate publication.
 Runtime 0.6.2 added recovery for persisted Owner events.
 When `auto_capture.enabled` is true, DSH session recovery checks
@@ -47,7 +46,7 @@ background capture and recovery. The protected Cloud matrix with real-model
 Ollama calls is not yet green, full UPDATE/CONFLICT and cross-client
 acceptance is incomplete, and Desktop GUI acceptance remains unverified.
 
-The candidate defaults to `mode: legacy`, preserving the existing four tools
+The rc.7 Bundle defaults to `mode: legacy`, preserving the existing four tools
 without requiring an Owner token. It rejects automatic memory in Legacy mode.
 `native-owner` selects only the HTTPS Owner lifecycle; `unified-owner` connects
 the four tools and lifecycle to the same endpoint and token. Changing modes
@@ -59,7 +58,7 @@ does not authorize every person using it. First enabling Capture excludes
 earlier history. Recovery may replay only turns after the durable activation
 boundary, using stable Owner receipts; no implicit backfill is authorized.
 
-The preview keeps `auto_recall.enabled`, `auto_capture.enabled`, and
+The rc.7 Bundle keeps `auto_recall.enabled`, `auto_capture.enabled`, and
 `memory_injection.enabled` false by default. Recall needs both recall and
 injection enabled; capture is independent. It asks DSH's current model route to
 extract candidates and sends those candidates, not the raw assistant transcript,
@@ -72,7 +71,7 @@ durable receipts and Qdrant writes. No automatic sharing between DSH, Hermes,
 or WorkBuddy private profiles is implied.
 
 For the Bundle's storage modes, mode changes, uninstall and recovery, read the
-[candidate Bundle configuration guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/integrations/dsh/bundle/README.md).
+[Bundle configuration guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/integrations/dsh/bundle/README.md).
 For the Native adapter's configuration recipes and its separate rollback
 (disable the switches, then remove only the Native plugin), read the
 [Native adapter guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/integrations/dsh/native/README.md#migration-rollback-and-troubleshooting).
@@ -100,8 +99,8 @@ Apply the additional overlay with `dsh web --patch /absolute/path/to/overlay`.
 Do not overwrite `cordis.patch.yml` or modify the default Profile. Enable only
 one Qdrant Memory overlay per profile. Never combine it with a Bundle.
 
-The four-tool checks below apply to the overlay. In the source preview
-they also apply to `legacy` and `unified-owner`. The `native-owner` preview
+The four-tool checks below apply to the overlay. In rc.7
+they also apply to `legacy` and `unified-owner`. The `native-owner` mode
 opens no MCP connection and provides no MCP tools.
 
 With server name `qdrant-memory`, discover:

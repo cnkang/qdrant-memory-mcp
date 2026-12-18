@@ -68,7 +68,7 @@ prefix. Match the discovered schema and raw tool suffix. Never invent a tool or
 strip scope checks. Do not install, update to, or enable the published npm Bundle
 `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`: the tarball omits
 `native/index.js`, so all modes fail to load. Keep existing profiles intact.
-The DSH Bundle rc.7 candidate targets DSH `0.3.0-rc.3` only; do not
+The published DSH Bundle rc.7 supports DSH `0.3.0-rc.3` only; do not
 set up or enable it on other versions, including 0.2.x and 0.3.0-rc.2. For an
 authorized new explicit MCP setup, confirm the current MCP installation guide matches
 your host before using the Python/uvx overlay in [DSH setup](references/dsh.md).
@@ -163,7 +163,7 @@ of a new, empty destination or a provider switch. Enable the plugin with
 `hermes memory setup` and select qdrant-memory only for the authorized target
 profile. If the plugin cannot be used for that profile, register this skill's
 MCP server only when the user chooses that interface. Other agents can still
-use this skill. The Catalog pins Runtime 0.7.3 at the release commit and can lag
+use this skill. Runtime 0.8.0 native requires Hermes 1.0.1 or newer. The Catalog pins Runtime 0.7.3 at the release commit and can lag
 PyPI between releases; use the
 [installation guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md)
 for the reviewed fixed-SHA source alternative.

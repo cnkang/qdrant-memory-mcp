@@ -17,7 +17,7 @@ Marketplace 展示名为 **Kang's plugins**，标识为 `cnkang`；安装选择�
 **可移植插件 0.1.5 尚未发布。** MCP 0.4.0 和 Runtime 0.8.0 都已发布。Runtime 限制自身处理的 HTTP 响应，但仍安装标准 HTTPX，其[安全公告](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)仍未关闭；其他版本的发布例外不适用于该插件。验收完成前请使用独立测试环境。
 插件通过公开 PyPI 安装精确锁定的 MCP 0.4.0 和 Runtime 0.8.0；安装不需要 Git 或源码构建。
 `release.json` 中不可变源码提交仅用于记录来源。插件候选版本为 0.1.5，固定使用
-MCP 0.4.0、Runtime 0.8.0 和 Skill 0.4.10（未发布的 Skill 快照，固定 Skills 提交 `b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`）。没有新增记忆引擎；
+MCP 0.4.0、Runtime 0.8.0 和 Skill 0.4.10（固定 Git 快照，未独立发布，Skills 提交 `85f50ff8a880538031f27cab42c9976f571f9b2b`）。没有新增记忆引擎；
 Hermes、DSH 和 WorkBuddy 按各自的版本及验收门禁独立发布。
 
 每次更新插件后，重新执行英文指南中固定的 `uv pip install` 命令，再重新连接。

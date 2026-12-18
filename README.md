@@ -35,7 +35,7 @@ MCP, the managed launcher and the canonical Skill.
 | Path | Published artifact and pin | Current status and acceptance boundary |
 |---|---|---|
 | [Stable stdio MCP](docs/quickstart.md) | PyPI `qdrant-memory-mcp==0.4.0`, Runtime 0.8.0 | 0.4.0 release candidate; the public 0.3.7 remains available. Release acceptance uses isolated profiles and a deterministic embedding fixture. This does not establish every live model/provider combination. |
-| [Codex plugin](plugins/qdrant-memory/README.md) | Candidate 0.1.5; MCP 0.4.0, Runtime 0.8.0 (`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`), Skill 0.4.10 (`b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`) | Not submitted to the public plugin directory. Exact candidate CLI qualification is pending; Desktop GUI and native-memory adoption are separate. |
+| [Codex plugin](plugins/qdrant-memory/README.md) | Candidate 0.1.5; MCP 0.4.0, Runtime 0.8.0 (`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`), Skill 0.4.10 (`85f50ff8a880538031f27cab42c9976f571f9b2b`) | Not submitted to the public plugin directory. Exact candidate CLI qualification is pending; Desktop GUI and native-memory adoption are separate. |
 | [DSH Bundle](docs/dsh-integration.md) | npm prerelease `0.2.0-rc.7` supports DSH `0.3.0-rc.3` only; launcher 0.1.0-rc.15, Runtime 0.7.3. **BLOCKED:** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js`. | Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`; launcher 0.1.0-rc.10, Runtime 0.6.2, Skill 0.4.4 | Exact-tag packaging and protocol gates passed. Marketplace GUI import, clean-machine provisioning and full application restart remain unverified. |
 
