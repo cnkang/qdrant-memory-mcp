@@ -1,0 +1,6 @@
+{
+  "name": "@cnkang/qdrant-memory-launcher",
+  "version": "0.1.0-rc.16",
+  "runtime_version": "0.8.0",
+  "integrity": "sha512-YUAs8V+4+2tO71Vh8YVqDbt0Hxk4o2M/A14EaXPbK/vYvSJG7ZVPrztdF4NGVJuPdUwnIwtWSw1yAffnEPY43w=="
+}

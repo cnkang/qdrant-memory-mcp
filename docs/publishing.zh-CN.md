@@ -101,6 +101,30 @@ PyPI 文件并对之测试，然后重跑 Registry 校验/发布。此过程不�
    都要重建 ZIP 并用这份 ZIP 重跑受保护云端验收。公开 GitHub 仓库就是 `cnkang` Codex
    源 Marketplace。OpenAI 公共目录提交是独立流程，此次发布不代表已提交。
 
+## 托管 Launcher 0.1.0-rc.16
+
+[npm rc.16](https://www.npmjs.com/package/@cnkang/qdrant-memory-launcher/v/0.1.0-rc.16)
+固定已公开的 Runtime 0.8.0。本次发布使用 `next`，`latest` 仍为 rc.15。
+现有 WorkBuddy 和 DSH rc.7 仍读取 `launcher-source.json` 中的 rc.15 固定值；
+[rc.16 不可变收据](../launcher-releases/0.1.0-rc.16.json)只对应托管 Launcher 源码。
+
+[三平台验收](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50261320059)
+在 Linux、macOS、Windows 上测试了提交
+`cd5f33a38176ce6d3b43769c5817b35bd3ac2a0d` 构建出的同一份包。
+[npm 官方包](https://registry.npmjs.org/@cnkang/qdrant-memory-launcher/-/qdrant-memory-launcher-0.1.0-rc.16.tgz)
+为 68,634 字节，SHA-256 为
+`2e1074dd3def5431d7a874c43cef1da12185d0e85f58c719341ce39c582402b8`，
+SHA-512 与收据相符。macOS 匿名空环境安装、DSH 桥接握手、列出四项工具以及
+未执行准备时拒绝检索均通过。该公开验收没有创建后端，也没有测试 WorkBuddy 界面。
+
+维护者于 2026-12-18 单次批准发布上述准确产物，接受
+[SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+在标准 HTTPX 0.28.1 的剩余风险。三条路径分别经 Runtime 直接引入、Qdrant Client
+和 FastEmbed 的 Hugging Face Hub 依赖引入。Runtime 0.8.0 在由其控制的 HTTP
+路径上做了防护。默认本地嵌入读取已校验的模型，不走 Hub 下载；显式模型下载有
+编码、大小、时间和固定摘要校验。标准 HTTPX 仍然安装，已锁定的 HTTPX2 2.18.1
+属于独立依赖。本次批准不改扫描，不适用于后续 Launcher 版本或其他包。
+
 ## 适配器附件
 
 [WorkBuddy 适配器](../integrations/workbuddy/README.md)增加一个独立的、由 tag 触发的

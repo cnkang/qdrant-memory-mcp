@@ -15,6 +15,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from pack_launcher import published_launcher_pin
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "https://registry.npmjs.org"
 
@@ -58,7 +60,7 @@ def verify(body, pin, source):
     actual = integrity(body)
     if actual != pin["integrity"]:
         raise ValueError(
-            f"Published launcher integrity {actual} differs from launcher-source.json"
+            f"Published launcher integrity {actual} differs from the exact release receipt"
         )
     with tarfile.open(fileobj=io.BytesIO(body)) as archive:
         members = {name: archive.getmember(name) for name in archive.getnames()}
@@ -70,7 +72,7 @@ def verify(body, pin, source):
         runtime = json.loads(member_bytes(archive, "package/runtime.json"))
         if package["version"] != pin["version"]:
             raise ValueError(
-                "Published package version differs from launcher-source.json"
+                "Published package version differs from the exact release receipt"
             )
         checkout_manifest = json.loads(
             (source / "package.json").read_text(encoding="utf-8")
@@ -78,7 +80,7 @@ def verify(body, pin, source):
         if package != checkout_manifest:
             raise ValueError("Published package.json differs from this checkout")
         if runtime["version"] != pin["runtime_version"]:
-            raise ValueError("Published runtime.json differs from launcher-source.json")
+            raise ValueError("Published runtime.json differs from the exact release receipt")
         allowed = {f"package/{name}" for name in package["files"]}
         allowed |= {
             "package/package.json",
@@ -111,10 +113,10 @@ def main(argv=None):
     parser.add_argument("--root", type=Path, default=ROOT)
     arguments = parser.parse_args(argv)
     root = arguments.root
-    pin = json.loads((root / "launcher-source.json").read_text(encoding="utf-8"))
+    pin = published_launcher_pin(root)
     document = registry_metadata(pin["name"], pin["version"])
     if document["dist"]["integrity"] != pin["integrity"]:
-        raise ValueError("Registry integrity differs from launcher-source.json")
+        raise ValueError("Registry integrity differs from the exact release receipt")
     body = download(document["dist"]["tarball"])
     print(json.dumps(verify(body, pin, root / "integrations/managed")))
     return 0

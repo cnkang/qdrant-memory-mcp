@@ -32,13 +32,12 @@ Both jobs reject skipped tests.
   The modern suite uses `python -I -m qdrant_memory.modern_mcp` with a
   disposable home and tests negotiation, scopes, CRUD, restart, stdout and
   recovery. The default entry point and its SDK 1.x/2.x matrix are unchanged.
-- The managed launcher keeps its published Runtime 0.7.3 locks, wheel hashes and
-  `integrations/managed/tools.json` unchanged. Runtime `main` has a schema
-  description difference in the search tool added after 0.7.3, so the candidate
-  managed bridge fails its strict catalogue comparison until that file is
-  resynchronised. Do that and regenerate immutable Runtime locks only when the
-  next Runtime release is published; do not alter launcher `0.1.0-rc.15`
-  metadata in place.
+- The managed launcher verifies the official npm tarball against the immutable
+  receipt for its packaged version in `launcher-releases/` and checks the payload
+  against the checkout. Launcher rc.16 pins Runtime 0.8.0 and its exact tool
+  catalogue. Existing adapter checks still use the rc.15 pin in
+  `launcher-source.json`. Neither receipt is rewritten to match another
+  published artifact.
 - Managed bridge tests use the launcher’s own hash-locked Runtime in a separate
   environment. They still require exact tool catalogue parity and exercise CRUD,
   scope, writer protection, restart and stdout with the actual Node bridge.

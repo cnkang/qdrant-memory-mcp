@@ -58,8 +58,13 @@ def prepare_launcher_pin(tmp_path, module, source):
     fixture_archive = tmp_path / "launcher-fixture.tgz"
     write_archive(fixture_archive, module, source, "launcher.mjs")
     integrity = module.sha512_integrity(fixture_archive)
-    (repo_root / "launcher-source.json").write_text(
-        json.dumps({"integrity": integrity}), encoding="utf-8")
+    package = json.loads((source / "package.json").read_text(encoding="utf-8"))
+    runtime = json.loads((source / "runtime.json").read_text(encoding="utf-8"))
+    pin = {"name": package["name"], "version": package["version"],
+           "runtime_version": runtime["version"], "integrity": integrity}
+    receipts = repo_root / "launcher-releases"
+    receipts.mkdir()
+    (receipts / f"{package['version']}.json").write_text(json.dumps(pin), encoding="utf-8")
     return fixture_archive, integrity, repo_root
 
 

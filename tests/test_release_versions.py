@@ -256,10 +256,6 @@ def test_dsh_documented_install_commands_match_pinned_bundle():
         (ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8")
     )
     runtime_version = project["project"]["dependencies"][0].rsplit("==", 1)[1]
-    managed = json.loads(
-        (ROOT / "integrations/managed/runtime.json").read_text(encoding="utf-8")
-    )
-    assert launcher["runtime_version"] == managed["version"]
     assert f"| Runtime | {runtime_version} |" in (
         ROOT / "docs/cross-harness-architecture.md"
     ).read_text(encoding="utf-8")
@@ -290,6 +286,21 @@ def test_dsh_documented_install_commands_match_pinned_bundle():
             "dsh plugin --profile <name> add "
             "@cnkang/qdrant-memory-dsh-bundle\n"
         ) not in contents, relative
+
+
+def test_managed_launcher_tracks_its_own_release_receipt():
+    """Managed source parity and historical adapter pins are independent."""
+    managed = ROOT / "integrations/managed"
+    package = json.loads((managed / "package.json").read_text(encoding="utf-8"))
+    version = package["version"]
+    pin = json.loads((ROOT / f"launcher-releases/{version}.json").read_text(encoding="utf-8"))
+    runtime = json.loads((managed / "runtime.json").read_text(encoding="utf-8"))
+    assert (pin["name"], pin["version"], pin["runtime_version"]) == (
+        package["name"], version, runtime["version"]
+    )
+    assert f"| Node launcher | {version} |" in (
+        ROOT / "docs/cross-harness-architecture.md"
+    ).read_text(encoding="utf-8")
 
 
 def test_workbuddy_readme_separates_published_and_next_launcher():

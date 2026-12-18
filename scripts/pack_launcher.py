@@ -1,7 +1,7 @@
 """Build and inspect the npm launcher archive without publishing it.
 
 npm does not emit identical tarball bytes on every operating system, so the
-integrity recorded in ``launcher-source.json`` belongs to the machine that
+integrity recorded in ``launcher-releases/<version>.json`` belongs to the machine that
 published the archive. Continuous integration compares the published tarball
 with this checkout instead of repacking it; see ``verify_published_launcher.py``.
 """
@@ -11,17 +11,39 @@ import base64
 import hashlib
 import json
 import os
+import re
 import stat
 import subprocess
 import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+NAME = "@cnkang/qdrant-memory-launcher"
+RELEASES = Path("launcher-releases")
+PRERELEASE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+")
 FILES = {
     "package.json", "launcher.mjs", "provision.mjs", "bridge.mjs", "bootstrap.mjs",
     "tools.json", "runtime.json", "requirements.in", "requirements.lock",
     "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
 }
+
+
+def published_launcher_pin(root):
+    """Select the immutable receipt for this checkout, not an adapter's pin."""
+    source = root / "integrations/managed"
+    package = json.loads((source / "package.json").read_text(encoding="utf-8"))
+    version = package["version"]
+    if package["name"] != NAME or not isinstance(version, str) or not PRERELEASE.fullmatch(version):
+        raise ValueError("Expected an exact managed launcher prerelease identity")
+    receipts = root / RELEASES
+    receipt = receipts / f"{version}.json"
+    if receipts.is_symlink() or receipt.is_symlink():
+        raise ValueError("Launcher release receipt must not be a symlink")
+    pin = json.loads(receipt.read_text(encoding="utf-8"))
+    runtime = json.loads((source / "runtime.json").read_text(encoding="utf-8"))
+    if (pin["name"], pin["version"], pin["runtime_version"]) != (NAME, version, runtime["version"]):
+        raise ValueError("Launcher release receipt differs from this checkout")
+    return pin
 
 
 def inspect(archive, source):
@@ -71,7 +93,7 @@ def main():
         raise ValueError("Repository output must be dist/launcher")
     if any(p.is_symlink() for p in [output, *output.parents]):
         raise ValueError("Output symlink forbidden")
-    pin = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
+    pin = published_launcher_pin(ROOT)
     output.mkdir(parents=True, exist_ok=True)
     # Pack in a fresh destination: never replace an existing release artifact.
     meta = json.loads((source / "package.json").read_text(encoding="utf-8"))
@@ -92,7 +114,7 @@ def main():
     if (packed.get("integrity") != pin.get("integrity")
             or archive_integrity != pin.get("integrity")):
         archive.unlink(missing_ok=True)
-        raise ValueError("Packed launcher integrity differs from launcher-source.json")
+        raise ValueError("Packed launcher integrity differs from the exact release receipt")
     print(json.dumps({"archive": str(archive), "sha256": inspect(archive, source), "integrity": archive_integrity}))
 
 

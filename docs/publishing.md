@@ -138,6 +138,35 @@ candidate as published.
    OpenAI public-directory submission is separate and is not implied by this
    release.
 
+## Managed Launcher 0.1.0-rc.16
+
+[npm rc.16](https://www.npmjs.com/package/@cnkang/qdrant-memory-launcher/v/0.1.0-rc.16)
+pins public Runtime 0.8.0. It was published to `next`; `latest` remains rc.15.
+Existing WorkBuddy and DSH rc.7 continue to use the rc.15 adapter receipt in
+`launcher-source.json`. The [immutable rc.16 receipt](../launcher-releases/0.1.0-rc.16.json)
+applies to the managed source, not to those adapters.
+
+The [three-platform qualification](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50261320059)
+tested source `cd5f33a38176ce6d3b43769c5817b35bd3ac2a0d` on Linux, macOS and
+Windows with the exact same package. The
+[public tarball](https://registry.npmjs.org/@cnkang/qdrant-memory-launcher/-/qdrant-memory-launcher-0.1.0-rc.16.tgz)
+is 68,634 bytes, SHA-256
+`2e1074dd3def5431d7a874c43cef1da12185d0e85f58c719341ce39c582402b8`.
+Its SHA-512 matches the receipt. An anonymous clean npm install and a DSH
+bridge handshake, four-tool listing and rejection before prepare passed on
+macOS. The public smoke did not provision a backend or exercise WorkBuddy GUI.
+
+On 2026-12-18 the maintainer approved the above exact tarball for one publication,
+accepting the residual risk under
+[SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+from standard HTTPX 0.28.1 through Runtime directly, Qdrant Client, and FastEmbed's
+Hugging Face Hub dependency. Runtime 0.8.0 mitigates affected behavior on its
+guarded HTTP routes. The default local embedding loads a verified model
+locally without the Hub fetch path; its explicit model downloader checks
+encoding, size, deadline and the pinned digest. Standard HTTPX remains
+installed and the locked HTTPX2 2.18.1 is separate. This approval does not
+modify scans or extend to later Launcher versions or other packages.
+
 ## Adapter attachments
 
 The [WorkBuddy adapter](../integrations/workbuddy/README.md) adds a separate
