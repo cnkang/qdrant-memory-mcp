@@ -1,6 +1,7 @@
 """Preview candidates must not race the protected first PyPI publication."""
 
 import importlib.util
+import json
 import tomllib
 import urllib.error
 import urllib.parse
@@ -14,9 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def mirror_root(tmp_path):
     """Exercise legacy mirror validation independently of production metadata."""
-    import json
-    (tmp_path / "launcher-releases").mkdir()
-    (tmp_path / "launcher-releases/0.1.0-rc.16.json").write_text((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text())
+    (tmp_path / "launcher-source.json").write_text((ROOT / "launcher-source.json").read_text())
     folder = tmp_path / "integrations/workbuddy"
     folder.mkdir(parents=True)
     mcp = json.loads((ROOT / "integrations/workbuddy/mcp.json").read_text())
@@ -163,7 +162,7 @@ def test_launcher_pin_reports_unverified_when_unpublished(monkeypatch):
 def test_launcher_pin_requires_matching_published_integrity(monkeypatch):
     import json as jsonlib
     check = module()
-    pin = jsonlib.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    pin = jsonlib.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
     payload = {"name": pin["name"], "version": pin["version"], "dist": {"integrity": pin["integrity"]}}
 
     class Response:
@@ -188,7 +187,7 @@ def test_launcher_pin_requires_matching_published_integrity(monkeypatch):
 def test_launcher_mirror_conflict_fails_closed(monkeypatch, mirror_root):
     import json as jsonlib
     check = module()
-    pin = jsonlib.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    pin = jsonlib.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
 
     class Response:
         def __init__(self, payload):
@@ -217,7 +216,7 @@ def test_launcher_mirror_conflict_fails_closed(monkeypatch, mirror_root):
 def test_launcher_mirror_absence_is_informational(monkeypatch, capsys, mirror_root):
     import json as jsonlib
     check = module()
-    pin = jsonlib.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    pin = jsonlib.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
     payload = {"name": pin["name"], "version": pin["version"], "dist": {"integrity": pin["integrity"]}}
 
     class Response:
@@ -241,12 +240,11 @@ def test_launcher_mirror_absence_is_informational(monkeypatch, capsys, mirror_ro
 def test_launcher_first_registry_must_be_canonical(tmp_path):
     import json as jsonlib
     check = module()
-    pin = (ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8")
+    pin = (ROOT / "launcher-source.json").read_text(encoding="utf-8")
     mcp = jsonlib.loads((ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
     servers = mcp["mcpServers"]["qdrant-memory"]
     servers["npmRegistries"] = ["https://registry.npmmirror.com", "https://registry.npmjs.org"]
-    (tmp_path / "launcher-releases").mkdir()
-    (tmp_path / "launcher-releases/0.1.0-rc.16.json").write_text(pin)
+    (tmp_path / "launcher-source.json").write_text(pin)
     (tmp_path / "integrations/workbuddy").mkdir(parents=True)
     (tmp_path / "integrations/workbuddy/mcp.json").write_text(jsonlib.dumps(mcp))
     with pytest.raises(ValueError, match="canonical registry"):
@@ -256,7 +254,7 @@ def test_launcher_first_registry_must_be_canonical(tmp_path):
 def test_launcher_mirror_version_without_canonical_fails_closed(monkeypatch, mirror_root):
     import json as jsonlib
     check = module()
-    pin = jsonlib.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    pin = jsonlib.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
     payload = {"name": pin["name"], "version": pin["version"], "dist": {"integrity": pin["integrity"]}}
 
     class Response:
@@ -280,7 +278,7 @@ def test_launcher_mirror_version_without_canonical_fails_closed(monkeypatch, mir
 def test_launcher_unreachable_mirror_is_informational(monkeypatch, capsys, mirror_root):
     import json as jsonlib
     check = module()
-    pin = jsonlib.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    pin = jsonlib.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
     payload = {"name": pin["name"], "version": pin["version"], "dist": {"integrity": pin["integrity"]}}
 
     class Response:
@@ -314,3 +312,33 @@ def test_public_launcher_acceptance_fails_closed_when_pin_is_unpublished():
     assert "steps.pin.outputs.launcher != 'true'" in workflow
     assert 'echo "Public npm acceptance: NOT VERIFIED' in workflow
     assert "exit 1" in workflow
+
+
+def test_legacy_dsh_route_and_workbuddy_check_different_public_pins(monkeypatch):
+    """A public WorkBuddy tarball must not certify a different DSH dependency."""
+    check = module()
+    old = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
+    workbuddy = json.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    requested = []
+
+    def published_entry(_, pin):
+        requested.append(pin)
+        return {"name": pin["name"], "version": pin["version"], "dist": {"integrity": pin["integrity"]}}
+
+    monkeypatch.setattr(check, "registry_entry", published_entry)
+    assert check.launcher(ROOT)
+    assert check.workbuddy_launcher(ROOT)
+    assert requested == [old, workbuddy]
+
+    monkeypatch.setattr(check, "registry_entry", lambda *_: published_entry(None, workbuddy))
+    with pytest.raises(ValueError, match="Conflicting public launcher identity"):
+        check.launcher(ROOT)
+
+
+def test_workflows_select_workbuddy_pin_explicitly():
+    workflow = (ROOT / ".github/workflows/workbuddy-release.yml").read_text(encoding="utf-8")
+    cross = (ROOT / ".github/workflows/cross-harness.yml").read_text(encoding="utf-8")
+    command = "public_install.py --require-launcher --workbuddy-connector"
+    assert command in workflow
+    assert cross.count(command) == 2
+    assert cross.count("public_install.py\n") == 2

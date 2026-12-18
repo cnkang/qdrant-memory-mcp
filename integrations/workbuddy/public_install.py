@@ -112,9 +112,21 @@ def mirror_entry(base, pin):
 
 
 def launcher(root):
-    """Check the pinned npm launcher identity, published integrity and mirror agreement."""
+    """Verify the legacy default used by the existing DSH release workflow."""
+    pin = json.loads((root / "launcher-source.json").read_text(encoding="utf-8"))
+    return verify_launcher(root, pin)
+
+
+def workbuddy_launcher(root):
+    """Verify the receipt selected by the exact WorkBuddy connector command."""
     mcp = json.loads((root / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
-    pin = read_launcher_pin(root, mcp)
+    return verify_launcher(root, read_launcher_pin(root, mcp), mcp=mcp)
+
+
+def verify_launcher(root, pin, *, mcp=None):
+    """Check the chosen pin's public npm identity, integrity and mirror agreement."""
+    if mcp is None:
+        mcp = json.loads((root / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
     canonical, *mirrors = mcp["mcpServers"]["qdrant-memory"]["npmRegistries"]
     if canonical != "https://registry.npmjs.org":
         raise ValueError("The first npm registry must be the canonical registry")
@@ -139,9 +151,10 @@ def launcher(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-launcher", action="store_true")
+    parser.add_argument("--workbuddy-connector", action="store_true")
     args = parser.parse_args()
     exists = available(ROOT)
-    launcher_ok = launcher(ROOT)
+    launcher_ok = workbuddy_launcher(ROOT) if args.workbuddy_connector else launcher(ROOT)
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8") as stream:
             stream.write(f"exists={str(exists).lower()}\n")

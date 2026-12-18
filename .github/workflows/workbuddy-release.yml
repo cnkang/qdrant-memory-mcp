@@ -39,7 +39,7 @@ jobs:
           python -m pip install --only-binary=:all: --no-deps .
           python -m pip check
       - name: Require the pinned public launcher before preparing release assets
-        run: python integrations/workbuddy/public_install.py --require-launcher
+        run: python integrations/workbuddy/public_install.py --require-launcher --workbuddy-connector
       - name: Verify source and build deterministic release connector
         env:
           RELEASE_TAG: ${{ github.ref_name }}

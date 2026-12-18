@@ -8,6 +8,7 @@ import { verifyCandidate, withVerifiedCandidate } from './launcher-candidate-acc
 import {
   createAcceptanceChildEnvironment,
   createPublicNpmEnvironment,
+  publicLauncherSpecs,
 } from './public-launcher-env.mjs';
 
 test('acceptance children inherit only OS launch variables and explicit paths', () => {
@@ -144,6 +145,22 @@ test('only the candidate build SHA and exact bytes can be passed to npm', async 
 test('public acceptance cannot select a local candidate artifact', async () => {
   const source = await readFile(new URL('./public-launcher-acceptance.mjs', import.meta.url), 'utf8');
   assert.match(source, /launcher-source\.json/);
-  assert.match(source, /spec:\s*`\$\{launcher\.name\}@\$\{launcher\.version\}`/);
+  assert.match(source, /\.\.\.publicLauncherSpecs\(launcher, connector\)/);
   assert.doesNotMatch(source, /LAUNCHER_CANDIDATE|verifyCandidate|--package/);
+});
+
+test('explicit WorkBuddy launcher selection keeps DSH on its legacy pin', () => {
+  const name = '@cnkang/qdrant-memory-launcher';
+  const legacy = { name, version: '0.1.0-rc.15' };
+  const config = spec => ({ mcpServers: { 'qdrant-memory': { args: ['-y', spec] } } });
+  assert.deepEqual(publicLauncherSpecs(legacy), { spec: `${name}@0.1.0-rc.15` });
+  assert.deepEqual(publicLauncherSpecs(legacy, config(`${name}@0.1.0-rc.16`)), {
+    spec: `${name}@0.1.0-rc.15`,
+    workbuddySpec: `${name}@0.1.0-rc.16`,
+  });
+
+  const malformedArgs = { mcpServers: { 'qdrant-memory': { args: { 1: `${name}@0.1.0-rc.16` } } } };
+  for (const invalid of [null, {}, malformedArgs, config(undefined), config(`${name}@next`), config('./local.tgz')]) {
+    assert.throws(() => publicLauncherSpecs(legacy, invalid), /WorkBuddy acceptance requires an exact/);
+  }
 });
