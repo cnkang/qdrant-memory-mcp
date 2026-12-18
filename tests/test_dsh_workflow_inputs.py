@@ -80,13 +80,25 @@ def test_fixed_packed_host_matrix_matches_the_exact_bundle_allowlist():
     workflow = _workflow("dsh-native.yml")
     job = workflow["jobs"]["packed-host-contract"]
     manifest = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8"))
-    assert job["strategy"]["matrix"]["dsh"] == manifest["engines"]["dsh"].split(" || ")
+    matrix = job["strategy"]["matrix"]["include"]
+    assert [entry["dsh"] for entry in matrix] == manifest["engines"]["dsh"].split(" || ")
+    for entry in matrix:
+        directory = ROOT / entry["dependency-dir"]
+        host_manifest = json.loads((directory / "package.json").read_text(encoding="utf-8"))
+        lock = json.loads((directory / "package-lock.json").read_text(encoding="utf-8"))
+        assert host_manifest["private"] is True
+        assert host_manifest["dependencies"] == {"@deepseek-ai/dsh": entry["dsh"]}
+        assert lock["packages"][""]["dependencies"] == host_manifest["dependencies"]
+        host = lock["packages"]["node_modules/@deepseek-ai/dsh"]
+        assert host["version"] == entry["dsh"]
+        assert host["integrity"].startswith("sha512-")
     assert workflow["on"]["push"]["branches"] == ["main"]
     assert workflow["permissions"] == {"contents": "read"}
     assert "if" not in job and "continue-on-error" not in job
     assert all("secrets." not in str(step) for step in job["steps"])
     steps = str(job["steps"])
     assert "npm ci --ignore-scripts" in steps
+    assert "npm install" not in steps
     assert "test_official_dsh_cli_installs_the_packed_bundle" in steps
     assert "env -i" in steps
     assert "skipped" in steps
