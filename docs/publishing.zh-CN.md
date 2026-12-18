@@ -13,6 +13,14 @@ Codex 各自的发布独立。[发布说明](releases/0.4.0.zh-CN.md)记录精�
 未针对 MCP 分发解除之前暂缓发布。Runtime 0.8.0 的一次性例外不适用于此分发；
 依赖审查绿灯或隔离传输测试通过也不能替代该决定。隔离路径仍安装标准 HTTPX。
 
+MCP 发行包不直接声明 HTTPX。此次只把 Runtime 的准确固定版本从 0.7.3 更新到 0.8.0；
+两版 Runtime 都直接依赖标准 HTTPX，也经由 Qdrant Client 间接依赖它。原已支持的 MCP
+Python SDK 1.30.0 也依赖标准 HTTPX；SDK 2.3.0 改用 HTTPX2，但不会移除 Runtime 的
+依赖路径。Runtime 0.8.0
+增加了 Qdrant REST 响应防护，并保留自身 HTTP 调用的防护。Qdrant REST 仍使用标准 HTTPX，
+未压缩响应没有通用的大小上限；这些措施不修复依赖本身。打 tag 之前须记录 MCP 对这些
+继承依赖的独立发布决定。
+
 安全评估完成且该主干提交通过全部规定检查后，受保护的 `v0.4.0` 工作流先发布 PyPI，
 验证公开安装，再发布 Registry 条目。两处都验证成功后才宣布可用。Python 版本 tag
 不再自动准备新的 WorkBuddy 草稿；其独立发布仍使用 `workbuddy-v*`，历史 tag
