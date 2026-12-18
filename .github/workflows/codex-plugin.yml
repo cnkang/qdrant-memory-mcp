@@ -131,7 +131,7 @@ jobs:
       - name: Install the published MCP pin used by the current portable plugin
         run: |
           python -m pip uninstall -y qdrant-memory-mcp
-          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.3.7
+          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.4.0
       - name: Test the portable plugin against its current published pins
         run: python -m pytest -q "${{ github.workspace }}/tests/test_codex_plugin.py"
         working-directory: ${{ runner.temp }}
@@ -149,11 +149,11 @@ jobs:
         env:
           EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.4.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
+          python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.5.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: codex-plugin-${{ matrix.os }}
-          path: dist/qdrant-memory-codex-0.1.4.zip
+          path: dist/qdrant-memory-codex-0.1.5.zip
           if-no-files-found: error
 
 
@@ -202,7 +202,7 @@ jobs:
       - name: Install the published MCP pin used by the current portable plugin
         run: |
           python -m pip uninstall -y qdrant-memory-mcp
-          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.3.7
+          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.4.0
       - name: Test the portable plugin against its current published pins
         run: python -m pytest -q "${{ github.workspace }}/tests/test_codex_plugin.py"
         working-directory: ${{ runner.temp }}
@@ -220,11 +220,11 @@ jobs:
         env:
           EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.4.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
+          python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.5.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: codex-plugin-macos-latest
-          path: dist/qdrant-memory-codex-0.1.4.zip
+          path: dist/qdrant-memory-codex-0.1.5.zip
           if-no-files-found: error
   merged-package:
     name: Validate merged revision with pinned skill snapshot
@@ -256,7 +256,7 @@ jobs:
       - name: Install the published MCP pin used by the current portable plugin
         run: |
           python -m pip uninstall -y qdrant-memory-mcp
-          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.3.7
+          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.4.0
       - name: Test the merged plugin against its current published pins
         run: python -m pytest -q "${{ github.workspace }}/tests/test_codex_plugin.py"
         working-directory: ${{ runner.temp }}
@@ -459,7 +459,7 @@ jobs:
       - name: Install the published MCP pin used by the current portable plugin
         run: |
           python -m pip uninstall -y qdrant-memory-mcp
-          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.3.7
+          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.4.0
       - name: Test the plugin against its current published pins
         run: python -m pytest -q "${{ github.workspace }}/tests/test_codex_plugin.py"
         working-directory: ${{ runner.temp }}
