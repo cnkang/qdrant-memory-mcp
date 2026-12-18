@@ -235,7 +235,8 @@ def asset_source(source):
     config.mkdir(parents=True, exist_ok=True)
     (config / 'connector-meta.json').write_text(json.dumps({'version': '0.1.0'}) + '\n')
     launcher = {'name': '@cnkang/qdrant-memory-launcher', 'version': '0.1.0-rc.2', 'runtime_version': '0.6.0', 'integrity': 'sha512-' + 'A' * 86 + '=='}
-    (source / 'launcher-source.json').write_text(json.dumps(launcher))
+    (source / 'launcher-releases').mkdir()
+    (source / 'launcher-releases/0.1.0-rc.2.json').write_text(json.dumps(launcher))
     mcp = {'mcpServers': {'qdrant-memory': {'type': 'stdio', 'command': 'npx', 'args': ['-y', '@cnkang/qdrant-memory-launcher@0.1.0-rc.2', 'mcp', 'workbuddy', '--auto-setup'], 'runtime': {'type': 'node', 'version': '20'}, 'npmRegistries': ['https://registry.npmjs.org'], 'timeout': 60000}}}
     (config / 'mcp.json').write_text(json.dumps(mcp))
     skill = {'version': '0.2.5', 'repository': 'https://github.com/cnkang/skills.git', 'commit': 'a' * 40}
@@ -415,9 +416,9 @@ def test_asset_runtime_provenance_must_match_included_launcher(asset_source):
     import json
 
     root, directory, archive, checksum = asset_source
-    launcher = json.loads((root / 'launcher-source.json').read_text(encoding='utf-8'))
+    launcher = json.loads((root / 'launcher-releases/0.1.0-rc.2.json').read_text(encoding='utf-8'))
     launcher['runtime_version'] = '0.6.1'
-    (root / 'launcher-source.json').write_text(json.dumps(launcher))
+    (root / 'launcher-releases/0.1.0-rc.2.json').write_text(json.dumps(launcher))
     release = module()
     with pytest.raises(ValueError, match='provenance'):
         release.validate_assets(root, directory, 'v1.2.3')

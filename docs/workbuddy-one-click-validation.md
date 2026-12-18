@@ -33,11 +33,24 @@ Record the host build and OS separately from the connector version. The
 [published connector 0.2.6](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.6)
 and the [unpublished 0.2.7 candidate](../integrations/workbuddy/README.md#how-installation-works)
 have different launcher, Runtime and Skill pins. Verify each ZIP checksum,
-then record its provenance and configuration. The candidate's launcher rc.15
-locks `httpx==0.28.1`; passing protocol checks does not clear the
-[Runtime security release blocker](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact).
-A Python SDK run exercises the explicit stdio route; it cannot validate
-Marketplace import, the managed Node runtime or a full desktop restart.
+then record its provenance and configuration. The 0.2.7 candidate selects public
+launcher rc.16 (Runtime 0.8.0) and Skill 0.4.9 from the
+[official snapshot](https://github.com/cnkang/skills/releases/tag/skills-20261128.1).
+The managed launcher does not run the Skill's separate Runtime 0.7.3 installer.
+Its lock still includes standard HTTPX; see the
+[documented Runtime mitigation](https://github.com/cnkang/hermes-plugin-qdrant-memory/releases/tag/v0.8.0).
+The Launcher rc.16 exception covers the exact npm package, not other artifacts.
+
+For the exact rc.16 npm tarball (SHA-256
+`2e1074dd3def5431d7a874c43cef1da12185d0e85f58c719341ce39c582402b8`),
+[Actions qualification](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50261320059)
+passed on Ubuntu, macOS arm64 and Windows. It discovered four tools, refused
+writes before readiness, recovered interrupted setup, served CRUD and persisted
+data across fresh processes. From a cold npm environment on Linux with Node
+20.20.2, the same connector command completed discovery in 45.94 s (the
+manifest allows 60 s). The separate public MCP 0.4.0 wheel passed six isolated
+WorkBuddy stdio tests. These checks do not verify GUI Marketplace import,
+host-managed Node provisioning or a full desktop restart.
 
 ## Historical evidence
 

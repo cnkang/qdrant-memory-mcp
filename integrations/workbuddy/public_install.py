@@ -8,7 +8,14 @@ import re
 import tomllib
 import urllib.error
 import urllib.request
+import sys
 from pathlib import Path
+
+# Support the script entry point and callers that load it by file path.
+if __package__ in (None, ''):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from integrations.workbuddy.launcher_pin import read_launcher_pin  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("workbuddy_pypi_query", ROOT / "scripts/pypi_release.py")
@@ -106,8 +113,8 @@ def mirror_entry(base, pin):
 
 def launcher(root):
     """Check the pinned npm launcher identity, published integrity and mirror agreement."""
-    pin = json.loads((root / "launcher-source.json").read_text(encoding="utf-8"))
     mcp = json.loads((root / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
+    pin = read_launcher_pin(root, mcp)
     canonical, *mirrors = mcp["mcpServers"]["qdrant-memory"]["npmRegistries"]
     if canonical != "https://registry.npmjs.org":
         raise ValueError("The first npm registry must be the canonical registry")

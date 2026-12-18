@@ -370,7 +370,7 @@ jobs:
           QDRANT_MEMORY_MANAGED_ROOT: ${{ runner.temp }}/qdrant-public-acceptance
           NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
           QDRANT_PUBLIC_ACCEPTANCE_REPORT: ${{ runner.temp }}/public-launcher-report.json
-        run: node tests/public-launcher-acceptance.mjs
+        run: node tests/public-launcher-acceptance.mjs --workbuddy-connector
       - name: Fail when the pinned launcher is unpublished (NOT VERIFIED)
         if: steps.pin.outputs.launcher != 'true'
         run: |
@@ -406,7 +406,7 @@ jobs:
           QDRANT_MEMORY_MANAGED_ROOT: ${{ runner.temp }}/qdrant-public-acceptance
           NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
           QDRANT_PUBLIC_ACCEPTANCE_REPORT: ${{ runner.temp }}/public-launcher-report.json
-        run: node tests/public-launcher-acceptance.mjs
+        run: node tests/public-launcher-acceptance.mjs --workbuddy-connector
       - name: Fail when the pinned launcher is unpublished (NOT VERIFIED)
         if: steps.pin.outputs.launcher != 'true'
         run: |

@@ -14,6 +14,12 @@ import tomllib
 import zipfile
 from pathlib import Path, PurePosixPath
 
+# Support the script entry point and callers that load it by file path.
+if __package__ in (None, ''):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from integrations.workbuddy.launcher_pin import read_launcher_pin  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = "qdrant-memory-workbuddy/"
 # ASCII-only \d keeps the accepted version language byte-identical to [0-9].
@@ -96,7 +102,7 @@ def inputs(root):
             raise ValueError("Adapter input symlink forbidden")
         return json.loads(path.read_text(encoding="utf-8"))
     meta, mcp, source = (read(name) for name in ("connector-meta.json", "mcp.json", "skill-source.json"))
-    launcher = json.loads((root / "launcher-source.json").read_text(encoding="utf-8"))
+    launcher = read_launcher_pin(root, mcp)
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     runtime = json.loads((root / "runtime-source.json").read_text(encoding="utf-8"))
     validate_metadata(meta)
