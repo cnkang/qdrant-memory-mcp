@@ -192,7 +192,7 @@ jobs:
     name: MCP adapters (macos-latest)
     needs: scope
     if: ${{ needs.scope.result == 'success' && needs.scope.outputs.full == 'true' }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -309,7 +309,7 @@ jobs:
     name: Managed CPU setup (macos-latest)
     needs: scope
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.cold_setup) && (needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true') }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -390,7 +390,7 @@ jobs:
     name: Public npm acceptance (macos-latest)
     needs: scope
     if: ${{ needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true' }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

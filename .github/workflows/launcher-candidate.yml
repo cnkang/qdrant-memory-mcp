@@ -59,12 +59,15 @@ jobs:
   qualify:
     name: Candidate npm acceptance (${{ matrix.os }})
     needs: build
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-latest, windows-latest]
+        include:
+          - os: macos-latest
+            runner: xcode-27
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

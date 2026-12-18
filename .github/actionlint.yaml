@@ -1,0 +1,5 @@
+# GitHub-hosted runner label introduced after the pinned actionlint release.
+# https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+self-hosted-runner:
+  labels:
+    - xcode-27
