@@ -43,6 +43,10 @@ on:
       - 'tests/dsh*'
       - 'tests/test_dsh_bundle.py'
       - 'tests/dev/test_dsh_lock_audit.py'
+      - 'scripts/check_dsh_dependency_audit.py'
+      - 'scripts/pack_dsh_bundle.py'
+      - 'tests/test_dsh_dependency_audit.py'
+      - 'tests/dev/validate_dsh_next_audit.py'
   pull_request:
     paths:
       - '.github/workflows/dsh-next.yml'
@@ -50,6 +54,10 @@ on:
       - 'tests/dsh*'
       - 'tests/test_dsh_bundle.py'
       - 'tests/dev/test_dsh_lock_audit.py'
+      - 'scripts/check_dsh_dependency_audit.py'
+      - 'scripts/pack_dsh_bundle.py'
+      - 'tests/test_dsh_dependency_audit.py'
+      - 'tests/dev/validate_dsh_next_audit.py'
 
 permissions:
   contents: read
@@ -59,8 +67,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  bundle-dependencies:
+    name: Packed DSH Bundle (production dependency audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Audit the exact Bundle without the host or test overrides
+        run: |
+          python scripts/pack_dsh_bundle.py --output-dir "$RUNNER_TEMP/dsh-bundle"
+          python scripts/check_dsh_dependency_audit.py bundle \
+            "$RUNNER_TEMP/dsh-bundle/"*.tgz "$RUNNER_TEMP/dsh-bundle-audit"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: dsh-bundle-dependency-evidence
+          path: ${{ runner.temp }}/dsh-bundle-audit
+          if-no-files-found: error
+
   next:
     name: Official DSH next (compatibility probe)
+    needs: bundle-dependencies
+    # A finding in either graph must remain visible, even if the Bundle audit failed.
+    if: ${{ !cancelled() }}
+    outputs:
+      run_smoke: ${{ steps.smoke-decision.outputs.run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -73,16 +113,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ github.event.inputs.python_version || '3.11' }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: cnkang/skills
-          ref: 4220a1b39bed505a824c3f6741afea88f5cc2451
-          path: .scratch/canonical-skills
-          persist-credentials: false
-      - name: Install Python MCP and test dependencies
-        run: |
+      - name: Install test runner for the lock checks
+        run: >-
           python -m pip install --require-hashes --only-binary=:all: -r .github/requirements-mcp-ci.txt
-          python -m pip install --only-binary=:all: --no-deps .
       # Resolve the selected DSH host and floating companion dist-tags once into
       # the runner's lock file, then install exactly that resolution. Nothing is
       # committed or pushed.
@@ -148,18 +181,24 @@ jobs:
       - name: Capture resolved dependency tree
         working-directory: integrations/dsh
         run: npm ls --all --json > next-dependency-tree.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: dsh-bundle-dependency-evidence
+          path: ${{ runner.temp }}/dsh-bundle-audit
+          digest-mismatch: error
       - name: Capture npm advisory report
+        id: attribution
         working-directory: integrations/dsh
         shell: bash
         run: |
           set +e
-          npm audit --json > next-audit.json
+          npm audit --json --audit-level=info > next-audit.json
           audit_status=$?
           set -e
           if [ "$audit_status" -gt 1 ]; then exit "$audit_status"; fi
-          latest_picomatch="$(npm view picomatch version)"
-          python ../../tests/dev/validate_dsh_next_audit.py \
-            next-audit.json package-lock.json "$latest_picomatch"
+          python ../../scripts/check_dsh_dependency_audit.py attribute \
+            package-lock.json next-audit.json "$audit_status" \
+            "$RUNNER_TEMP/dsh-bundle-audit" next-audit-attribution.json
       - name: Reject known vulnerable SDK, HTTP client, schema and ZIP parser versions
         run: >-
           python -m pytest -q
@@ -167,6 +206,88 @@ jobs:
           tests/dev/test_dsh_lock_audit.py::test_dsh_lock_excludes_vulnerable_http_and_schema_versions
           tests/dev/test_dsh_lock_audit.py::test_dsh_lock_excludes_vulnerable_zip_parser_versions
           tests/dev/test_dsh_lock_audit.py::test_next_dsh_archive_and_server_dependencies_are_patched
+      - name: Publish the verified host resolution for this run only
+        working-directory: integrations/dsh
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/dsh-next-resolution"
+          cp package.json package-lock.json "$RUNNER_TEMP/dsh-next-resolution/"
+          sha256sum package.json package-lock.json > "$RUNNER_TEMP/dsh-next-resolution/SHA256SUMS"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dsh-next-verified-resolution
+          path: ${{ runner.temp }}/dsh-next-resolution
+          if-no-files-found: error
+      - name: Enforce the existing floating host security policy
+        id: audit-policy
+        working-directory: integrations/dsh
+        shell: bash
+        run: |
+          latest_picomatch="$(npm view picomatch version)"
+          status=0
+          python ../../tests/dev/validate_dsh_next_audit.py \
+            next-audit.json package-lock.json "$latest_picomatch" || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          exit "$status"
+      - name: Decide isolated smoke eligibility
+        id: smoke-decision
+        if: ${{ !cancelled() && steps.attribution.outcome == 'success' }}
+        env:
+          SMOKE_SCOPE: ${{ steps.attribution.outputs.smoke_scope }}
+          SECURITY_EXIT: ${{ steps.audit-policy.outputs.status }}
+        shell: bash
+        run: |
+          python scripts/check_dsh_dependency_audit.py decide-smoke \
+            "$SMOKE_SCOPE" "$SECURITY_EXIT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: dsh-next-evidence
+          path: |
+            integrations/dsh/package-lock.json
+            integrations/dsh/next-dependency-tree.json
+            integrations/dsh/next-audit.json
+            integrations/dsh/next-audit-attribution.json
+          if-no-files-found: error
+
+  next-smoke:
+    name: Isolated DSH next compatibility (not release evidence)
+    needs: [bundle-dependencies, next]
+    if: ${{ !cancelled() && needs.bundle-dependencies.result == 'success' && needs.next.outputs.run_smoke == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ github.event.inputs.node_version || '24' }}
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ github.event.inputs.python_version || '3.11' }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: cnkang/skills
+          ref: 4220a1b39bed505a824c3f6741afea88f5cc2451
+          path: .scratch/canonical-skills
+          persist-credentials: false
+      - name: Install Python MCP and test dependencies
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r .github/requirements-mcp-ci.txt
+          python -m pip install --only-binary=:all: --no-deps .
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: dsh-next-verified-resolution
+          path: ${{ runner.temp }}/dsh-next-resolution
+          digest-mismatch: error
+      - name: Install the same audited resolution without package scripts
+        shell: bash
+        working-directory: ${{ runner.temp }}/dsh-next-resolution
+        run: |
+          sha256sum --check SHA256SUMS
+          npm ci --ignore-scripts --no-audit --no-fund
       - name: Validate exact supported pnpm version
         env:
           PNPM_VERSION: ${{ github.event.inputs.pnpm_version || '12.14.0' }}
@@ -193,11 +314,14 @@ jobs:
           version: ${{ github.event.inputs.pnpm_version || '12.14.0' }}
           install: false
       - name: Real official client, CLI, Skill provider and Bundle acceptance
-        env:
-          DSH_TEST_MODULES: ${{ github.workspace }}/integrations/dsh/node_modules
-          DSH_EXPECT_INCOMPATIBLE_BUNDLE: '1'
-          QDRANT_TEST_SKILL_ROOT: ${{ github.workspace }}/.scratch/canonical-skills
-        run: python -m pytest -q tests/dsh_acceptance.py --junitxml=dsh-next-results.xml
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/dsh-smoke-home"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP/dsh-smoke-home" TMPDIR="$RUNNER_TEMP" \
+            DSH_TEST_MODULES="$RUNNER_TEMP/dsh-next-resolution/node_modules" \
+            DSH_EXPECT_INCOMPATIBLE_BUNDLE=1 \
+            QDRANT_TEST_SKILL_ROOT="$GITHUB_WORKSPACE/.scratch/canonical-skills" \
+            python -m pytest -q tests/dsh_acceptance.py --junitxml=dsh-next-results.xml
       - name: Reject skipped or incomplete acceptance
         run: >-
           python -c "import xml.etree.ElementTree as E;
@@ -207,10 +331,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: dsh-next-evidence
-          path: |
-            dsh-next-results.xml
-            integrations/dsh/package-lock.json
-            integrations/dsh/next-dependency-tree.json
-            integrations/dsh/next-audit.json
+          name: dsh-next-compatibility-evidence
+          path: dsh-next-results.xml
           if-no-files-found: error

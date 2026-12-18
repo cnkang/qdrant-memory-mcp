@@ -9,18 +9,19 @@
 
 ## 支持的 DSH 版本
 
-仅支持 DSH `0.3.0-rc.3`。仍使用 `0.3.0-rc.2` 时，请先备份 profile 并单独升级 DSH，再使用此配置。不要绕过宿主版本检查。兼容性探测通过可能仅表示宿主安全地拒绝了 Bundle，不代表能加载使用。其他版本（包括 DSH 0.2.x 和更早的 0.3.0 预发布版）会因 `engines.dsh` 精确版本限制拒绝暂存 Bundle；下方 overlay 设置在做任何修改前就会停止，并提示 “this setup supports DSH 0.3.0-rc.3 only; DSH was not launched”。
+仅支持 DSH `0.3.0-rc.3`。仍使用 `0.3.0-rc.2` 时，请先备份 profile 并单独升级 DSH，再使用此配置。不要绕过宿主版本检查。兼容性探测通过可能仅表示宿主安全地拒绝了 Bundle，不代表能加载使用。其他版本（包括 DSH 0.2.x、更早的 0.3.0 预发布版和 `0.3.0-rc.4`）会因 `engines.dsh` 精确版本限制拒绝 Bundle；下方 overlay 设置在做任何修改前就会停止，并提示 “this setup supports DSH 0.3.0-rc.3 only; DSH was not launched”。
 
-## 托管 Bundle：暂停安装
+## 托管 Bundle：rc.7 仅面向 DSH rc.3
+
+[0.2.0-rc.7 预发行版](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
+已发布到 npm，补齐了 `native/index.js`，要求 DSH 版本恰好为 `0.3.0-rc.3`。
+Legacy 路径仍固定使用 launcher `0.1.0-rc.15`。请使用明确受支持的版本，不要用浮动
+npm 标签代替版本检查。仍有[已知依赖风险](dsh-native/release-readiness.md)。
+DSH `0.3.0-rc.4` 尚未纳入支持，见[验收记录](dsh-validation.md#dsh-030-rc4-qualification)。
 
 **BLOCKED：请勿安装或更新到 npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`。**
-公开压缩包缺少 `native/index.js`。入口在选择运行模式前就会导入此文件，
-因此即使默认的 Legacy 模式也无法加载。换镜像、直接安装同一压缩包或准备
-launcher `0.1.0-rc.15` 都无法补齐文件。新版本通过独立验证前，请勿使用
-未固定版本的安装命令、`latest` 或 `next`。
-
-未发布的 `0.2.0-rc.7` 候选包已补齐文件，但[安全验收尚未通过](dsh-native/release-readiness.md)，不要从源码安装。
-保留现有可用安装及数据。不要为绕过此问题降级、切换提供方或迁移 profile。
+这个已弃用的压缩包缺少 `native/index.js`，无法加载。备份并保留现有可用 profile 及数据；
+安装 Bundle 不会升级 DSH、切换提供方或迁移数据。
 
 如已另行授权配置显式工具，可参阅下方 Python/uvx overlay 方案。
 它不提供原生自动记忆。不要在同一 profile 同时启用 overlay 和 Bundle。

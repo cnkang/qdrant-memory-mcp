@@ -66,7 +66,7 @@ Never remove locks or change fingerprints to force compatibility.
 | Python MCP | 0.4.0 | Release candidate pins public Runtime 0.8.0; 0.3.7 remains available |
 | Runtime | 0.8.0 | Public PyPI release pinned by the Python MCP candidate; managed launcher remains on 0.7.3 |
 | Node launcher | 0.1.0-rc.15 | Release candidate pinned by WorkBuddy and DSH sources. It installs Runtime 0.7.3 for standalone MCP use; verify this exact version on npm |
-| DSH bundle | 0.2.0-rc.6 | BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` (`latest` and `next`). The registry archive lacks `native/index.js` and cannot load; see the [DSH guide](dsh-integration.md) |
+| DSH bundle | 0.2.0-rc.7 | Published npm prerelease for DSH `0.3.0-rc.3` only. BLOCKED: the deprecated npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js` and cannot load. See the [DSH guide](dsh-integration.md). |
 | Bootstrap | uv 0.13.1 / Python 3.11.15 | Fixed platform artifacts, verified uv hash |
 | Canonical Skill | 0.4.9 | Published snapshot `skills-20261128.1`; the unpublished WorkBuddy 0.2.7 candidate pins merged Skills commit `4220a1b39bed505a824c3f6741afea88f5cc2451`, and Skill 0.4.10 remains unpublished |
 | DSH contract-test packages | 0.3.0-rc.3 | Exact npm test pins and lockfile; the only supported DSH version, see [Supported DSH version](dsh-integration.md#supported-dsh-version) |

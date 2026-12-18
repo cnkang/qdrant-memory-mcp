@@ -1,16 +1,23 @@
 # Unified DSH bundle release acceptance
 
-## Recovery candidate 0.2.0-rc.7 (2026-12-16)
+## Published 0.2.0-rc.7 and remaining gates
 
-**HOLD.** The staged archive restores the missing Native module. npm
-`latest` and `next` still select BLOCKED `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`.
-Keep working profiles and data intact. For separately authorized explicit tools,
-use the [Python/uvx overlay](../dsh-integration.md#alternative-pythonuvx-overlay)
-alone.
+[0.2.0-rc.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
+is a public prerelease that restores the missing Native module for DSH
+`0.3.0-rc.3` only. npm `latest` and `next` select that Bundle version. DSH's
+own `next` tag is a separate package and is not a compatibility guarantee.
+The old archive `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` remains
+**BLOCKED** and npm-deprecated: it lacks `native/index.js`. Keep working
+profiles and data intact. For separately authorized explicit tools, use the
+[Python/uvx overlay](../dsh-integration.md#alternative-pythonuvx-overlay) alone.
 
-After installing the canonical tarball with the official DSH 0.3.0-rc.3
-Plugin Manager in a disposable profile, run `pnpm audit --prod` in that
-profile. The local macOS arm64 archive built with Node 24.22.3 and npm
+The prerelease was individually approved with the limitations below. That
+approval does not carry to a new bundle or a new DSH pin. See the separate
+[rc.4 qualification](../dsh-validation.md#dsh-030-rc4-qualification).
+
+For a new candidate, install the canonical tarball with the official DSH
+Plugin Manager in a disposable profile, then run `pnpm audit --prod` there.
+For the rc.7 prerelease, the local macOS arm64 archive built with Node 24.22.3 and npm
 11.19.1 (SHA-256 `894b4691702e7063c8420e6407d85b7829cb519e82e9465d81a645a967dc7381`)
 passed [host acceptance](../dsh-validation.md#dsh-support-policy-2026-12-16),
 but the profile audit returned one moderate finding. On 2026-12-16,
@@ -19,8 +26,8 @@ pnpm 11.28.5 installed MCP Client 2.2.0 through
 did not apply there. [GHSA-6prh-2h8m-c8cw](https://github.com/advisories/GHSA-6prh-2h8m-c8cw)
 affects HTTP transports and OAuth requests that follow cross-origin redirects,
 not stdio itself. Unified Owner uses authenticated HTTP. Selecting Legacy stdio
-leaves the affected dependency installed. The profile audit therefore still
-blocks publication. Require a fixed installed graph and repeat Host acceptance.
+leaves the affected dependency installed. Require a fixed installed graph and
+repeat Host acceptance before a new release.
 
 The published `@deepseek-ai/dsh-mcp-client` manifests for both
 [0.3.0-rc.2](https://registry.npmjs.org/@deepseek-ai%2fdsh-mcp-client/0.3.0-rc.2)
