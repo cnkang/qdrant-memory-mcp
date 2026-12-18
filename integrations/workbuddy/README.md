@@ -320,12 +320,12 @@ Earlier connector archives retain their original provenance and immutable bytes.
 `provenance.json` inside each ZIP records its versions, launcher integrity and
 Skill source commit. The 0.2.6 ZIP records Runtime 0.6.2 through launcher
 0.1.0-rc.10 and the pinned Skill 0.4.4 source. The unpublished 0.2.7 candidate
-selects launcher 0.1.0-rc.16, Runtime 0.8.0 and the official Skill 0.4.9 snapshot
-at commit `a230becb9b215e31a82d03f6062f09bc2b0153e3`; this does not change the
-published 0.2.6 bytes. This is separate from
-the uvx alternative. The bundled Skill retains a manual operator installer
-for Runtime 0.7.3; the connector does not run it. Use the managed launcher
-for the private managed profile. The builder rejects drift from checked-in pins:
+selects launcher 0.1.0-rc.16, Runtime 0.8.0 and an unreleased canonical Skill 0.4.10 Git snapshot
+at commit `85f50ff8a880538031f27cab42c9976f571f9b2b`. This does not change the
+published 0.2.6 bytes or release the standalone Skill. The snapshot defaults
+to Runtime 0.8.0 if its separate manual installer is invoked. The WorkBuddy
+connector uses the managed launcher instead, and the uvx alternative remains
+separate. The builder rejects drift from checked-in pins:
 
 - The launcher version in the connector manifest selects its exact immutable
   receipt under `launcher-releases/`. The version must be public on npm with
@@ -382,7 +382,7 @@ then `doctor`, in place of `mcp`, and pass `--home <private-profile-path>`
 for the authorized target. Check service readiness before
 connecting. For self-hosted or Cloud storage, follow the Runtime's documented
 server/cloud profile configuration. See the
-[canonical setup reference](https://github.com/cnkang/skills/blob/a230becb9b215e31a82d03f6062f09bc2b0153e3/qdrant-memory/references/runtime.md)
+[canonical setup reference](https://github.com/cnkang/skills/blob/85f50ff8a880538031f27cab42c9976f571f9b2b/qdrant-memory/references/runtime.md)
 and [Runtime configuration](https://github.com/cnkang/hermes-plugin-qdrant-memory).
 
 Scope is operator-configured. Client names and tool arguments cannot switch
@@ -420,7 +420,7 @@ build environment (the Skill builder needs PyYAML):
 
 ```sh
 git clone --no-checkout https://github.com/cnkang/skills.git .workbuddy-skill
-git -C .workbuddy-skill checkout --detach a230becb9b215e31a82d03f6062f09bc2b0153e3
+git -C .workbuddy-skill checkout --detach 85f50ff8a880538031f27cab42c9976f571f9b2b
 python3 -m venv .workbuddy-env
 .workbuddy-env/bin/python -m pip install 'PyYAML==6.0.3'
 .workbuddy-env/bin/python integrations/workbuddy/build.py --check

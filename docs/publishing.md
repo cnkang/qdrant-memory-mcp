@@ -142,9 +142,11 @@ candidate as published.
 
 [npm rc.16](https://www.npmjs.com/package/@cnkang/qdrant-memory-launcher/v/0.1.0-rc.16)
 pins public Runtime 0.8.0. It was published to `next`; `latest` remains rc.15.
-Existing WorkBuddy and DSH rc.7 continue to use the rc.15 adapter receipt in
-`launcher-source.json`. The [immutable rc.16 receipt](../launcher-releases/0.1.0-rc.16.json)
-applies to the managed source, not to those adapters.
+The unpublished WorkBuddy 0.2.7 candidate selects the
+[immutable rc.16 receipt](../launcher-releases/0.1.0-rc.16.json) explicitly.
+The published WorkBuddy 0.2.6 ZIP still selects rc.10. The published DSH
+Bundle rc.7 and the existing default release preflight keep rc.15 in
+`launcher-source.json`.
 
 The [three-platform qualification](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50261320059)
 tested source `cd5f33a38176ce6d3b43769c5817b35bd3ac2a0d` on Linux, macOS and

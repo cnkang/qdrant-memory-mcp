@@ -321,7 +321,7 @@ def test_workbuddy_readme_separates_published_and_next_launcher():
     assert (receipt["name"], receipt["version"]) == (name, version)
     assert (
         f"selects launcher {version}, Runtime {receipt['runtime_version']} "
-        f"and the official Skill {skill['version']} snapshot"
+        f"and an unreleased canonical Skill {skill['version']} Git snapshot"
     ) in guide
     assert f"at commit `{skill['commit']}`" in guide
 

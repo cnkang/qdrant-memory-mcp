@@ -63,12 +63,12 @@ Never remove locks or change fingerprints to force compatibility.
 
 | Component | Pin | Availability |
 | --- | --- | --- |
-| Python MCP | 0.4.0 | Release candidate pins public Runtime 0.8.0; 0.3.7 remains available |
+| Python MCP | 0.4.0 | Public release pins Runtime 0.8.0; 0.3.7 remains available |
 | Runtime | 0.8.0 | Public PyPI release pinned by Python MCP 0.4.0 and Launcher rc.16 |
-| Node launcher | 0.1.0-rc.16 | Public npm prerelease on next with Runtime 0.8.0. Existing WorkBuddy and DSH rc.7 still pin Launcher rc.15 / Runtime 0.7.3. |
+| Node launcher | 0.1.0-rc.16 | Public npm prerelease on next with Runtime 0.8.0. The unpublished WorkBuddy 0.2.7 candidate uses rc.16. Published WorkBuddy 0.2.6 and DSH Bundle rc.7 keep their original rc.10 and rc.15 pins, respectively. |
 | DSH bundle | 0.2.0-rc.7 | Published npm prerelease for DSH `0.3.0-rc.3` only. BLOCKED: the deprecated npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js` and cannot load. See the [DSH guide](dsh-integration.md). |
 | Bootstrap | uv 0.13.1 / Python 3.11.15 | Fixed platform artifacts, verified uv hash |
-| Canonical Skill | 0.4.9 | Published snapshot `skills-20261128.1`; the unpublished WorkBuddy 0.2.7 candidate pins merged Skills commit `4220a1b39bed505a824c3f6741afea88f5cc2451`, and Skill 0.4.10 remains unpublished |
+| Canonical Skill | 0.4.9 | Published snapshot `skills-20261128.1`; the WorkBuddy 0.2.7 candidate embeds unpublished Skill 0.4.10 from merged Git commit `85f50ff8a880538031f27cab42c9976f571f9b2b`. |
 | DSH contract-test packages | 0.3.0-rc.3 | Exact npm test pins and lockfile; the only supported DSH version, see [Supported DSH version](dsh-integration.md#supported-dsh-version) |
 
 Launcher rc.16 selects Runtime 0.8.0 with official FastEmbed 0.9.1 and Pillow

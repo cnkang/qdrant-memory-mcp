@@ -105,8 +105,10 @@ PyPI 文件并对之测试，然后重跑 Registry 校验/发布。此过程不�
 
 [npm rc.16](https://www.npmjs.com/package/@cnkang/qdrant-memory-launcher/v/0.1.0-rc.16)
 固定已公开的 Runtime 0.8.0。本次发布使用 `next`，`latest` 仍为 rc.15。
-现有 WorkBuddy 和 DSH rc.7 仍读取 `launcher-source.json` 中的 rc.15 固定值；
-[rc.16 不可变收据](../launcher-releases/0.1.0-rc.16.json)只对应托管 Launcher 源码。
+未发布的 WorkBuddy 0.2.7 候选明确使用
+[rc.16 不可变收据](../launcher-releases/0.1.0-rc.16.json)。
+已发布的 WorkBuddy 0.2.6 ZIP 仍使用 rc.10；已发布的 DSH Bundle rc.7 与既有默认
+发布预检保留 `launcher-source.json` 中的 rc.15。
 
 [三平台验收](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50261320059)
 在 Linux、macOS、Windows 上测试了提交
