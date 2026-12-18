@@ -237,12 +237,8 @@ jobs:
           SECURITY_EXIT: ${{ steps.audit-policy.outputs.status }}
         shell: bash
         run: |
-          case "$SMOKE_SCOPE:$SECURITY_EXIT" in
-            clean:0|probe-only-high:0|probe-only-high:3)
-              echo "run=true" >> "$GITHUB_OUTPUT"
-              ;;
-            *) echo "run=false" >> "$GITHUB_OUTPUT" ;;
-          esac
+          python scripts/check_dsh_dependency_audit.py decide-smoke \
+            "$SMOKE_SCOPE" "$SECURITY_EXIT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

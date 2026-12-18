@@ -1,7 +1,6 @@
 """Test ownership using independent, exact npm dependency inventories."""
 
 import json
-import subprocess
 import sys
 from copy import deepcopy
 from types import SimpleNamespace
@@ -130,7 +129,7 @@ def test_workflows_keep_observation_off_the_existing_release_gate():
     run = [step.get("run", "") for step in optional["jobs"]["next"]["steps"]]
     assert any("check_dsh_dependency_audit.py attribute" in item for item in run)
     assert any("validate_dsh_next_audit.py" in item for item in run)
-    assert any("probe-only-high:3" in item for item in run)
+    assert any("check_dsh_dependency_audit.py decide-smoke" in item for item in run)
     probe = optional["jobs"]["next-smoke"]
     assert probe["needs"] == ["bundle-dependencies", "next"]
     assert "needs.bundle-dependencies.result == 'success'" in probe["if"]
@@ -252,7 +251,6 @@ def test_inventory_rejects_invalid_dependency_evidence(case):
         audit["inventory"](broken, BUNDLE)
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="the DSH next probe uses Linux bash")
 @pytest.mark.parametrize("scope,exit_status,run", [
     ("clean", "0", True),
     ("probe-only-high", "3", True),
@@ -262,11 +260,9 @@ def test_inventory_rejects_invalid_dependency_evidence(case):
     ("blocked", "0", False),
     ("blocked", "3", False),
 ])
-def test_workflow_decision_only_accepts_the_verified_upstream_policy_denial(tmp_path, scope, exit_status, run):
-    workflow = yaml.safe_load((ROOT / ".github/workflows/dsh-next.yml").read_text(encoding="utf-8"))
-    decision = next(step for step in workflow["jobs"]["next"]["steps"] if step.get("id") == "smoke-decision")
-    output = tmp_path / "outputs"
-    env = {"SMOKE_SCOPE": scope, "SECURITY_EXIT": exit_status, "GITHUB_OUTPUT": str(output)}
-    subprocess.run(["bash", "-eu", "-c", decision["run"]], env=env, check=True)
-    assert output.read_text(encoding="utf-8") == f"run={'true' if run else 'false'}\n"
-
+def test_workflow_decision_only_accepts_the_verified_upstream_policy_denial(
+    monkeypatch, capsys, scope, exit_status, run,
+):
+    monkeypatch.setattr(sys, "argv", ["check_dsh_dependency_audit.py", "decide-smoke", scope, exit_status])
+    assert audit["main"]() == 0
+    assert capsys.readouterr().out == f"run={str(run).lower()}\n"
