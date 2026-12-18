@@ -13,6 +13,7 @@ exclude tests/test_native_pi_handoff.py
 exclude tests/managed_acceptance.py
 prune tests/dev
 prune tests/cross_client_e2e
+recursive-include launcher-releases *.json
 recursive-include integrations/workbuddy *.py *.json *.svg *.md
 recursive-include integrations/managed *.mjs *.md *.json
 include integrations/managed/requirements.in integrations/managed/requirements.lock integrations/managed/LICENSE

@@ -29,9 +29,8 @@ published `mcp.json` declares:
 }
 ```
 
-The current managed route selects launcher `0.1.0-rc.15` with Runtime 0.7.3
-for the next connector build. The separate uvx route is preparing MCP 0.4.0
-with Runtime 0.8.0. These source pins are not part of the published Connector
+The 0.2.7 candidate selects public launcher `0.1.0-rc.16` with Runtime 0.8.0.
+The separate uvx route installs public MCP 0.4.0 with Runtime 0.8.0. These source pins are not part of the published Connector
 0.2.6 ZIP and do not change its bytes. The example above is the
 published 0.2.6 configuration; verify it against `mcp.json` and
 `provenance.json` inside that release ZIP.
@@ -314,21 +313,23 @@ import, clean-machine provisioning, and full application restart remain
 unverified. The managed route
 does not install the Python MCP distribution or instantiate Hermes' native
 MemoryProvider. The separate Python/uvx alternative uses the public MCP
-distribution 0.3.7, which pins Runtime 0.7.3; the previously released
+distribution 0.4.0, which pins Runtime 0.8.0; the previously released
 Connector 0.2.5 still installs public MCP 0.3.1. Verify the exact launcher
 version on npm and connector assets on their release before installing.
 Earlier connector archives retain their original provenance and immutable bytes.
 `provenance.json` inside each ZIP records its versions, launcher integrity and
 Skill source commit. The 0.2.6 ZIP records Runtime 0.6.2 through launcher
 0.1.0-rc.10 and the pinned Skill 0.4.4 source. The unpublished 0.2.7 candidate
-selects launcher 0.1.0-rc.15, Runtime 0.7.3 and the merged Skill 0.4.9 snapshot
-at commit `4220a1b39bed505a824c3f6741afea88f5cc2451`; this does not change the
+selects launcher 0.1.0-rc.16, Runtime 0.8.0 and the official Skill 0.4.9 snapshot
+at commit `a230becb9b215e31a82d03f6062f09bc2b0153e3`; this does not change the
 published 0.2.6 bytes. This is separate from
-the uvx alternative. The builder rejects drift from checked-in pins:
+the uvx alternative. The bundled Skill retains a manual operator installer
+for Runtime 0.7.3; the connector does not run it. Use the managed launcher
+for the private managed profile. The builder rejects drift from checked-in pins:
 
-- The launcher pin lives in `launcher-source.json` at the repository root and
-  records its Runtime version; it must be public on the npm registry with matching integrity before release
-  assets are prepared. `mcp.json` lists only the canonical registry
+- The launcher version in the connector manifest selects its exact immutable
+  receipt under `launcher-releases/`. The version must be public on npm with
+  matching integrity before release assets are prepared. `mcp.json` lists only the canonical registry
   (`https://registry.npmjs.org`). Package validation rejects additional
   registry entries.
 - The Skill pin lives in `integrations/workbuddy/skill-source.json` and must
@@ -338,17 +339,12 @@ the uvx alternative. The builder rejects drift from checked-in pins:
 
 ## Alternative: custom MCP with Python/uvx
 
-`mcp.uvx.json` previews the advanced custom-MCP route for
-`qdrant-memory-mcp==0.4.0` (Runtime 0.8.0).
-Use it only after that exact version appears on PyPI. Existing users on 0.3.7
-can keep their current configuration:
-
-The public `qdrant-memory-mcp==0.3.7` package uses Runtime 0.7.3. It is not
-part of the published Connector 0.2.6. The uvx route remains independent from
-that immutable connector release.
+`mcp.uvx.json` configures the independent public Python distribution,
+`qdrant-memory-mcp==0.4.0` (Runtime 0.8.0). This alternative is not inside
+the managed connector ZIP. Existing users can keep the 0.3.7/0.7.3 pairing.
 
 ```sh
-uvx --from qdrant-memory-mcp==0.3.7 qdrant-memory-mcp mcp
+uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp mcp
 ```
 
 Add `--home <private-profile-path>` before `mcp` to bind an explicit private
@@ -386,7 +382,7 @@ then `doctor`, in place of `mcp`, and pass `--home <private-profile-path>`
 for the authorized target. Check service readiness before
 connecting. For self-hosted or Cloud storage, follow the Runtime's documented
 server/cloud profile configuration. See the
-[canonical setup reference](https://github.com/cnkang/skills/blob/4220a1b39bed505a824c3f6741afea88f5cc2451/qdrant-memory/references/runtime.md)
+[canonical setup reference](https://github.com/cnkang/skills/blob/a230becb9b215e31a82d03f6062f09bc2b0153e3/qdrant-memory/references/runtime.md)
 and [Runtime configuration](https://github.com/cnkang/hermes-plugin-qdrant-memory).
 
 Scope is operator-configured. Client names and tool arguments cannot switch
@@ -424,7 +420,7 @@ build environment (the Skill builder needs PyYAML):
 
 ```sh
 git clone --no-checkout https://github.com/cnkang/skills.git .workbuddy-skill
-git -C .workbuddy-skill checkout --detach 4220a1b39bed505a824c3f6741afea88f5cc2451
+git -C .workbuddy-skill checkout --detach a230becb9b215e31a82d03f6062f09bc2b0153e3
 python3 -m venv .workbuddy-env
 .workbuddy-env/bin/python -m pip install 'PyYAML==6.0.3'
 .workbuddy-env/bin/python integrations/workbuddy/build.py --check
