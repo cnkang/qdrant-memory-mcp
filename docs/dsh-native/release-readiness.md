@@ -1,5 +1,31 @@
 # Unified DSH bundle release acceptance
 
+## 0.2.0-rc.8 candidate (unpublished)
+
+Candidate source accepts exactly DSH `0.3.0-rc.3` and `0.3.0-rc.4`.
+The default Legacy route pins the public Launcher `0.1.0-rc.16`, which
+provisions Runtime `0.8.0`. Owner modes use the configured Owner and are not
+automatically repinned.
+The compatibility tests and independently attributed floating host advisories
+do not change the Bundle's own production dependency checks.
+
+The [rc.4 DSH adapter manifest](https://registry.npmjs.org/@deepseek-ai%2fdsh-mcp-client/0.3.0-rc.4)
+still pins MCP Client 2.2.0, as does the rc.3 adapter brought in by the Bundle.
+[The upstream advisory](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-6prh-2h8m-c8cw)
+identifies MCP Client 2.3.0 as the first fixed 2.x release. A fixture override or
+a new DSH host does not update a user's installed adapter. The published
+Launcher or the earlier Bundle's risk decision does not authorize release of
+this dependency in a new Bundle. A smoke test with the staged rc.8 archive
+on DSH rc.4 confirmed the actual profile's pnpm lock still contains MCP Client
+2.2.0 through the Bundle-installed adapter. This Moderate advisory is separate
+from the floating host audit and from the Launcher's dependency exception.
+
+**Release hold:** resolve the affected dependency in the actual profile's
+installed graph and repeat Host acceptance before publishing. The automated
+packed dependency gate fails on High/Critical findings; even a green result
+does not clear this known Moderate. Repeating candidate installation on both
+supported hosts does not satisfy the installed-graph requirement.
+
 ## Published 0.2.0-rc.7 and remaining gates
 
 [0.2.0-rc.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)

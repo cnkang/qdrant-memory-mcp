@@ -41,6 +41,13 @@
 
 ## Unreleased
 
+- Prepare the separate DSH Bundle `0.2.0-rc.8` candidate for exact DSH
+  `0.3.0-rc.3` and `0.3.0-rc.4`, with Launcher `0.1.0-rc.16` provisioning
+  Runtime `0.8.0` in Legacy mode. The published Bundle rc.7 and the
+  standalone DSH overlay keep their existing compatibility and pins.
+  The [Bundle dependency and release conditions](docs/dsh-native/release-readiness.md)
+  remain separate from the Launcher release.
+
 - Add Linux-first native platform qualification: trusted-base changed-path
   scope, policy-skipped macOS matrix entries on ordinary PRs, representative
   native acceptance on native-sensitive PRs, full existing matrix on `main`

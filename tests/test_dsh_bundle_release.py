@@ -165,7 +165,7 @@ def test_private_bundle_identity_rejected(source):
 
 def test_release_workflow_requires_the_public_launcher_pin():
     workflow = (ROOT / '.github/workflows/dsh-bundle-release.yml').read_text(encoding='utf-8')
-    assert 'public_install.py --require-launcher' in workflow
+    assert 'public_install.py --require-launcher --dsh-bundle-launcher' in workflow
 
 
 def test_check_source_does_not_require_token_or_api(source, release_tag, monkeypatch):

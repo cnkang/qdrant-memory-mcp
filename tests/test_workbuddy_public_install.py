@@ -31,6 +31,51 @@ def module():
     return result
 
 
+@pytest.fixture
+def dsh_receipt_fixture(mirror_root):
+    import json
+
+    index = mirror_root / "integrations/dsh/bundle/index.js"
+    index.parent.mkdir(parents=True)
+    index.write_text("'@cnkang/qdrant-memory-launcher@0.1.0-rc.16'\n")
+    receipts = mirror_root / "launcher-releases"
+    receipts.mkdir()
+    receipt = receipts / "0.1.0-rc.16.json"
+    expected = {
+        "name": "@cnkang/qdrant-memory-launcher",
+        "version": "0.1.0-rc.16",
+        "runtime_version": "0.8.0",
+        "integrity": "test fixture only",
+    }
+    receipt.write_text(json.dumps(expected))
+    return mirror_root, index, receipt, expected
+
+
+def test_dsh_receipt_follows_bundle_without_repinning_workbuddy(dsh_receipt_fixture, monkeypatch):
+    root, _, _, expected = dsh_receipt_fixture
+    check = module()
+    monkeypatch.setattr(check, "verify_launcher", lambda _, pin: pin)
+    assert check.launcher(root)["version"] == "0.1.0-rc.15"
+    assert check.dsh_launcher_pin(root) == expected
+
+
+@pytest.mark.parametrize("problem", ["duplicate", "floating", "missing", "identity"])
+def test_dsh_receipt_fails_closed(dsh_receipt_fixture, problem):
+    import json
+
+    root, index, receipt, expected = dsh_receipt_fixture
+    if problem == "duplicate":
+        index.write_text(index.read_text() * 2)
+    elif problem == "floating":
+        index.write_text("'@cnkang/qdrant-memory-launcher@next'\n")
+    elif problem == "missing":
+        receipt.unlink()
+    else:
+        receipt.write_text(json.dumps(dict(expected, version="0.1.0-rc.15")))
+    with pytest.raises(ValueError, match="DSH Bundle"):
+        module().dsh_launcher_pin(root)
+
+
 def test_unpublished_candidate_reports_unverified(monkeypatch):
     check = module()
     monkeypatch.setattr(check, "release", lambda *a: None)

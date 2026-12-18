@@ -18,6 +18,11 @@ release = query.release
 
 EXTRA_EQUALS = re.compile(r"\bextra\s*==\s*[\"']([^\"']+)[\"']")
 REQUIREMENT_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
+LAUNCHER_NAME = "@cnkang/qdrant-memory-launcher"
+DSH_LAUNCHER_PIN = re.compile(
+    rf"""['"]{re.escape(LAUNCHER_NAME)}@((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*)?)['"]""",
+    re.ASCII,
+)
 
 
 def requirement_name(entry):
@@ -104,9 +109,30 @@ def mirror_entry(base, pin):
     return entry
 
 
+def dsh_launcher_pin(root):
+    """Read only the immutable receipt selected by the DSH Bundle."""
+    bundle = (root / "integrations/dsh/bundle/index.js").read_text(encoding="utf-8")
+    pins = DSH_LAUNCHER_PIN.findall(bundle)
+    if len(pins) != 1:
+        raise ValueError("DSH Bundle must select one exact Launcher version")
+    version, = pins
+    path = root / "launcher-releases" / f"{version}.json"
+    if not path.is_file() or path.is_symlink():
+        raise ValueError("DSH Bundle Launcher receipt is missing or is not a regular file")
+    pin = json.loads(path.read_text(encoding="utf-8"))
+    if pin.get("name") != LAUNCHER_NAME or pin.get("version") != version:
+        raise ValueError("DSH Bundle Launcher receipt identity differs from the source pin")
+    return pin
+
+
 def launcher(root):
-    """Check the pinned npm launcher identity, published integrity and mirror agreement."""
+    """Verify the receipt used by the WorkBuddy connector."""
     pin = json.loads((root / "launcher-source.json").read_text(encoding="utf-8"))
+    return verify_launcher(root, pin)
+
+
+def verify_launcher(root, pin):
+    """Check the pinned npm launcher identity, published integrity and mirror agreement."""
     mcp = json.loads((root / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
     canonical, *mirrors = mcp["mcpServers"]["qdrant-memory"]["npmRegistries"]
     if canonical != "https://registry.npmjs.org":
@@ -132,9 +158,14 @@ def launcher(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-launcher", action="store_true")
+    parser.add_argument("--dsh-bundle-launcher", action="store_true")
     args = parser.parse_args()
+    if args.dsh_bundle_launcher and not args.require_launcher:
+        parser.error("--dsh-bundle-launcher requires --require-launcher")
     exists = available(ROOT)
-    launcher_ok = launcher(ROOT)
+    launcher_ok = (
+        verify_launcher(ROOT, dsh_launcher_pin(ROOT)) if args.dsh_bundle_launcher else launcher(ROOT)
+    )
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8") as stream:
             stream.write(f"exists={str(exists).lower()}\n")

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BLOCKED_DSH_BUNDLE = "0.2.0-rc.6"
 # Source advances before publication. Only change after verifying a public
 # registry download and a clean Host installation of that exact version.
-PUBLIC_DSH_BUNDLE = "0.2.0-rc.6"
+PUBLIC_DSH_BUNDLE = "0.2.0-rc.7"
 
 
 def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
@@ -219,16 +219,15 @@ def test_dsh_incomplete_npm_bundle_is_not_an_install_target(relative):
     """Reject instructions for the missing-module archive, including aliases."""
     contents = (ROOT / relative).read_text(encoding="utf-8")
     package = "@cnkang/qdrant-memory-dsh-bundle"
-    if PUBLIC_DSH_BUNDLE == BLOCKED_DSH_BUNDLE:
-        assert "BLOCKED" in contents
-        assert "native/index.js" in contents
-        assert f"{package}@{BLOCKED_DSH_BUNDLE}" in contents
-        # Current text must not present the published archive as a usable
-        # route or as the older 0.1.6 release.
-        assert not re.search(r"[Bb]undle (?:remains|仍为)(?: at)? `?0\.1\.6", contents)
-        assert "published Bundle and Python/uvx overlay remain" not in contents
-        assert "已发布的 Bundle 和 Python/uvx overlay 继续" not in contents
-        assert "Host bundle candidate" not in contents
+    assert "BLOCKED" in contents
+    assert "native/index.js" in contents
+    assert f"{package}@{BLOCKED_DSH_BUNDLE}" in contents
+    # Current text must not present the published archive as a usable
+    # route or as the older 0.1.6 release.
+    assert not re.search(r"[Bb]undle (?:remains|仍为)(?: at)? `?0\.1\.6", contents)
+    assert "published Bundle and Python/uvx overlay remain" not in contents
+    assert "已发布的 Bundle 和 Python/uvx overlay 继续" not in contents
+    assert "Host bundle candidate" not in contents
     candidate = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text())["version"]
     assert not _blocked_dsh_install(contents, candidate)
     assert f"qdrant-memory-dsh-bundle-{BLOCKED_DSH_BUNDLE}.tgz" not in contents
@@ -248,44 +247,34 @@ def test_dsh_release_guides_verify_the_exact_draft_archive(guide):
     assert "dist.integrity" in text
 
 
-def test_dsh_documented_install_commands_match_pinned_bundle():
-    """Keep each documented DSH install command tied to the prepared launcher."""
+def test_dsh_documented_install_commands_keep_public_and_candidate_pins_separate():
+    """Published DSH instructions must not drift to the unpublished Bundle."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    launcher = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
-    bundle = json.loads(
-        (ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8")
-    )
     runtime_version = project["project"]["dependencies"][0].rsplit("==", 1)[1]
     assert f"| Runtime | {runtime_version} |" in (
         ROOT / "docs/cross-harness-architecture.md"
     ).read_text(encoding="utf-8")
+
+    candidate = json.loads(
+        (ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8")
+    )["version"]
+    launcher = json.loads(
+        (ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8")
+    )
     assert f"@cnkang/qdrant-memory-launcher@{launcher['version']}" in (
         ROOT / "integrations/dsh/bundle/index.js"
     ).read_text(encoding="utf-8")
-    for relative in (
-        "docs/dsh-integration.md",
-        "docs/dsh-integration.zh-CN.md",
-        "integrations/dsh/bundle/README.md",
-    ):
+    package_guide = (ROOT / "integrations/dsh/bundle/README.md").read_text(encoding="utf-8")
+    assert f"`{candidate}` candidate" in package_guide
+    assert f"Launcher `{launcher['version']}`" in package_guide
+    assert f"Runtime `{launcher['runtime_version']}`" in package_guide
+
+    published_launcher = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
+    for relative in ("docs/dsh-integration.md", "docs/dsh-integration.zh-CN.md"):
         contents = (ROOT / relative).read_text(encoding="utf-8")
-        if PUBLIC_DSH_BUNDLE == BLOCKED_DSH_BUNDLE:
-            assert launcher["version"] in contents, relative
-            assert " prepare dsh" not in contents, relative
-            continue
-        assert PUBLIC_DSH_BUNDLE == bundle["version"]
-        assert (
-            f"@cnkang/qdrant-memory-launcher@{launcher['version']} prepare dsh"
-            in contents
-        ), relative
-        assert (
-            "dsh plugin --profile <name> add "
-            f"@cnkang/qdrant-memory-dsh-bundle@{bundle['version']}"
-            in contents
-        ), relative
-        assert (
-            "dsh plugin --profile <name> add "
-            "@cnkang/qdrant-memory-dsh-bundle\n"
-        ) not in contents, relative
+        assert f"/releases/tag/dsh-bundle-v{PUBLIC_DSH_BUNDLE}" in contents, relative
+        assert f"launcher `{published_launcher['version']}`" in contents, relative
+        assert not _blocked_dsh_install(contents, candidate), relative
 
 
 def test_managed_launcher_tracks_its_own_release_receipt():
@@ -318,10 +307,7 @@ def test_workbuddy_readme_separates_published_and_next_launcher():
 
 def test_dsh_tarball_fallback_uses_the_npm_registry():
     """A missing mirror must not point users at a nonexistent GitHub asset."""
-    bundle = json.loads(
-        (ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8")
-    )
-    version = bundle["version"]
+    version = PUBLIC_DSH_BUNDLE
     tarball = (
         "https://registry.npmjs.org/@cnkang/qdrant-memory-dsh-bundle/-/"
         f"qdrant-memory-dsh-bundle-{version}.tgz"
@@ -332,18 +318,14 @@ def test_dsh_tarball_fallback_uses_the_npm_registry():
         "integrations/dsh/bundle/README.md",
     ):
         contents = (ROOT / relative).read_text(encoding="utf-8")
-        if PUBLIC_DSH_BUNDLE == BLOCKED_DSH_BUNDLE:
-            assert tarball not in contents, relative
-            assert "dist.tarball" not in contents, relative
-            continue
-        assert tarball in contents, relative
-        assert "dist.tarball dist.integrity" in contents, relative
-        assert "repository release" not in contents.lower(), relative
-        assert "仓库 Release" not in contents, relative
-        assert (
-            f"dsh plugin --profile <name> add "
-            f"./qdrant-memory-dsh-bundle-{version}.tgz"
-        ) in contents, relative
+        if "dist.tarball" in contents or "dsh plugin --profile <name> add ./" in contents:
+            assert tarball in contents, relative
+            assert "dist.tarball dist.integrity" in contents, relative
+            assert (
+                f"dsh plugin --profile <name> add "
+                f"./qdrant-memory-dsh-bundle-{version}.tgz"
+            ) in contents, relative
+        assert f"/releases/download/dsh-bundle-v{version}/qdrant-memory-dsh-bundle-" not in contents, relative
 
 
 def test_workbuddy_migration_confirms_empty_exports_on_shell_and_powershell():
