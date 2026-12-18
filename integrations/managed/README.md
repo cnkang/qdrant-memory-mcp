@@ -1,6 +1,6 @@
 # Managed Qdrant Memory launcher
 
-The launcher installs a private Python environment, Runtime 0.7.3 and a
+The launcher installs a private Python environment, Runtime 0.8.0 and a
 verified multilingual CPU embedding model. WorkBuddy and DeepSeek Harness use
 separate embedded memory profiles. Existing Hermes installations keep their
 configuration and data.
@@ -13,7 +13,7 @@ are tracked separately for each operating system.
 For a client that already supplies Node.js 20 or newer:
 
 ```sh
-npm install --global @cnkang/qdrant-memory-launcher@0.1.0-rc.15
+npm install --global @cnkang/qdrant-memory-launcher@0.1.0-rc.16
 qdrant-memory-launcher prepare dsh
 qdrant-memory-launcher mcp dsh
 ```
@@ -90,7 +90,7 @@ installed from the hash-pinned upstream wheel. Preparation no longer downloads
 or executes a compatibility builder. `uv pip check` and CPU model acceptance
 remain required. Existing profiles and model caches are retained.
 
-Runtime 0.7.3 allows 15 minutes per model file and 30 minutes for all network
+Runtime 0.8.0 allows 15 minutes per model file and 30 minutes for all network
 downloads during explicit preparation. The launcher allows 40 minutes for
 profile/model setup, while bootstrap and
 dependency subprocesses keep their separate 10-minute bounds. Cold/public npm
@@ -112,5 +112,11 @@ fingerprints or ownership records to force compatibility.
 
 `runtime.json`, `requirements.lock` and `bootstrap.mjs` record the exact
 versions and integrity checks. See [third-party notices](THIRD_PARTY_NOTICES.md).
+The private MCP SDK uses HTTPX2 2.18.1, which includes the
+[upstream redirect fix](https://github.com/pydantic/httpx2/security/advisories/GHSA-5r6f-m46c-mphm).
+The launcher continues to use the Runtime's compatible local stdio entry point.
+Runtime and qdrant-client still install standard HTTPX; the HTTPX2 update does
+not fix standard HTTPX or change the transport used by those dependencies.
+
 Installer subprocesses receive a restricted environment without service keys.
 MCP stdout carries only protocol messages.
