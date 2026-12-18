@@ -7,7 +7,8 @@ import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createPublicNpmEnvironment } from './public-launcher-env.mjs';
 
-export async function runLauncherAcceptance({ spec, handshakeOnly = false, candidate, reportPath }) {
+export async function runLauncherAcceptance({ spec, workbuddySpec = spec, handshakeOnly = false, candidate, reportPath }) {
+  assert.ok(!candidate || workbuddySpec === spec, 'Candidate acceptance must use the same verified artifact for both hosts');
   const root = process.env.QDRANT_MEMORY_MANAGED_ROOT;
   assert.ok(root, 'Set QDRANT_MEMORY_MANAGED_ROOT to a disposable managed root');
   assert.ok(root.startsWith('/') || /^[A-Za-z]:[\\/]/.test(root), 'Managed root must be absolute');
@@ -15,6 +16,7 @@ export async function runLauncherAcceptance({ spec, handshakeOnly = false, candi
   const prefix = candidate
     ? ['-y', '--ignore-scripts', '--package', spec, '--', 'qdrant-memory-launcher']
     : ['-y', spec];
+  const workbuddyPrefix = workbuddySpec === spec ? prefix : ['-y', workbuddySpec];
   const handshakeBudgetMs = 60000;
   const start = performance.now();
 
@@ -46,7 +48,8 @@ export async function runLauncherAcceptance({ spec, handshakeOnly = false, candi
   }
 
   function launch(host, extra = []) {
-    const child = spawnNpx([...prefix, 'mcp', host, ...extra], {
+    const launcherArgs = host === 'workbuddy' ? workbuddyPrefix : prefix;
+    const child = spawnNpx([...launcherArgs, 'mcp', host, ...extra], {
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
     });
@@ -183,7 +186,8 @@ export async function runLauncherAcceptance({ spec, handshakeOnly = false, candi
     }
   }
 
-  const report = { ...(candidate ? { candidate } : {}), passed: false, launcher: spec, handshake_budget_ms: handshakeBudgetMs, handshake_dsh_ms: null, handshake_workbuddy_ms: null, unprepared_probe_clean: false, workbuddy: false, dsh: false, no_write_replay: false, fresh_process_persistence: false, aborted_preparation_resumed: false };
+  const report = { ...(candidate ? { candidate } : {}), passed: false, launcher: spec,
+    ...(workbuddySpec !== spec ? { workbuddy_launcher: workbuddySpec } : {}), handshake_budget_ms: handshakeBudgetMs, handshake_dsh_ms: null, handshake_workbuddy_ms: null, unprepared_probe_clean: false, workbuddy: false, dsh: false, no_write_replay: false, fresh_process_persistence: false, aborted_preparation_resumed: false };
 
   async function writeReport() {
     if (reportPath) await writeFile(reportPath, JSON.stringify(report, null, 2) + '\n');
