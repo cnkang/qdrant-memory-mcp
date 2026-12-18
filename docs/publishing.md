@@ -16,6 +16,16 @@ is unresolved for the MCP distribution. Runtime 0.8.0's one-time decision is not
 an authorization for this package. A green dependency review or modern-transport
 test does not replace that decision. The modern path still installs standard HTTPX.
 
+The MCP distribution declares no HTTPX dependency of its own. The exact
+Runtime pin changes from 0.7.3 to 0.8.0; both Runtime releases already require
+standard HTTPX directly and through Qdrant Client. The already supported MCP
+Python SDK 1.30.0 also requires standard HTTPX; SDK 2.3.0 selects HTTPX2 but
+does not remove the Runtime paths. Runtime 0.8.0 adds guarded
+Qdrant REST responses and retains protections for its own HTTP callers.
+Do not describe this as dependency remediation: Qdrant REST still uses
+standard HTTPX and has no general size cap for uncompressed responses.
+Record an MCP-specific disposition of these inherited dependencies before tagging.
+
 After security clearance and all required push-to-main checks pass on the exact
 commit, the protected `v0.4.0` workflow publishes to PyPI, verifies the installed
 package and then publishes the Registry entry. Confirm both public artifacts and
