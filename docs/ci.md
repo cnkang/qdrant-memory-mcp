@@ -173,6 +173,16 @@ existing matrix; the cross-harness cold-setup acceptance also requires
 skip). Feature-branch pushes no longer duplicate the pull-request lane
 (`push` is `main` only).
 
+The standalone Managed Python prerequisite probe uses `macos-26-intel`
+and requires native x64 Node.js. It verifies the existing Intel uv wheel
+and starts a fresh managed interpreter, without installing Runtime or opening a
+memory profile. The real managed cold-start and public install still exercise
+Apple Silicon on the `xcode-27` runner. The other Arm macOS jobs use the same
+runner. Distribution and Codex Plugin stay on Apple Silicon: their
+dependency closures include cryptography, and the locked macOS wheels for that
+package are ARM-only. The managed Runtime lock also requires ARM-only ONNX
+Runtime wheels on macOS. This change keeps the existing CI check names.
+
 The current `protect-main` ruleset still lists the twelve original
 Distribution OS/Python/SDK contexts. All twelve names remain in `ci.yml`
 (Linux/Windows always run; macOS entries honor policy). Because a skipped
