@@ -3,7 +3,7 @@
 ## Portable 0.1.5 preparation (2026-12-18)
 
 Pins: public MCP 0.4.0, Runtime 0.8.0; canonical Skill snapshot 0.4.10 at
-`b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`. The Skill source is pinned independently of its release status. Version 0.1.5 distinguishes this candidate from the private Creator 0.1.4 build below.
+`85f50ff8a880538031f27cab42c9976f571f9b2b`. This is an immutable Git snapshot from cnkang/skills#96, not a standalone Skill release. It documents published DSH Bundle rc.7 and public MCP 0.4.0 / Runtime 0.8.0. Version 0.1.5 distinguishes this candidate from the private Creator 0.1.4 build below.
 
 No public ZIP release, Creator update or public directory submission is claimed.
 Run the locked CLI jobs on the candidate commit and protected source/ZIP Cloud acceptance on merged main before publication. Desktop GUI and desktop-only bundles require separate evidence.

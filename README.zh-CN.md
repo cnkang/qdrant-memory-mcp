@@ -25,7 +25,7 @@ Runtime 提供显式启用的单 owner 共享服务和 stdio 桥接。见[共享
 | 路径 | 已发布产物与固定依赖 | 当前状态与验收边界 |
 |---|---|---|
 | [稳定 stdio MCP](docs/quickstart.zh-CN.md) | PyPI `qdrant-memory-mcp==0.4.0`，Runtime 0.8.0 | 0.4.0 发布候选，0.3.7 仍公开；发布验收使用隔离 profile 和确定性 embedding fixture，不代表所有真实模型/Provider 组合均已验收 |
-| [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 候选版 0.1.5；MCP 0.4.0、Runtime 0.8.0（`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`）、Skill 0.4.10（`b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`） | 尚未提交公共插件目录；候选版 CLI 验收中，Desktop GUI 与原生记忆接管另行验证 |
+| [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 候选版 0.1.5；MCP 0.4.0、Runtime 0.8.0（`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`）、Skill 0.4.10（`85f50ff8a880538031f27cab42c9976f571f9b2b`） | 尚未提交公共插件目录；候选版 CLI 验收中，Desktop GUI 与原生记忆接管另行验证 |
 | [DSH Bundle](docs/dsh-integration.zh-CN.md) | 已发布 npm 预发行包 `0.2.0-rc.7`，仅支持 DSH `0.3.0-rc.3`；launcher 0.1.0-rc.15、Runtime 0.7.3。**BLOCKED：** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` 缺少 `native/index.js`。 | 真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`；launcher 0.1.0-rc.10、Runtime 0.6.2、Skill 0.4.4 | 精确 tag 打包与协议门禁通过；Marketplace GUI 导入、干净机器配置和完整重启仍未验证 |
 

@@ -16,7 +16,7 @@ Marketplace: **Kang's plugins** (`cnkang`). Plugin: **Qdrant Memory for Codex**.
 Requirements: Codex with portable plugins, Node 20+, uv and Python 3.11
 for the setup below. The pinned requirements include local CPU embeddings:
 Python 3.15 cannot install them until compatible ONNX Runtime wheels exist.
-The plugin candidate is 0.1.5; it pins MCP distribution 0.4.0, Runtime 0.8.0 and Skill 0.4.10 as separate components. MCP 0.4.0 and Runtime 0.8.0 are public PyPI releases. The unpublished Skill 0.4.10 snapshot is pinned at immutable Skills commit `b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`.
+The plugin candidate is 0.1.5; it pins MCP distribution 0.4.0, Runtime 0.8.0 and Skill 0.4.10 as separate components. MCP 0.4.0 and Runtime 0.8.0 are public PyPI releases. The embedded Skill 0.4.10 is an immutable Git snapshot at `85f50ff8a880538031f27cab42c9976f571f9b2b`; it is not a standalone Skill release.
 `requirements.txt` installs the exact public MCP and Runtime distributions.
 `release.json` records immutable source commits as provenance; installing this
 candidate does not require Git or a source build. This is the GitHub-backed Codex
