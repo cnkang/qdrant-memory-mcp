@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 (pending publication)
+
+- Pin the metadata-only MCP distribution to public Runtime 0.8.0. Keep the
+  console entry point, Registry identity, SDK 1.x/2.x compatibility and four
+  scoped tools.
+- Include Runtime protection against delayed duplicate writes overwriting
+  corrected facts. Document an opt-in isolated SDK 2.x/HTTPX2 stdio route.
+- Exercise the verified public Runtime wheel instead of a source-built
+  candidate. Managed launcher, npm Bundle and connector versions stay separate.
+
 ## 0.3.7 (2026-11-23)
 
 - Publish the metadata-only stdio distribution to PyPI and the MCP Registry,

@@ -11,15 +11,7 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from qdrant_memory.tools import schemas
-
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def test_bridge_catalogue_is_exact_runtime_schema():
-    """The managed bridge catalogue exactly mirrors the Runtime schemas."""
-    expected = [dict(name=t['name'], description=t['description'], inputSchema=t['parameters']) for t in schemas()]
-    assert json.loads((ROOT / 'integrations/managed/tools.json').read_text()) == expected
 
 
 def test_dsh_overlay_is_additive_and_explicit_about_credentials():

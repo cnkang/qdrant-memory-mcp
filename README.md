@@ -4,12 +4,14 @@
 
 For Codex and other non-Hermes agents, the primary path is the public stable
 stdio MCP distribution. Start with the [quickstart](docs/quickstart.md)
-([中文](docs/quickstart.zh-CN.md)): `qdrant-memory-mcp==0.3.7` pins Runtime
-0.7.3 and exposes four explicit memory tools. Hermes users should use the
+([中文](docs/quickstart.zh-CN.md)). This checkout prepares
+`qdrant-memory-mcp==0.4.0` with Runtime 0.8.0 and four explicit memory tools. Hermes users should use the
 [native Plugin Catalog guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md).
 
-MCP 0.3.7 is published on PyPI and the MCP Registry. Its exact client argument prefix is
-`["--from", "qdrant-memory-mcp==0.3.7", "qdrant-memory-mcp"]`.
+Use 0.4.0 after it appears on PyPI and the MCP Registry. Until then, use the
+[published 0.3.7 guide](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.7/README.md).
+The 0.4.0 client argument prefix is
+`["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp"]`.
 
 Durable, portable, and permission-aware memory for AI agents — distributed as
 an MCP adapter over the Qdrant Memory Runtime.
@@ -18,7 +20,7 @@ For shared production deployments, read the [deployment security guide](docs/sha
 
 ## One Memory, Multiple Agents — opt-in shared owner
 
-The distribution adds an opt-in single-owner service and stdio bridge. Install Runtime 0.7.3 to use them. See [shared integration guide](integrations/shared/README.md). Private defaults are unchanged. Native Provider automatic shared extraction is deferred.
+The Runtime offers an opt-in single-owner service and stdio bridge. See [shared integration guide](integrations/shared/README.md). Private defaults are unchanged. Native Provider automatic shared extraction is deferred.
 
 <!-- mcp-name: io.github.cnkang/qdrant-memory -->
 
@@ -32,7 +34,7 @@ MCP, the managed launcher and the canonical Skill.
 
 | Path | Published artifact and pin | Current status and acceptance boundary |
 |---|---|---|
-| [Stable stdio MCP](docs/quickstart.md) | PyPI `qdrant-memory-mcp==0.3.7`, Runtime 0.7.3 | Public stable release on PyPI and the MCP Registry; release acceptance uses isolated profiles and a deterministic embedding fixture. This does not establish every live model/provider combination. |
+| [Stable stdio MCP](docs/quickstart.md) | PyPI `qdrant-memory-mcp==0.4.0`, Runtime 0.8.0 | 0.4.0 release candidate; the public 0.3.7 remains available. Release acceptance uses isolated profiles and a deterministic embedding fixture. This does not establish every live model/provider combination. |
 | [Codex plugin](plugins/qdrant-memory/README.md) | Candidate 0.1.4; MCP 0.3.7, Runtime 0.7.3 (`62cf418f3de3ab59dd93989eb5f5c40131317605`), Skill 0.4.10 (`b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`) | Not submitted to the public plugin directory. Official Codex CLI checks are recorded; Desktop GUI and native-memory adoption are separate. |
 | [DSH Bundle](docs/dsh-integration.md) | npm prerelease `0.2.0-rc.7` supports DSH `0.3.0-rc.3` only; launcher 0.1.0-rc.15, Runtime 0.7.3. **BLOCKED:** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js`. | Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`; launcher 0.1.0-rc.10, Runtime 0.6.2, Skill 0.4.4 | Exact-tag packaging and protocol gates passed. Marketplace GUI import, clean-machine provisioning and full application restart remain unverified. |
@@ -45,23 +47,22 @@ Persistent, scoped memory for AI agents through four explicit **stdio MCP** tool
 This repository distributes the existing [Python Runtime](https://github.com/cnkang/hermes-plugin-qdrant-memory).
 Its metadata-only wheel contains no Python business implementation. The console
 script points directly to `qdrant_memory.standalone:main` and depends on
-`hermes-plugin-qdrant-memory[mcp]==0.7.3`.
+`hermes-plugin-qdrant-memory[mcp]==0.8.0`.
 
-See [0.3.7 release notes](docs/releases/0.3.7.md) for the Runtime pin and upgrade guidance.
+See [0.4.0 release notes](docs/releases/0.4.0.md) for the Runtime pin and upgrade guidance.
 
 Before using an exact-version installation command, confirm that version on
-the [PyPI release page](https://pypi.org/project/qdrant-memory-mcp/0.3.7/).
-The [published 0.3.5 guide](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.5/README.md) remains available for the previous release.
+the [PyPI release page](https://pypi.org/project/qdrant-memory-mcp/0.4.0/).
 
-**Versions:** MCP distribution 0.3.7 pins Runtime 0.7.3, which supports MCP
+**Versions:** MCP distribution 0.4.0 pins Runtime 0.8.0, which supports MCP
 Python SDK 1.x and 2.x (`mcp>=1.30,<3`). The four scoped tools and stdio
 launch arguments are the same for both SDK majors. The commands below use
 these exact versions. Release
 artifacts are available through the [distribution PyPI page](https://pypi.org/project/qdrant-memory-mcp/)
 and [Runtime PyPI page](https://pypi.org/project/hermes-plugin-qdrant-memory/).
 See [release checklist](docs/publishing.md) for the publishing sequence.
-The [development-only candidate checks](docs/ci.md) use a separate environment
-and do not change the published installer or the Hermes plugin requirements.
+The [optional isolated SDK 2.x setup](docs/releases/0.4.0.md#optional-isolated-stdio)
+uses a dedicated venv. It does not change the default entry point or Hermes requirements.
 
 Runtime, [optional Agent Skill](https://github.com/cnkang/skills/tree/main/qdrant-memory)
 and MCP distribution versions are independent. The Skill is usage guidance,
@@ -103,9 +104,8 @@ not be used to install, download models, initialize an existing collection or
 migrate data. Hermes profiles should use the native provider documented in the
 [Runtime installation guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md).
 
-The current published MCP distribution is `qdrant-memory-mcp==0.3.7`, pinned
-to public Runtime 0.7.3. Verify the exact version on PyPI and the MCP Registry
-before installing it.
+The commands below target `qdrant-memory-mcp==0.4.0`. Verify that exact
+version on PyPI and the MCP Registry before installing it.
 
 Qdrant embedded, self-hosted server and Cloud, plus Ollama and OpenAI-compatible
 embeddings, are configured in the Runtime's [configuration reference](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/configuration.md).
@@ -121,7 +121,7 @@ Codex `config.toml` example:
 ```toml
 [mcp_servers.qdrant_memory]
 command = "uvx"
-args = ["--from", "qdrant-memory-mcp==0.3.7", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"]
+args = ["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"]
 ```
 
 OpenCode `opencode.json` example:
@@ -132,7 +132,7 @@ OpenCode `opencode.json` example:
   "mcp": {
     "qdrant_memory": {
       "type": "local",
-      "command": ["uvx", "--from", "qdrant-memory-mcp==0.3.7", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"],
+      "command": ["uvx", "--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"],
       "enabled": true
     }
   }
@@ -196,10 +196,9 @@ cover initialize, discovery, four tools, persistence, recovery, scope isolation,
 error redaction and protocol stdout. Provider/cloud compatibility evidence
 belongs to the [Runtime](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/validation.md).
 
-CI prefers the immutable Runtime PyPI release. Before a Runtime release reaches
-PyPI, CI builds a wheel from the immutable revision recorded in `runtime-source.json`. This is only a preparation fixture:
-published dependency metadata always uses the exact PyPI version. Release
-workflow acceptance requires installation from PyPI and never uses that fallback.
+CI downloads the public Runtime wheel and verifies its SHA-256 against
+`runtime-source.json`. It does not fall back to a source build. The release
+workflow independently checks the installed publication from PyPI.
 
 See [CI and dependency maintenance](docs/ci.md), [publishing](docs/publishing.md), [architecture](docs/architecture.md), and
 the optional [Skill](https://github.com/cnkang/skills/tree/main/qdrant-memory).

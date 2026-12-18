@@ -12,7 +12,7 @@ def test_native_hermes_to_pi_authorized_project_handoff(tmp_path, monkeypatch):
     root = os.environ.get("QDRANT_OWNER_RUNTIME_ROOT")
     if not root:
         pytest.skip(
-            "Requires explicitly selected unreleased Owner Runtime and real Hermes checkout"
+            "Requires explicitly selected Owner Runtime and real Hermes checkout"
         )
     import hashlib
     import json

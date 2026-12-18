@@ -1,6 +1,44 @@
-# 0.3.1 publication checklist
+# Publication checklist
 
 [English](publishing.md) | [简体中文](publishing.zh-CN.md)
+
+## MCP 0.4.0 release candidate
+
+MCP 0.4.0 is a Python/Registry release, independent of the npm launcher,
+Bundle, WorkBuddy and Codex releases. The [release notes](releases/0.4.0.md)
+record the exact public Runtime 0.8.0 and isolated setup. Verify both Runtime
+hashes against `runtime-source.json` and the
+[attested Runtime publishing run](https://github.com/cnkang/hermes-plugin-qdrant-memory/actions/runs/50064788562).
+
+### MCP 0.4.0 one-time HTTPX decision
+
+On 2026-12-18 the maintainer separately approved a one-time exception for
+[SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+for `qdrant-memory-mcp==0.4.0`, with the exact Runtime 0.8.0 pin. It covers only
+the existing HTTPX dependency paths described below. This authorization is
+independent of Runtime 0.8.0's own release decision and does not carry to later
+versions or other products. No scan, threshold, required review, or publishing
+protection is changed.
+
+The MCP distribution declares no HTTPX dependency of its own. The exact
+Runtime pin changes from 0.7.3 to 0.8.0; both Runtime releases already require
+standard HTTPX directly and through Qdrant Client. The already supported MCP
+Python SDK 1.30.0 also requires standard HTTPX; SDK 2.3.0 selects HTTPX2 but
+does not remove the Runtime paths. Runtime 0.8.0 adds guarded
+Qdrant REST responses and retains protections for its own HTTP callers.
+Do not describe this as dependency remediation: Qdrant REST still uses
+standard HTTPX and has no general size cap for uncompressed responses.
+The exception accepts this residual risk for this release only. A new finding
+or change to the dependency paths requires separate review.
+
+After all required push-to-main checks pass on the exact commit and the existing
+environment approvals are satisfied, the protected `v0.4.0` workflow publishes to PyPI, verifies the installed
+package and then publishes the Registry entry. Confirm both public artifacts and
+Registry metadata before announcing availability. Python version tags no longer
+trigger new WorkBuddy drafts; use its existing `workbuddy-v*` tag flow. Historical
+WorkBuddy retries on a release tag are unchanged.
+
+## Historical 0.3.1 checklist
 
 No publishing tag or workflow dispatch is executed before the operator gives
 explicit confirmation for the Runtime/PyPI/Registry publication.

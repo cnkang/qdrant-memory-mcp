@@ -1,6 +1,34 @@
-# 0.3.1 发布清单
+# 发布清单
 
 [English](publishing.md) | [简体中文](publishing.zh-CN.md)
+
+## MCP 0.4.0 发布候选
+
+MCP 0.4.0 仅更新 Python 包和 Registry，与 npm Launcher、Bundle、WorkBuddy 和
+Codex 各自的发布独立。[发布说明](releases/0.4.0.zh-CN.md)记录精确的公开 Runtime
+0.8.0 和隔离安装方式。用 [Runtime 发布工作流](https://github.com/cnkang/hermes-plugin-qdrant-memory/actions/runs/50064788562)
+核对 `runtime-source.json` 中的两个公开产物摘要与证明。
+
+### MCP 0.4.0 的 HTTPX 单次发布例外
+
+维护者于 2026-12-18 单独批准：仅对固定 Runtime 0.8.0 的 `qdrant-memory-mcp==0.4.0`
+接受 [SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+在下列既有依赖路径上的剩余风险。本次授权独立于 Runtime 0.8.0 自身的发布决定，
+不适用于后续版本或其他产品，不修改扫描、严重度阈值、必需审查或发布保护。
+
+MCP 发行包不直接声明 HTTPX。此次只把 Runtime 的准确固定版本从 0.7.3 更新到 0.8.0；
+两版 Runtime 都直接依赖标准 HTTPX，也经由 Qdrant Client 间接依赖它。原已支持的 MCP
+Python SDK 1.30.0 也依赖标准 HTTPX；SDK 2.3.0 改用 HTTPX2，但不会移除 Runtime 的
+依赖路径。Runtime 0.8.0
+增加了 Qdrant REST 响应防护，并保留自身 HTTP 调用的防护。Qdrant REST 仍使用标准 HTTPX，
+未压缩响应没有通用的大小上限；这些措施不修复依赖本身。新增发现或依赖路径变动需另行审查。
+
+目标主干提交通过全部规定检查，并满足现有环境审批后，受保护的 `v0.4.0` 工作流先发布 PyPI，
+验证公开安装，再发布 Registry 条目。两处都验证成功后才宣布可用。Python 版本 tag
+不再自动准备新的 WorkBuddy 草稿；其独立发布仍使用 `workbuddy-v*`，历史 tag
+上的 WorkBuddy 重试不受影响。
+
+## 0.3.1 历史发布清单
 
 在操作员明确确认 Runtime/PyPI/Registry 发布之前，不执行任何发布 tag 或 workflow
 dispatch。
