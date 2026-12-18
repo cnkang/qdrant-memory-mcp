@@ -1,6 +1,7 @@
 """Credential-free real Codex installation, discovery and uninstall smoke check."""
 
 import argparse
+import importlib.util
 import json
 import os
 import shutil
@@ -39,6 +40,15 @@ def installed_openai_extension(cache):
     return extension
 
 
+def prepare_candidate_marketplace(home):
+    spec = importlib.util.spec_from_file_location(
+        "codex_account_acceptance", Path(__file__).with_name("codex_account_acceptance.py")
+    )
+    acceptance = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(acceptance)
+    return acceptance.prepare_source_marketplace(home)
+
+
 def main():
     """Install the plugin in an isolated Codex home and verify its lifecycle."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -56,7 +66,8 @@ def main():
             [codex, *argv], env=env, cwd=ROOT, text=True, timeout=60
         )
 
-    run("plugin", "marketplace", "add", str(ROOT), "--json")
+    market = prepare_candidate_marketplace(home)
+    run("plugin", "marketplace", "add", str(market), "--json")
     installed = json.loads(run("plugin", "add", PLUGIN_ID, "--json"))
     check(installed["version"] == PLUGIN_VERSION, "Installed plugin version mismatch")
     cache = Path(installed["installedPath"])

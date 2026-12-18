@@ -38,7 +38,14 @@ def test_portable_package():
     marketplace = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
     assert marketplace["name"] == "cnkang"
     assert marketplace["interface"]["displayName"] == "Kang's plugins"
-    assert marketplace["plugins"][0]["source"]["path"] == "./plugins/qdrant-memory"
+    source = marketplace["plugins"][0]["source"]
+    assert set(source) == {"source", "url", "path", "sha"}
+    assert source["source"] == "git-subdir"
+    assert source["url"] == "https://github.com/cnkang/qdrant-memory-mcp.git"
+    assert source["path"] == "./plugins/qdrant-memory"
+    assert len(source["sha"]) == 40
+    assert set(source["sha"]) <= set("0123456789abcdef")
+    assert source["sha"] != "0" * 40
     release = json.loads((ROOT / "plugins/qdrant-memory/release.json").read_text())
     assert release["plugin_version"] == "0.1.5"
     assert release["skill_version"] == "0.4.10"
@@ -609,6 +616,7 @@ def test_install_smoke_uses_resolved_cli_and_checks_lifecycle(
         return "codex fixture" if argv[1:] == ["--version"] else "{}"
 
     monkeypatch.setattr(smoke.shutil, "which", lambda *a, **kw: resolved)
+    monkeypatch.setattr(smoke, "prepare_candidate_marketplace", lambda _: tmp_path)
     monkeypatch.setattr(smoke.subprocess, "check_output", cli)
     monkeypatch.setattr(sys, "argv", ["smoke", "--home", str(home)])
     if wrong_version:

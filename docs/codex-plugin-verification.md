@@ -8,6 +8,70 @@ Pins: public MCP 0.4.0, Runtime 0.8.0; canonical Skill snapshot 0.4.10 at
 No public ZIP release, Creator update or public directory submission is claimed.
 Run the locked CLI jobs on the candidate commit and protected source/ZIP Cloud acceptance on merged main before publication. Desktop GUI and desktop-only bundles require separate evidence.
 
+## Portable 0.1.5 HTTPX release decision
+
+Approved by the maintainer on 2026-12-18 for one publication of **portable
+Codex plugin 0.1.5** in the existing `cnkang` Git marketplace. Scope:
+[SNYK-PYTHON-HTTPX-23352778 / CVE-2026-142228](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+in the audited public requirements (MCP 0.4.0 with Runtime 0.8.0 and the
+`mcp,local` extras). This decision accepts the remaining risk for that version
+only. Prior Runtime, Python MCP and Launcher exceptions are independent. The
+[sibling decoder-chain advisory](https://github.com/advisories/GHSA-43xr-r7wq-4q5v)
+is recorded for visibility, not silently excluded from future scans.
+
+The isolated Linux/Python 3.11 installation resolved 59 packages with no
+dependency conflicts and used standard HTTPX 0.29.0. The three product
+paths are Runtime directly, Runtime → Qdrant Client 1.20.1, and Runtime's
+local extra → FastEmbed 0.9.1 → Hugging Face Hub 1.33.0. The portable
+Node launcher uses built-in libraries. Observed Python MCP SDK 2.3.0
+uses HTTPX2 2.18.1; that separate package does not replace standard HTTPX.
+The portable Python requirements do not freeze every transitive version.
+Recheck the installed graph against this record before promotion. Do not
+extend the exception to a new dependency path, affected resolution, finding,
+or plugin version. A supported stable HTTPX fix removes the need for this
+exception after requalification.
+
+[Runtime 0.8.0's risk record](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/v0.8.0/docs/design/httpx-snyk-23352778-decision.md)
+describes the guarded HTTP paths: first-party calls reject unexpected encoded
+responses before decoding. The Runtime's explicit model downloader also checks
+size, deadline and artifact digest; FastEmbed uses a verified local model path
+without a Hugging Face Hub download. Qdrant REST has no general bound for
+uncompressed response bodies. Runtime does not make standard HTTPX safe for
+other callers, including the Codex host's provider traffic. Use trusted endpoints
+and proxies; keep TLS checks enabled. Public PyPI/OSV metadata did not enumerate
+this finding at the checked resolution, so those results are not an all-clear.
+
+**Promotion gates remain unchanged.** Use GitHub required reviews and checks
+for the candidate against current main, then retain the exact reviewed main
+commit, the successful protected `soak-cloud` run for both source and ZIP,
+and the workflow-verified ZIP size and SHA-256 in the release record. The
+protected workflow only runs the reviewed upstream main; do not pass credentials
+to PR code or treat credential-free tests as its substitute. A candidate merge
+changes what users following marketplace `main` get if the public entry points
+at a local source. The staged procedure below keeps the public version unchanged
+until Cloud evidence is available. Do not announce a release before protected
+acceptance is complete. This decision
+does not change scans, severity, branch protection, environment approvals, or
+public-directory status.
+
+## Staged Git marketplace promotion
+
+The public `cnkang` entry stays on the verified 0.1.4 plugin at the
+immutable commit `33ae09d4ad4c24b69720f86d59d5e4a2d0818f4c` while
+`plugins/qdrant-memory` contains the 0.1.5 candidate. The protected Cloud
+workflow still runs only on the canonical reviewed main. Its source test
+materializes tracked candidate files from that checkout under a temporary
+local catalog. The separate ZIP test uses the build from that same checkout.
+Both check the installed version and release metadata before running
+model-driven scenarios. They do not fetch or execute the public catalog pin.
+
+The qualification receipt must identify the staged main SHA and SHA-256 of
+the verified ZIP. After both protected tests pass, promote by changing only
+the public entry's immutable SHA to that reviewed staging commit. Verify a
+clean install against the promoted catalog. If attaching a ZIP to a release,
+use the protected run's verified staged bytes; a rebuild at the later
+activation commit embeds a different SHA and is not that artifact.
+
 ## DSH candidate guidance in the pinned Skill (2026-12-16)
 
 The unpublished Codex 0.1.4 candidate embeds canonical Skill 0.4.10 from

@@ -14,7 +14,7 @@ Marketplace 展示名为 **Kang's plugins**，标识为 `cnkang`；安装选择�
 其中 `test_evidence` 路径相对于插件 ZIP 根目录（`VERIFICATION.md`）。
 采用可移植 Agent Plugins 格式和 Node 20+ stdio 启动层。英文指南的安装示例使用 Python 3.11。
 固定依赖包含本地 CPU 嵌入；Python 3.15 仍缺少兼容的 ONNX Runtime wheel。
-**可移植插件 0.1.5 尚未发布。** MCP 0.4.0 和 Runtime 0.8.0 都已发布。Runtime 限制自身处理的 HTTP 响应，但仍安装标准 HTTPX，其[安全公告](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)仍未关闭；其他版本的发布例外不适用于该插件。验收完成前请使用独立测试环境。
+**可移植插件 0.1.5 尚未发布。** MCP 0.4.0 和 Runtime 0.8.0 都已发布。Runtime 限制自身处理的 HTTP 响应，但仍安装标准 HTTPX。维护者于 2026-12-18 同意在自有 `cnkang` Marketplace 发布 0.1.5 时对[该项公告](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)作单次例外，不能用于其他发布。具体依赖路径、有效防护和未覆盖范围见[验收记录](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/codex-plugin-verification.md#portable-015-httpx-release-decision)。这不是依赖修复，不改变安全扫描。验收完成前请使用独立测试环境。
 插件通过公开 PyPI 安装精确锁定的 MCP 0.4.0 和 Runtime 0.8.0；安装不需要 Git 或源码构建。
 `release.json` 中不可变源码提交仅用于记录来源。插件候选版本为 0.1.5，固定使用
 MCP 0.4.0、Runtime 0.8.0 和 Skill 0.4.10（固定 Git 快照，未独立发布，Skills 提交 `85f50ff8a880538031f27cab42c9976f571f9b2b`）。没有新增记忆引擎；

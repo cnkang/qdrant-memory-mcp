@@ -8,6 +8,7 @@ not certify CPU model inference. Use --cpu-cache for real offline CPU coverage.
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -21,6 +22,10 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ID = "qdrant-memory@cnkang"
+PLUGIN_DIR = "plugins/qdrant-memory"
+CATALOG_PATH = ".agents/plugins/marketplace.json"
+LOCAL_SOURCE = {"source": "local", "path": "./" + PLUGIN_DIR}
+CANONICAL_GIT_URL = "https://github.com/cnkang/qdrant-memory-mcp.git"
 SEARCH_RESULT_ERROR = "Search did not return the expected scoped record"
 
 
@@ -422,6 +427,90 @@ def existing_marketplace(env, work, marketplace_root=ROOT):
     return True
 
 
+def candidate_catalog():
+    """Derive a local test catalog; never fetch code using the public pin."""
+    catalog = json.loads((ROOT / CATALOG_PATH).read_text(encoding="utf-8"))
+    entries = catalog.get("plugins") if isinstance(catalog, dict) else None
+    require(
+        isinstance(entries, list)
+        and len(entries) == 1
+        and isinstance(entries[0], dict)
+        and entries[0].get("name") == "qdrant-memory"
+        and catalog.get("name") == "cnkang",
+        "Unexpected repository marketplace identity",
+    )
+    entry = entries[0]
+    source = entry.get("source")
+    if source == LOCAL_SOURCE:
+        return catalog, False
+    require(
+        isinstance(source, dict)
+        and set(source) == {"source", "url", "path", "sha"}
+        and source.get("source") == "git-subdir"
+        and source.get("url") == CANONICAL_GIT_URL
+        and source.get("path") == LOCAL_SOURCE["path"]
+        and isinstance(source.get("sha"), str)
+        and re.fullmatch(r"[0-9a-f]{40}", source["sha"])
+        and source["sha"] != "0" * 40,
+        "Public plugin source must be local or pinned to an immutable canonical SHA",
+    )
+    entry["source"] = LOCAL_SOURCE.copy()
+    return catalog, True
+
+
+def write_candidate_catalog(root, catalog):
+    path = root / CATALOG_PATH
+    path.parent.mkdir(mode=0o700, parents=True)
+    path.write_text(json.dumps(catalog) + "\n", encoding="utf-8")
+
+
+def prepare_source_marketplace(work):
+    """Use only this checkout's candidate while the public catalog pins stable."""
+    catalog, staged = candidate_catalog()
+    if not staged:
+        return ROOT
+    spec = importlib.util.spec_from_file_location(
+        "codex_candidate_builder", ROOT / "scripts" / "build_codex_plugin.py"
+    )
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    market = work / "candidate-source-marketplace"
+    market.mkdir(mode=0o700)
+    for name, data in builder.source_files().items():
+        dest = market / PLUGIN_DIR / name
+        dest.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        dest.write_bytes(data)
+    write_candidate_catalog(market, catalog)
+    return market
+
+
+def verify_cloud_plugin_install(installation, marketplace_root, codex_home, *, from_zip=False):
+    """Reject a wrong version, stale ZIP commit, or mismatched installed bytes."""
+    candidate = json.loads((ROOT / PLUGIN_DIR / "release.json").read_bytes())
+    expected_bytes = (marketplace_root / PLUGIN_DIR / "release.json").read_bytes()
+    expected = json.loads(expected_bytes)
+    if from_zip:
+        reviewed_sha = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT, text=True
+        ).strip()
+        candidate.update(plugin_source_commit=reviewed_sha, source_dirty=False)
+    require(expected == candidate, "Marketplace does not carry the checked-out candidate")
+    version = candidate["plugin_version"]
+    require(
+        installation.get("version") == version
+        and isinstance(installation.get("installedPath"), str),
+        "Installed plugin is not the checked-out candidate version",
+    )
+    expected_path = Path(codex_home).resolve() / "plugins/cache/cnkang/qdrant-memory" / version
+    installed = Path(installation["installedPath"]).resolve()
+    require(
+        installed == expected_path
+        and (installed / "release.json").read_bytes() == expected_bytes,
+        "Installed candidate provenance differs from the selected marketplace",
+    )
+    return version
+
+
 def prepare_zip_marketplace(plugin_zip, work):
     """Materialize the exact built ZIP under the repository marketplace catalog."""
     marketplace_root = work / "plugin-zip-marketplace"
@@ -471,21 +560,8 @@ def prepare_zip_marketplace(plugin_zip, work):
     require(required <= files, "Codex plugin ZIP is missing required package files")
     manifest = json.loads((plugin_root / "plugin.json").read_text(encoding="utf-8"))
     require(manifest.get("name") == "qdrant-memory", "Unexpected ZIP plugin identity")
-    marketplace_file = ROOT / ".agents/plugins/marketplace.json"
-    catalog = json.loads(marketplace_file.read_text(encoding="utf-8"))
-    entry = next(
-        (item for item in catalog.get("plugins", []) if item.get("name") == "qdrant-memory"),
-        None,
-    )
-    require(
-        catalog.get("name") == "cnkang"
-        and entry is not None
-        and entry.get("source", {}).get("path") == "./plugins/qdrant-memory",
-        "Repository marketplace does not point to the packaged plugin",
-    )
-    target_catalog = marketplace_root / ".agents/plugins/marketplace.json"
-    target_catalog.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    target_catalog.write_bytes(marketplace_file.read_bytes())
+    catalog, _ = candidate_catalog()
+    write_candidate_catalog(marketplace_root, catalog)
     return marketplace_root
 
 
@@ -568,7 +644,7 @@ def run(args):
     marketplace_root = (
         prepare_zip_marketplace(plugin_zip.expanduser().resolve(), work)
         if plugin_zip
-        else ROOT
+        else prepare_source_marketplace(work)
     )
     profile = work / "profile"
     env = dict(os.environ)
@@ -604,11 +680,19 @@ def run(args):
                 env,
                 work,
             )
-        command(
+        installed = command(
             ["codex", "plugin", "add", PLUGIN_ID, "--json"],
             env,
             work,
         )
+        candidate_version = None
+        if args.mode == "cloud":
+            candidate_version = verify_cloud_plugin_install(
+                json.loads(installed),
+                marketplace_root,
+                env["CODEX_HOME"],
+                from_zip=plugin_zip is not None,
+            )
         setup = [
             str(args.runtime.resolve()),
             "setup",
@@ -799,6 +883,7 @@ def run(args):
             "harness": command(["codex", "--version"], env, work).strip(),
             "mode": args.mode,
             "installation_source": "zip" if plugin_zip else "repository",
+            "plugin_version": candidate_version,
             "plugin_archive_sha256": (
                 hashlib.sha256(plugin_zip.read_bytes()).hexdigest() if plugin_zip else None
             ),
