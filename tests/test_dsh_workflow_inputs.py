@@ -96,7 +96,7 @@ def test_dsh_next_dispatch_versions_are_optional_and_default_to_current_values()
 
     validate = next(
         step
-        for step in workflow["jobs"]["next"]["steps"]
+        for step in workflow["jobs"]["next-smoke"]["steps"]
         if step.get("name") == "Validate exact supported pnpm version"
     )
     assert validate["env"]["PNPM_VERSION"] == (
@@ -107,7 +107,7 @@ def test_dsh_next_dispatch_versions_are_optional_and_default_to_current_values()
 
     setup = next(
         step
-        for step in workflow["jobs"]["next"]["steps"]
+        for step in workflow["jobs"]["next-smoke"]["steps"]
         if step.get("name") == "Set up pnpm for the official DSH plugin manager"
     )
     assert setup["uses"] == (
@@ -123,14 +123,14 @@ def test_dsh_next_dispatch_versions_are_optional_and_default_to_current_values()
 def test_dsh_next_probe_keeps_no_superseded_host_lane():
     """Only the latest 0.3 prerelease is supported; older hosts must be rejected."""
     workflow = _workflow("dsh-next.yml")
-    steps = workflow["jobs"]["next"]["steps"]
+    steps = workflow["jobs"]["next-smoke"]["steps"]
     serialized = json.dumps(workflow)
     assert "0.2." not in serialized
     assert not any("Native source" in step.get("name", "") for step in steps)
     acceptance = next(step for step in steps if "tests/dsh_acceptance.py" in step.get("run", ""))
     # A host other than the exact engines.dsh pin must reject the Bundle
     # without changing the profile; the supported host must install it.
-    assert acceptance["env"]["DSH_EXPECT_INCOMPATIBLE_BUNDLE"] == "1"
+    assert "DSH_EXPECT_INCOMPATIBLE_BUNDLE=1" in acceptance["run"]
 
 
 def test_dsh_next_audit_exception_is_limited_to_the_unpatched_upstream_advisory(tmp_path):
@@ -141,8 +141,13 @@ def test_dsh_next_audit_exception_is_limited_to_the_unpatched_upstream_advisory(
         if step.get("name") == "Capture npm advisory report"
     )
     assert "npm audit --json" in audit_step["run"]
-    assert "npm view picomatch version" in audit_step["run"]
-    assert "validate_dsh_next_audit.py" in audit_step["run"]
+    policy = next(
+        step for step in workflow["jobs"]["next"]["steps"]
+        if step.get("id") == "audit-policy"
+    )
+    assert "npm view picomatch version" in policy["run"]
+    assert "validate_dsh_next_audit.py" in policy["run"]
+    assert 'exit "$status"' in policy["run"]
 
     advisory_url = "https://github.com/advisories/GHSA-fc5q-39xc-vjpf"
     report = {

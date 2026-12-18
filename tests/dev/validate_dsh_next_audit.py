@@ -9,6 +9,10 @@ ALLOWED_ADVISORY = "https://github.com/advisories/GHSA-fc5q-39xc-vjpf"
 VULNERABLE_PICOMATCH = "4.0.7"
 
 
+class UnapprovedHighAdvisories(ValueError):
+    """Complete audit rejected by the existing High-severity policy."""
+
+
 def _advisory_sources(name, vulnerabilities, path=()):
     if name in path:
         raise ValueError(f"cyclic npm audit dependency reference at {name}")
@@ -69,7 +73,7 @@ def validate(report_path, lock_path, latest_picomatch):
         sources.update(_advisory_sources(name, vulnerabilities))
     if sources != {ALLOWED_ADVISORY}:
         unexpected = sorted(sources - {ALLOWED_ADVISORY})
-        raise ValueError(f"unapproved high-severity npm advisory sources: {unexpected}")
+        raise UnapprovedHighAdvisories(f"unapproved high-severity npm advisory sources: {unexpected}")
 
     picomatch = vulnerabilities.get("picomatch", {})
     if "picomatch" not in high_findings:
@@ -119,5 +123,8 @@ if __name__ == "__main__":
         )
     try:
         validate(sys.argv[1], sys.argv[2], sys.argv[3])
+    except UnapprovedHighAdvisories as error:
+        print(error, file=sys.stderr)
+        raise SystemExit(3) from error
     except (OSError, json.JSONDecodeError, ValueError) as error:
         raise SystemExit(str(error)) from error
