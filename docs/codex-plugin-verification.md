@@ -1,5 +1,13 @@
 # Qdrant Memory for Codex: engineering and acceptance record
 
+## Portable 0.1.5 preparation (2026-12-18)
+
+Pins: public MCP 0.4.0, Runtime 0.8.0; canonical Skill snapshot 0.4.10 at
+`b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`. The Skill source is pinned independently of its release status. Version 0.1.5 distinguishes this candidate from the private Creator 0.1.4 build below.
+
+No public ZIP release, Creator update or public directory submission is claimed.
+Run the locked CLI jobs on the candidate commit and protected source/ZIP Cloud acceptance on merged main before publication. Desktop GUI and desktop-only bundles require separate evidence.
+
 ## DSH candidate guidance in the pinned Skill (2026-12-16)
 
 The unpublished Codex 0.1.4 candidate embeds canonical Skill 0.4.10 from

@@ -34,15 +34,17 @@ def _launcher_for_installed_distribution(tmp_path):
 
 def test_portable_package():
     """Keep plugin manifests, marketplace metadata, and dependency pins aligned."""
-    assert package.validate()["version"] == "0.1.4"
+    assert package.validate()["version"] == "0.1.5"
     marketplace = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
     assert marketplace["name"] == "cnkang"
     assert marketplace["interface"]["displayName"] == "Kang's plugins"
     assert marketplace["plugins"][0]["source"]["path"] == "./plugins/qdrant-memory"
     release = json.loads((ROOT / "plugins/qdrant-memory/release.json").read_text())
-    assert release["plugin_version"] == "0.1.4"
+    assert release["plugin_version"] == "0.1.5"
     assert release["skill_version"] == "0.4.10"
-    assert release["mcp_distribution_version"] == "0.3.7"
+    assert release["mcp_distribution_version"] == "0.4.0"
+    runtime = json.loads((ROOT / "runtime-source.json").read_text())
+    assert (release["runtime_version"], release["runtime_commit"]) == (runtime["version"], runtime["commit"])
     assert len(release["runtime_commit"]) == len(release["skill_commit"]) == 40
     requirements = (ROOT / "plugins/qdrant-memory/requirements.txt").read_text()
     assert (

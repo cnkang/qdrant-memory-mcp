@@ -11,14 +11,12 @@ until the native client actually adopts the facts; no unsupported native writes.
 
 Marketplace: **Kang's plugins** (`cnkang`). Plugin: **Qdrant Memory for Codex**.
 
-**Unpublished candidate.** Runtime 0.7.3 still requires `httpx`. The
-[security release blocker](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)
-also applies to this plugin. Use isolated test profiles only.
+**Unpublished portable 0.1.5 candidate.** MCP 0.4.0 and Runtime 0.8.0 are published. Runtime limits first-party HTTP responses, but standard HTTPX remains installed. Its [advisory](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778) is open; prior release exceptions do not cover this plugin. Use an isolated test profile until qualification is complete.
 
 Requirements: Codex with portable plugins, Node 20+, uv and Python 3.11
 for the setup below. The pinned requirements include local CPU embeddings:
 Python 3.15 cannot install them until compatible ONNX Runtime wheels exist.
-The plugin candidate is 0.1.4; it pins MCP distribution 0.3.7, Runtime 0.7.3 and Skill 0.4.10 as separate components. MCP 0.3.7 and Runtime 0.7.3 are public PyPI releases. The unpublished Skill 0.4.10 snapshot is pinned at immutable Skills commit `b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`.
+The plugin candidate is 0.1.5; it pins MCP distribution 0.4.0, Runtime 0.8.0 and Skill 0.4.10 as separate components. MCP 0.4.0 and Runtime 0.8.0 are public PyPI releases. The unpublished Skill 0.4.10 snapshot is pinned at immutable Skills commit `b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`.
 `requirements.txt` installs the exact public MCP and Runtime distributions.
 `release.json` records immutable source commits as provenance; installing this
 candidate does not require Git or a source build. This is the GitHub-backed Codex

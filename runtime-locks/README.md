@@ -31,7 +31,7 @@ source/requirements.txt delivery and must not carry desktop
 bundle payloads.
 
 Generated platforms: linux-x64, macos-arm64, macos-x64, windows-x64
-Runtime wheel: hermes_plugin_qdrant_memory-0.7.3-py3-none-any.whl
-Runtime wheel sha256: 7359bae24ba59d437317e7872f49e1e06a0acb401bc0ce42354910eb5b25d166
-Runtime source commit: 62cf418f3de3ab59dd93989eb5f5c40131317605
-Runtime version: 0.7.3
+Runtime wheel: hermes_plugin_qdrant_memory-0.8.0-py3-none-any.whl
+Runtime wheel sha256: b9f84f607f8200e4e226d367801e586b796acb8f27c4303ad4c0314364815dda
+Runtime source commit: 144f3b716aa953c6a7c5e3bf0d5a1e47960bba56
+Runtime version: 0.8.0
