@@ -65,9 +65,19 @@ def test_modern_failed_write_and_operator_retry(modern):
     exercise_retry(modern)
 
 
-def test_modern_sdk2_protocol_over_stdio(modern):
-    """Exercise the modern 2026-07-28 protocol path through the installed launcher."""
-    profile, _, _, env, script, _, embeddings = modern
+@pytest.mark.parametrize(
+    ("isolated", "client_prefix"),
+    [(False, "python-httpx/"), (True, "python-httpx2/")],
+    ids=("default-httpx", "isolated-httpx2"),
+)
+def test_sdk2_stdio_requests_identity_for_embeddings(
+    sandbox, modern, isolated, client_prefix
+):
+    """Verify the library and encoding requested by each installed stdio entry point."""
+    profile, _, _, env, script, _, embeddings = modern if isolated else sandbox
+    args = [*script[1:], "--home", str(profile)]
+    if not isolated:
+        args.append("mcp")
     embeddings.request_headers.clear()
 
     async def check():
@@ -76,7 +86,7 @@ def test_modern_sdk2_protocol_over_stdio(modern):
 
         parameters = StdioServerParameters(
             command=script[0],
-            args=[*script[1:], "--home", str(profile)],
+            args=args,
             env=env,
             cwd=str(profile.parent),
         )
@@ -106,7 +116,7 @@ def test_modern_sdk2_protocol_over_stdio(modern):
 
     assert embeddings.request_headers
     assert all(
-        agent and agent.startswith("python-httpx2/") and encoding == "identity"
+        agent and agent.startswith(client_prefix) and encoding == "identity"
         for agent, encoding in embeddings.request_headers
     )
 
