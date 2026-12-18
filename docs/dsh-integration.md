@@ -14,23 +14,24 @@ every conversation.
 Only DSH `0.3.0-rc.3` is supported. For hosts still on `0.3.0-rc.2`, back up the profile and upgrade DSH separately before using this setup. Do not override the host check.
 A passing compatibility probe may mean the host safely refused the Bundle,
 not that it can load it. On other versions, including DSH 0.2.x and earlier
-0.3.0 prereleases, the staged Bundle is rejected by DSH itself
+0.3.0 prereleases and `0.3.0-rc.4`, the Bundle is rejected by DSH itself
 (`engines.dsh` is the exact version), and the overlay setup below stops before
 any change with "this setup supports DSH 0.3.0-rc.3 only; DSH was not launched".
 
-## Managed Bundle: installation blocked
+## Managed Bundle: rc.7 for DSH rc.3
+
+The [0.2.0-rc.7 prerelease](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
+is published on npm. It restores `native/index.js` and requires DSH
+`0.3.0-rc.3` exactly. The Legacy route still pins launcher `0.1.0-rc.15`.
+Use the exact supported versions rather than floating npm tags. See the
+[release assessment](dsh-native/release-readiness.md) for remaining dependency
+risks. DSH `0.3.0-rc.4` is not a supported Host; the
+[qualification record](dsh-validation.md#dsh-030-rc4-qualification) explains why.
 
 **BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`.**
-The registry archive lacks `native/index.js`. The entry point imports this module
-before selecting a mode, so even the default Legacy mode fails to load.
-Changing mirrors, installing the same tarball or preparing launcher
-`0.1.0-rc.15` cannot fix missing files. Avoid unpinned installs, `latest`
-and `next` until a new version is independently verified.
-
-The unpublished `0.2.0-rc.7` candidate restores the file but remains on
-[security hold](dsh-native/release-readiness.md). Do not install it from source.
-Keep working installations and their data in place. Do not downgrade, change
-providers or migrate a profile to work around this packaging issue.
+The deprecated archive lacks `native/index.js` and cannot load. Back up and
+keep existing working profiles and data; installing a Bundle does not upgrade
+DSH, change providers, or migrate data.
 
 For a separately authorized explicit-tool setup, see the Python/uvx overlay
 below. It does not provide native automatic memory. Never enable the overlay
@@ -48,7 +49,7 @@ Python Owner. All three switches default to `false`. Recall requires both
 The staged source targets `@deepseek-ai/dsh@0.3.0-rc.3` exactly and requires Runtime 0.6.2
 or newer for receipt-scoped recovery of failed operations. Runtime 0.7.3 is
 published on PyPI, but the native adapter package remains private and real-model
-or GUI acceptance is incomplete. The published Bundle above cannot load.
+or GUI acceptance is incomplete. The public Bundle includes the Native module.
 This exact 0.3 preview is a source qualification target, not a public
 compatibility claim. A corrected public Bundle requires a
 separately authorized new version. The Python/uvx overlay below uses the

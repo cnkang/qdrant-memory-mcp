@@ -11,10 +11,10 @@ wheel/sdist build, metadata checks, Ruff and workflow lint also passed.
 <a id="dsh-support-policy-2026-12-15"></a>
 
 ## DSH support policy (2026-12-16)
-On 2026-12-16 the npm `latest` and `next` tags for `@deepseek-ai/dsh`
-pointed to `0.3.0-rc.3`. Neither tag defines support. The staged Bundle and
-Native source support **DSH `0.3.0-rc.3` only**. The Bundle is still on
-[security hold](dsh-native/release-readiness.md).
+Neither the npm `latest` nor `next` tag defines support. The
+[published Bundle 0.2.0-rc.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
+and Native source support **DSH `0.3.0-rc.3` only**. Its published status does
+not clear the [known dependency risks](dsh-native/release-readiness.md).
 A newer DSH version is added only after it
 passes the real host contract tests below; a version string or allowlist is
 not evidence. DSH 0.2.x (including `0.2.2-rc.5`) and the superseded
@@ -53,7 +53,68 @@ Fail-closed behavior on other hosts:
 - The floating `next` probe installs the Bundle when `next` equals the pin and
   otherwise requires the fail-closed rejection, so a green probe on a newer
   `next` means "rejected safely", not "supported".
-None of this changes the published npm Bundle, which stays blocked.
+<a id="dsh-030-rc4-qualification"></a>
+
+## DSH 0.3.0-rc.4 qualification (2026-12-18)
+
+**Not supported.** The official npm `next` moved to `0.3.0-rc.4` for DSH and
+its named MCP Client and filesystem Skill provider. The
+[GitHub probe](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50076689868/job/154386164120)
+stopped at npm audit before host acceptance. Six high-severity package
+findings include affected parent packages. The two underlying paths in that
+run's resolved lock were:
+
+- `dsh-cua-mcp` → `@modelcontextprotocol/server` `2.2.0`.
+- `dsh-base` → `dsh-upstream-skills` → `tar` `7.5.24`.
+
+A Linux x64 replay (Node `24.24.0`) used this exact lock (SHA-256
+`853c75077e1d790f2da04de22d87b7f17c6eecd2afd5a8509342abc57070f117`),
+`npm ci --ignore-scripts`, and MCP source commit
+`5e76ed098ed99b2e5206c413b65c61e57a792653`, with no new dependency overrides.
+It ran with synthetic data, no access to user profiles or credentials, and no
+external network. The real DSH CLI composed the public MCP 0.3.7 overlay as one
+stdio route. These source-level test results are separate from its audit:
+
+- `node --test integrations/dsh/native/test/native.test.js`: 49 passed.
+- `node --test tests/dsh_native_e2e/agent-loop.test.mjs`: 19 passed.
+- `node --test tests/test_dsh_bundle_modes.mjs`: 12 passed.
+- Three real DSH Client and overlay tests passed with public MCP 0.3.7 /
+  Runtime 0.7.3, including four-tool CRUD and fresh-process persistence.
+- DSH rc.4 rejected the unpacked, hash-verified public Bundle rc.7 in the
+  official Plugin Manager before installation. The synthetic profile manifest
+  and existing data did not change.
+
+The replay did not certify an installable rc.4 Bundle, Cloud, or Desktop.
+Keep the rc.3 production pins. A newer Host requires an acceptable published
+installed dependency graph and fresh packed install, upgrade and rollback
+acceptance. Do not suppress the floating probe failure or substitute the
+isolated replay for the release gate.
+
+### Attribute advisories to the affected release
+
+The floating `DSH next compatibility` probe retains its findings and can reject
+a preview Host. It is not an input to the [exact-main release gate](../scripts/check_release_gate.py).
+The fixed supported-Host Native and cross-client workflows remain required.
+The Python MCP distribution installs its Python Runtime, and the managed
+Launcher provisions its own Python environment: neither installs DSH.
+
+Compare the exact Host by itself, the Bundle's dependency graph without the
+Host, and the resulting installed profile. For this rc.4 investigation, two
+fresh metadata-only npm resolutions without overrides omitted `tar` and MCP
+Server: the published rc.7 Bundle alone and an unshipped manifest selecting
+the matching rc.4 companion packages only. Both resolved MCP **Client**
+`2.2.0` through the Bundle's own `dsh-mcp-client` dependency. The Legacy route
+also explicitly starts the pinned Launcher and inherits its dependency risks.
+A test-workspace override is not evidence that either public graph is fixed.
+
+Keep Host-only findings visible without holding an artifact whose shipped
+graph and supported execution paths are unaffected. If the artifact brings a
+dependency in or enables an affected route, assess it under that artifact's
+security gate. When attribution is uncertain, hold the affected integration
+until the installed-graph comparison and route checks resolve it. Qualify a
+new supported Host separately; do not treat passing synthetic behavior or a
+previous release's approval as approval for a different release.
+
 ## Historical records (not current support)
 The sections below are dated records, not the current host policy.
 ## DSH 0.3 preview CI dependencies (2026-12-13)
