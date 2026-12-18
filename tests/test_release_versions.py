@@ -107,9 +107,10 @@ def test_current_workbuddy_and_dsh_instructions_track_project_version():
     for relative in candidate_docs:
         contents = (ROOT / relative).read_text(encoding="utf-8")
         assert requirement in contents, relative
-        if relative.startswith(("docs/dsh-integration", "integrations/workbuddy/README")):
-            assert published_requirement in contents, relative
+        if relative == "integrations/workbuddy/README.md":
+            assert f"uvx --from {requirement} qdrant-memory-mcp mcp" in contents, relative
         if relative.startswith("docs/dsh-integration"):
+            assert published_requirement in contents, relative
             assert (
                 f"qdrant-memory-mcp-{published_requirement.rsplit('==', 1)[1]}.cordis.yml"
                 in contents
@@ -309,11 +310,20 @@ def test_workbuddy_readme_separates_published_and_next_launcher():
     mcp = json.loads(
         (ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8")
     )
-    args = mcp["mcpServers"]["qdrant-memory"]["args"]
-    assert "0.1.0-rc.11" not in guide
-    assert "0.1.0-rc.10" in guide
-    assert "selects launcher 0.1.0-rc.15, Runtime 0.7.3 and the merged Skill 0.4.9 snapshot" in guide
-    assert any("0.1.0-rc.15" in value for value in args)
+    published = json.loads(guide.split("```json\n", 1)[1].split("\n```", 1)[0])
+    assert published["mcpServers"]["qdrant-memory"]["args"][1] == (
+        "@cnkang/qdrant-memory-launcher@0.1.0-rc.10"
+    )
+    assert "It pins launcher 0.1.0-rc.10, Runtime 0.6.2, and Skill 0.4.4." in guide
+    name, version = mcp["mcpServers"]["qdrant-memory"]["args"][1].rsplit("@", 1)
+    receipt = json.loads((ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8"))
+    skill = json.loads((ROOT / "integrations/workbuddy/skill-source.json").read_text(encoding="utf-8"))
+    assert (receipt["name"], receipt["version"]) == (name, version)
+    assert (
+        f"selects launcher {version}, Runtime {receipt['runtime_version']} "
+        f"and the official Skill {skill['version']} snapshot"
+    ) in guide
+    assert f"at commit `{skill['commit']}`" in guide
 
 
 def test_dsh_tarball_fallback_uses_the_npm_registry():
