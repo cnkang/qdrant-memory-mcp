@@ -259,8 +259,16 @@ def main():
     comparison.add_argument("host_status", type=int)
     comparison.add_argument("bundle_dir", type=Path)
     comparison.add_argument("output", type=Path)
+    decision = commands.add_parser("decide-smoke")
+    decision.add_argument("scope")
+    decision.add_argument("policy_exit")
     args = parser.parse_args()
     try:
+        if args.command == "decide-smoke":
+            permitted = {("clean", "0"), ("probe-only-high", "0"), ("probe-only-high", "3")}
+            allowed = (args.scope, args.policy_exit) in permitted
+            print(f"run={str(allowed).lower()}")
+            return 0
         if args.command == "bundle":
             return audit_bundle(args.archive, args.output_dir)
         return attribute(args.host_lock, args.host_audit, args.host_status, args.bundle_dir, args.output)
