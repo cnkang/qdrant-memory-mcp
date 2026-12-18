@@ -44,7 +44,7 @@ def test_bundle_manifest_and_patch_contract():
     assert meta['dependencies']['@deepseek-ai/schemastery'] == '3.20.1'
     # The exact engine pin is the fail-closed boundary: DSH refuses to install
     # or load the Bundle on any other host version without an explicit grant.
-    assert meta['engines']['dsh'] == '0.3.0-rc.3'
+    assert meta['engines']['dsh'] == '0.3.0-rc.3 || 0.3.0-rc.4'
     assert meta['peerDependencies'] == {'@deepseek-ai/dsh-session-store': '0.3.0-rc.3'}
     assert meta['engines']['node'] == '^24.22.3 || >=26.13.1'
     assert meta["repository"]["directory"] == "integrations/dsh/bundle"

@@ -229,11 +229,11 @@ def test_official_dsh_cli_installs_the_packed_bundle(tmp_path):
         (Path(os.environ['DSH_TEST_MODULES']) / '@deepseek-ai/dsh/package.json').read_text(encoding='utf-8'),
     )
     dsh_version = dsh_package['version']
-    exact_engine = re.fullmatch(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?', bundle_engine)
+    supported_engines = bundle_engine.split(' || ')
+    assert all(re.fullmatch(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?', version) for version in supported_engines)
     expected_rejection = (
         os.environ.get('DSH_EXPECT_INCOMPATIBLE_BUNDLE') == '1'
-        and exact_engine is not None
-        and bundle_engine != dsh_version
+        and dsh_version not in supported_engines
     )
     if expected_rejection:
         assert add.returncode != 0, 'the official CLI installed a Bundle outside its exact DSH engine pin'
