@@ -301,7 +301,9 @@ def test_dsh_capture_and_mcp_recall_with_scoped_https_owner(tmp_path, monkeypatc
             dsh_version = dsh_package['version']
             expected_dsh = json.loads((ROOT / 'integrations/dsh/bundle/package.json').read_text(encoding='utf-8'))
             assert dsh_package['name'] == '@deepseek-ai/dsh'
-            assert dsh_version == expected_dsh['engines']['dsh'], dsh_version
+            supported_engines = expected_dsh['engines']['dsh'].split(' || ')
+            assert all(re.fullmatch(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?', v) for v in supported_engines)
+            assert dsh_version in supported_engines, dsh_version
             installed = subprocess.run(['node', str(cli), 'plugin', '--profile', 'packed-native', 'add', archive],
                                        cwd=ROOT, env=install_env, capture_output=True, text=True, timeout=300)
             assert installed.returncode == 0, installed.stdout + installed.stderr

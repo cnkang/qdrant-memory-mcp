@@ -13,7 +13,7 @@ wheel/sdist build, metadata checks, Ruff and workflow lint also passed.
 ## DSH support policy (2026-12-16)
 Neither the npm `latest` nor `next` tag defines support. The
 [published Bundle 0.2.0-rc.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
-and Native source support **DSH `0.3.0-rc.3` only**. Its published status does
+supports **DSH `0.3.0-rc.3` only**. Its published status does
 not clear the [known dependency risks](dsh-native/release-readiness.md).
 A newer DSH version is added only after it
 passes the real host contract tests below; a version string or allowlist is
@@ -54,6 +54,16 @@ Fail-closed behavior on other hosts:
   otherwise requires the fail-closed rejection, so a green probe on a newer
   `next` means "rejected safely", not "supported".
 <a id="dsh-030-rc4-qualification"></a>
+
+## DSH rc.4 compatibility in candidate source
+
+The candidate Bundle source enables exactly DSH `0.3.0-rc.3` or
+`0.3.0-rc.4`, without enabling untested later prereleases. The published npm
+Bundle `0.2.0-rc.7` continues to require exactly rc.3; this is not a release
+or a recommendation to override its engine requirement. The fixed packed-Host
+tests run on both versions; the floating host security probe still reports
+upstream advisories independently. The candidate keeps its dependency pins and
+does not change the Launcher version here.
 
 ## DSH 0.3.0-rc.4 qualification (2026-12-18)
 

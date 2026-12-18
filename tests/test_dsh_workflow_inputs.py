@@ -75,6 +75,23 @@ def test_cross_client_dispatch_defaults_to_public_runtime_and_keeps_old_fixture_
     )
 
 
+def test_fixed_packed_host_matrix_matches_the_exact_bundle_allowlist():
+    """Every supported version must exercise an actual packed install on main."""
+    workflow = _workflow("dsh-native.yml")
+    job = workflow["jobs"]["packed-host-contract"]
+    manifest = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8"))
+    assert job["strategy"]["matrix"]["dsh"] == manifest["engines"]["dsh"].split(" || ")
+    assert workflow["on"]["push"]["branches"] == ["main"]
+    assert workflow["permissions"] == {"contents": "read"}
+    assert "if" not in job and "continue-on-error" not in job
+    assert all("secrets." not in str(step) for step in job["steps"])
+    steps = str(job["steps"])
+    assert "npm ci --ignore-scripts" in steps
+    assert "test_official_dsh_cli_installs_the_packed_bundle" in steps
+    assert "env -i" in steps
+    assert "skipped" in steps
+
+
 def test_dsh_next_dispatch_versions_are_optional_and_default_to_current_values():
     workflow = _workflow("dsh-next.yml")
     inputs = workflow["on"]["workflow_dispatch"]["inputs"]
@@ -121,15 +138,15 @@ def test_dsh_next_dispatch_versions_are_optional_and_default_to_current_values()
 
 
 def test_dsh_next_probe_keeps_no_superseded_host_lane():
-    """Only the latest 0.3 prerelease is supported; older hosts must be rejected."""
+    """Unlisted hosts must be rejected without skipping the packed test."""
     workflow = _workflow("dsh-next.yml")
     steps = workflow["jobs"]["next-smoke"]["steps"]
     serialized = json.dumps(workflow)
     assert "0.2." not in serialized
     assert not any("Native source" in step.get("name", "") for step in steps)
     acceptance = next(step for step in steps if "tests/dsh_acceptance.py" in step.get("run", ""))
-    # A host other than the exact engines.dsh pin must reject the Bundle
-    # without changing the profile; the supported host must install it.
+    # Hosts outside the exact engines.dsh allowlist must be rejected without
+    # changing the profile; a listed host must install the Bundle.
     assert "DSH_EXPECT_INCOMPATIBLE_BUNDLE=1" in acceptance["run"]
 
 
