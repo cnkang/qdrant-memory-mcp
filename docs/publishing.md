@@ -10,11 +10,15 @@ record the exact public Runtime 0.8.0 and isolated setup. Verify both Runtime
 hashes against `runtime-source.json` and the
 [attested Runtime publishing run](https://github.com/cnkang/hermes-plugin-qdrant-memory/actions/runs/50064788562).
 
-Keep this release on hold while
+### MCP 0.4.0 one-time HTTPX decision
+
+On 2026-12-18 the maintainer separately approved a one-time exception for
 [SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
-is unresolved for the MCP distribution. Runtime 0.8.0's one-time decision is not
-an authorization for this package. A green dependency review or modern-transport
-test does not replace that decision. The modern path still installs standard HTTPX.
+for `qdrant-memory-mcp==0.4.0`, with the exact Runtime 0.8.0 pin. It covers only
+the existing HTTPX dependency paths described below. This authorization is
+independent of Runtime 0.8.0's own release decision and does not carry to later
+versions or other products. No scan, threshold, required review, or publishing
+protection is changed.
 
 The MCP distribution declares no HTTPX dependency of its own. The exact
 Runtime pin changes from 0.7.3 to 0.8.0; both Runtime releases already require
@@ -24,10 +28,11 @@ does not remove the Runtime paths. Runtime 0.8.0 adds guarded
 Qdrant REST responses and retains protections for its own HTTP callers.
 Do not describe this as dependency remediation: Qdrant REST still uses
 standard HTTPX and has no general size cap for uncompressed responses.
-Record an MCP-specific disposition of these inherited dependencies before tagging.
+The exception accepts this residual risk for this release only. A new finding
+or change to the dependency paths requires separate review.
 
-After security clearance and all required push-to-main checks pass on the exact
-commit, the protected `v0.4.0` workflow publishes to PyPI, verifies the installed
+After all required push-to-main checks pass on the exact commit and the existing
+environment approvals are satisfied, the protected `v0.4.0` workflow publishes to PyPI, verifies the installed
 package and then publishes the Registry entry. Confirm both public artifacts and
 Registry metadata before announcing availability. Python version tags no longer
 trigger new WorkBuddy drafts; use its existing `workbuddy-v*` tag flow. Historical
