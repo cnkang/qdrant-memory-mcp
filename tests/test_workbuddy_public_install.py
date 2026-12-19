@@ -82,8 +82,9 @@ def test_dsh_receipt_fails_closed(dsh_receipt_fixture, problem):
         receipt.unlink()
     else:
         receipt.write_text(json.dumps(dict(expected, version="0.1.0-rc.15")))
+    read_dsh_launcher_pin = module().dsh_launcher_pin
     with pytest.raises(ValueError, match="DSH Bundle"):
-        module().dsh_launcher_pin(root)
+        read_dsh_launcher_pin(root)
 
 
 @pytest.mark.parametrize(
