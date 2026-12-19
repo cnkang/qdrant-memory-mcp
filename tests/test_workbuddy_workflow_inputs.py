@@ -75,7 +75,7 @@ def test_preview_inputs_select_only_optional_compatibility_toolchains():
     assert compatibility_node["with"]["node-version"] == "${{ env.WORKBUDDY_TEST_NODE_VERSION }}"
 
     # Product pins and npm integrity remain sourced from reviewed immutable files.
-    launcher = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
+    launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
     mcp = json.loads((ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
     skill = json.loads((ROOT / "integrations/workbuddy/skill-source.json").read_text(encoding="utf-8"))
     server = mcp["mcpServers"]["qdrant-memory"]
@@ -83,7 +83,7 @@ def test_preview_inputs_select_only_optional_compatibility_toolchains():
     assert server["args"][1] == f"{launcher['name']}@{launcher['version']}"
     assert server["npmRegistries"] == ["https://registry.npmjs.org"]
     assert launcher["integrity"].startswith("sha512-")
-    assert launcher["runtime_version"] == "0.7.3"
+    assert launcher["runtime_version"] == "0.8.0"
     assert len(skill["commit"]) == 40
 
 

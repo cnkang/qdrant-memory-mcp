@@ -3,6 +3,22 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const PUBLIC_NPM_REGISTRY = 'https://registry.npmjs.org/';
+// Only the exact public package is accepted; the candidate harness uses a
+// different entry point for local tarballs.
+const EXACT_LAUNCHER = /^@cnkang\/qdrant-memory-launcher@[0-9]+(?:\.[0-9]+){2}(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/;
+
+export function publicLauncherSpecs(launcher, connector) {
+  const spec = `${launcher.name}@${launcher.version}`;
+  if (!EXACT_LAUNCHER.test(spec)) throw new TypeError('Legacy acceptance requires an exact public launcher pin');
+  if (connector === undefined) return { spec };
+  const args = connector?.mcpServers?.['qdrant-memory']?.args;
+  const workbuddySpec = Array.isArray(args) ? args[1] : undefined;
+  if (typeof workbuddySpec !== 'string' || !EXACT_LAUNCHER.test(workbuddySpec)) {
+    throw new TypeError('WorkBuddy acceptance requires an exact public launcher pin in mcp.json');
+  }
+  return { spec, workbuddySpec };
+}
+
 const CREDENTIAL_ENV_NAME = /(token|key|secret|password|passwd|credential|auth|cookie)/i;
 const ACCEPTANCE_CHILD_ENV_KEYS = new Set([
   'path', 'systemroot', 'windir', 'comspec', 'pathext', 'systemdrive',

@@ -11,36 +11,77 @@ until the native client actually adopts the facts; no unsupported native writes.
 
 Marketplace: **Kang's plugins** (`cnkang`). Plugin: **Qdrant Memory for Codex**.
 
-**Unpublished candidate.** Runtime 0.7.3 still requires `httpx`. The
-[security release blocker](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)
-also applies to this plugin. Use isolated test profiles only.
+### Published catalog: plugin 0.1.4
 
-Requirements: Codex with portable plugins, Node 20+, uv and Python 3.11
-for the setup below. The pinned requirements include local CPU embeddings:
-Python 3.15 cannot install them until compatible ONNX Runtime wheels exist.
-The plugin candidate is 0.1.4; it pins MCP distribution 0.3.7, Runtime 0.7.3 and Skill 0.4.10 as separate components. MCP 0.3.7 and Runtime 0.7.3 are public PyPI releases. The unpublished Skill 0.4.10 snapshot is pinned at immutable Skills commit `b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc`.
-`requirements.txt` installs the exact public MCP and Runtime distributions.
-`release.json` records immutable source commits as provenance; installing this
-candidate does not require Git or a source build. This is the GitHub-backed Codex
-source marketplace. Submission to the OpenAI public directory is separate and
-has not been completed.
-Its `test_evidence` path is relative to the plugin ZIP root (`VERIFICATION.md`).
+The `cnkang` catalog currently installs **0.1.4**, which uses MCP **0.3.7**
+and Runtime **0.7.3**. Registering a local checkout of the staged repository
+also follows that catalog pin; it does not install 0.1.5.
 
 ```sh
 codex plugin marketplace add cnkang/qdrant-memory-mcp --ref main
 codex plugin add qdrant-memory@cnkang
+codex plugin list
 ```
 
-For a checked-out version, register its repository root instead. Pin a verified
-commit with `--ref COMMIT` for reproducible installs. Run the **setup** skill.
-Install the private environment only after approving the download:
+Confirm that 0.1.4 is installed. Run its **setup** skill or follow the
+[pinned 0.1.4 guide](https://github.com/cnkang/qdrant-memory-mcp/blob/33ae09d4ad4c24b69720f86d59d5e4a2d0818f4c/plugins/qdrant-memory/README.md).
+Do not use the candidate requirements below with the 0.1.4 launcher.
+
+### Unpublished candidate: plugin 0.1.5
+
+MCP **0.4.0** and Runtime **0.8.0** are available from public PyPI. The
+candidate plugin **0.1.5** is not published in the catalog yet. It embeds
+Skill 0.4.10 at immutable Git commit `85f50ff8a880538031f27cab42c9976f571f9b2b`,
+not a standalone Skill release. Runtime limits first-party HTTP responses,
+but standard HTTPX remains installed under the [0.1.5 risk exception](#httpx-risk-accepted-for-015-only).
+
+To test 0.1.5, start a fresh shell in the root of a clean Git checkout of a
+reviewed [PR #167](https://github.com/cnkang/qdrant-memory-mcp/pull/167) commit.
+Use the same temporary candidate catalog as CI, not the repository root
+catalog. The preview uses separate Codex, Runtime and profile directories:
 
 ```sh
-uv venv --python 3.11 ~/.qdrant-memory/codex/runtime
-uv pip install --python ~/.qdrant-memory/codex/runtime/bin/python -r requirements.txt
-~/.qdrant-memory/codex/runtime/bin/qdrant-memory setup \
-  --profile "$HOME/.qdrant-memory/codex/profile" --embedding-provider fastembed \
-  --agent-id codex --model-cache-dir "$HOME/.qdrant-memory/codex/models"
+preview="$(mktemp -d "$HOME/.qdrant-memory-codex-preview.XXXXXX")"
+export CODEX_HOME="$preview/codex"
+export QDRANT_MEMORY_CODEX_ROOT="$preview/qdrant"
+unset QDRANT_MEMORY_CODEX_PROFILE QDRANT_MEMORY_CODEX_EXECUTABLE QDRANT_MEMORY_CODEX_PYTHON
+unset QDRANT_MEMORY_CODEX_OWNER_URL QDRANT_MEMORY_SHARED_TOKEN
+mkdir -m 700 "$CODEX_HOME"
+market="$(python3 - "$preview" <<'PYCODE'
+from pathlib import Path
+import sys
+from scripts.codex_account_acceptance import prepare_source_marketplace
+
+print(prepare_source_marketplace(Path(sys.argv[1])))
+PYCODE
+)"
+codex plugin marketplace add "$market"
+installed="$(codex plugin add qdrant-memory@cnkang --json)" &&
+  candidate_dir="$(printf '%s\n' "$installed" | python3 -c '
+import json
+import sys
+plugin = json.load(sys.stdin)
+if plugin.get("version") != "0.1.5":
+    sys.exit("Expected candidate 0.1.5; stop before installing dependencies.")
+print(plugin["installedPath"])
+')" &&
+  cd "$candidate_dir"
+```
+
+Proceed only after the version check passes. In the preview shell, run the
+candidate's **setup** skill or the commands below after approving the download.
+The requirements install the exact public packages without a Runtime source
+build. Use Node 20+, uv and Python 3.11; the local CPU extra cannot yet be
+installed on Python 3.15. `release.json` records the source pins, and
+`VERIFICATION.md` is relative to the plugin ZIP root.
+
+```sh
+root="${QDRANT_MEMORY_CODEX_ROOT:?Complete the candidate installation above first}"
+uv venv --python 3.11 "$root/runtime"
+uv pip install --python "$root/runtime/bin/python" -r requirements.txt
+"$root/runtime/bin/qdrant-memory" setup \
+  --profile "$root/profile" --embedding-provider fastembed \
+  --agent-id codex --model-cache-dir "$root/models"
 node launcher.mjs doctor
 ```
 
@@ -116,6 +157,15 @@ codex plugin remove qdrant-memory@cnkang
 Uninstall never deletes Qdrant, native data, model cache or exports. Roll back by
 reinstalling the previous exact plugin commit and selecting the retained profile;
 do not reset the collection. JSON/Markdown remains readable without any plugin.
+
+## HTTPX risk accepted for 0.1.5 only
+
+The maintainer approved a one-time exception on 2026-12-18 for portable plugin
+0.1.5 in the `cnkang` Git marketplace, using public MCP 0.4.0 and Runtime 0.8.0.
+It covers [SNYK-PYTHON-HTTPX-23352778 / CVE-2026-142228](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+for standard HTTPX 0.29.0 as resolved in qualification. The [verification record](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/codex-plugin-verification.md#portable-015-httpx-release-decision)
+describes the dependency paths and what Runtime does and does not protect.
+This is a release decision, not a patched dependency or a waived CI check.
 
 ## Release status and privacy
 

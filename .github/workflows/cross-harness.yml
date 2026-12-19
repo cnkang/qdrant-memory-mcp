@@ -192,7 +192,7 @@ jobs:
     name: MCP adapters (macos-latest)
     needs: scope
     if: ${{ needs.scope.result == 'success' && needs.scope.outputs.full == 'true' }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -309,7 +309,7 @@ jobs:
     name: Managed CPU setup (macos-latest)
     needs: scope
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.cold_setup) && (needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true') }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -364,13 +364,15 @@ jobs:
       - name: Check whether the pinned launcher is already public
         id: pin
         run: python integrations/workbuddy/public_install.py
+      - name: Check the exact public WorkBuddy connector pin separately
+        run: python integrations/workbuddy/public_install.py --require-launcher --workbuddy-connector
       - name: "Exact public npx commands: handshake, preparation, CRUD and persistence"
         if: steps.pin.outputs.launcher == 'true'
         env:
           QDRANT_MEMORY_MANAGED_ROOT: ${{ runner.temp }}/qdrant-public-acceptance
           NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
           QDRANT_PUBLIC_ACCEPTANCE_REPORT: ${{ runner.temp }}/public-launcher-report.json
-        run: node tests/public-launcher-acceptance.mjs
+        run: node tests/public-launcher-acceptance.mjs --workbuddy-connector
       - name: Fail when the pinned launcher is unpublished (NOT VERIFIED)
         if: steps.pin.outputs.launcher != 'true'
         run: |
@@ -388,7 +390,7 @@ jobs:
     name: Public npm acceptance (macos-latest)
     needs: scope
     if: ${{ needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true' }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -400,13 +402,15 @@ jobs:
       - name: Check whether the pinned launcher is already public
         id: pin
         run: python integrations/workbuddy/public_install.py
+      - name: Check the exact public WorkBuddy connector pin separately
+        run: python integrations/workbuddy/public_install.py --require-launcher --workbuddy-connector
       - name: "Exact public npx commands: handshake, preparation, CRUD and persistence"
         if: steps.pin.outputs.launcher == 'true'
         env:
           QDRANT_MEMORY_MANAGED_ROOT: ${{ runner.temp }}/qdrant-public-acceptance
           NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
           QDRANT_PUBLIC_ACCEPTANCE_REPORT: ${{ runner.temp }}/public-launcher-report.json
-        run: node tests/public-launcher-acceptance.mjs
+        run: node tests/public-launcher-acceptance.mjs --workbuddy-connector
       - name: Fail when the pinned launcher is unpublished (NOT VERIFIED)
         if: steps.pin.outputs.launcher != 'true'
         run: |

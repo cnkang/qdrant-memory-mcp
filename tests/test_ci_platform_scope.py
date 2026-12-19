@@ -135,6 +135,13 @@ def test_changed_workflows_consult_the_trusted_scope_before_macos_jobs():
             assert "needs.scope" in mac["if"], mac_id
             assert "strategy" not in mac, mac_id
             assert "macos-latest" in mac["name"], mac_id
+            runner = "macos-26-intel" if mac_id == "bootstrap-macos" else "xcode-27"
+            assert mac["runs-on"] == runner, mac_id
+            if mac_id == "bootstrap-macos":
+                assert any(
+                    "process.arch !== 'x64'" in step.get("run", "") and "if" not in step
+                    for step in mac["steps"]
+                )
             assert "matrix." not in str(mac), mac_id
     ci_jobs = yaml.safe_load(
         (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
@@ -153,3 +160,22 @@ def test_changed_workflows_consult_the_trusted_scope_before_macos_jobs():
             job["name"] == f"Distribution (macos-latest, Python {python}, SDK {sdk})"
         ), mac_id
         assert job["steps"][0]["if"] == "needs.scope.result != 'success'", mac_id
+
+
+def test_arm_matrix_keeps_display_and_artifact_context_while_selecting_xcode():
+    """Keep the ARM assertion and do not relabel Linux or Windows jobs."""
+    import yaml
+
+    for name, job in (("dsh-native.yml", "native-contract"), ("launcher-candidate.yml", "qualify")):
+        wf = yaml.safe_load((ROOT / ".github/workflows" / name).read_text(encoding="utf-8"))
+        case = wf["jobs"][job]
+        assert case["runs-on"] == "${{ matrix.runner || matrix.os }}"
+        assert "matrix.os" in case["name"]
+        rows = case["strategy"]["matrix"]["include"]
+        assert [row["os"] for row in rows if "runner" in row] == ["macos-latest"]
+        assert all(row.get("runner") == "xcode-27" for row in rows if row["os"] == "macos-latest")
+        assert any(
+            "Expected macOS arm64" in step.get("run", "")
+            or "EXPECTED_ARCH" in step.get("env", {})
+            for step in case["steps"]
+        )

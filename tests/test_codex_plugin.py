@@ -34,15 +34,24 @@ def _launcher_for_installed_distribution(tmp_path):
 
 def test_portable_package():
     """Keep plugin manifests, marketplace metadata, and dependency pins aligned."""
-    assert package.validate()["version"] == "0.1.4"
+    assert package.validate()["version"] == "0.1.5"
     marketplace = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
     assert marketplace["name"] == "cnkang"
     assert marketplace["interface"]["displayName"] == "Kang's plugins"
-    assert marketplace["plugins"][0]["source"]["path"] == "./plugins/qdrant-memory"
+    source = marketplace["plugins"][0]["source"]
+    assert set(source) == {"source", "url", "path", "sha"}
+    assert source["source"] == "git-subdir"
+    assert source["url"] == "https://github.com/cnkang/qdrant-memory-mcp.git"
+    assert source["path"] == "./plugins/qdrant-memory"
+    assert len(source["sha"]) == 40
+    assert set(source["sha"]) <= set("0123456789abcdef")
+    assert source["sha"] != "0" * 40
     release = json.loads((ROOT / "plugins/qdrant-memory/release.json").read_text())
-    assert release["plugin_version"] == "0.1.4"
+    assert release["plugin_version"] == "0.1.5"
     assert release["skill_version"] == "0.4.10"
-    assert release["mcp_distribution_version"] == "0.3.7"
+    assert release["mcp_distribution_version"] == "0.4.0"
+    runtime = json.loads((ROOT / "runtime-source.json").read_text())
+    assert (release["runtime_version"], release["runtime_commit"]) == (runtime["version"], runtime["commit"])
     assert len(release["runtime_commit"]) == len(release["skill_commit"]) == 40
     requirements = (ROOT / "plugins/qdrant-memory/requirements.txt").read_text()
     assert (
@@ -607,6 +616,7 @@ def test_install_smoke_uses_resolved_cli_and_checks_lifecycle(
         return "codex fixture" if argv[1:] == ["--version"] else "{}"
 
     monkeypatch.setattr(smoke.shutil, "which", lambda *a, **kw: resolved)
+    monkeypatch.setattr(smoke, "prepare_candidate_marketplace", lambda _: tmp_path)
     monkeypatch.setattr(smoke.subprocess, "check_output", cli)
     monkeypatch.setattr(sys, "argv", ["smoke", "--home", str(home)])
     if wrong_version:

@@ -297,14 +297,14 @@ def test_codex_plugin_published_pin_replaces_the_source_candidate():
         == "Install the published MCP pin used by the current portable plugin"
     ]
 
+    manifest = ROOT / "plugins/qdrant-memory/release.json"
+    release = json.loads(manifest.read_text(encoding="utf-8"))
+    expected_pin = "qdrant-memory-mcp==" + release["mcp_distribution_version"]
     assert len(install_steps) == 4
     for step in install_steps:
-        run = step["run"]
+        commands = [line.strip() for line in step["run"].splitlines()]
         uninstall = "python -m pip uninstall -y qdrant-memory-mcp"
-        published_install = (
-            "python -m pip install --only-binary=:all: --no-deps "
-            "qdrant-memory-mcp==0.3.7"
-        )
-        assert uninstall in run
-        assert published_install in run
-        assert run.index(uninstall) < run.index(published_install)
+        published_install = f"python -m pip install --only-binary=:all: --no-deps {expected_pin}"
+        assert uninstall in commands
+        assert published_install in commands
+        assert commands.index(uninstall) < commands.index(published_install)

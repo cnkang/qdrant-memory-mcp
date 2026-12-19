@@ -57,11 +57,12 @@
 - Test reviewed Runtime candidates in disposable environments with SDK 2.x
   and HTTPX2 (minimum and latest compatible versions). Preserve native Hermes
   dependencies, public Runtime pins and the SDK 1.x/2.x distribution matrix.
-- Prepare the unpublished WorkBuddy Connector 0.2.7 candidate against
-  public Runtime 0.7.3, public MCP 0.3.7 and launcher 0.1.0-rc.15. It
-  embeds the merged Qdrant Memory Skill 0.4.9 snapshot at Skills commit
-  `4220a1b39bed505a824c3f6741afea88f5cc2451`; Skill 0.4.10 is merged
-  but unpublished. Keep the published 0.2.6 bytes unchanged.
+- Prepare the unpublished WorkBuddy Connector 0.2.7 candidate with public
+  Launcher 0.1.0-rc.16 and Runtime 0.8.0. The advanced uvx alternative
+  uses public MCP 0.4.0. The connector embeds the merged canonical Skill
+  0.4.10 Git snapshot at Skills commit
+  `85f50ff8a880538031f27cab42c9976f571f9b2b`; the standalone Skill remains
+  unpublished. Keep the published 0.2.6 bytes unchanged.
 - Support only DSH `0.3.0-rc.3`. Other versions, including the previous
   `0.3.0-rc.2`, fail closed: DSH rejects the staged
   Bundle (exact `engines.dsh`) and the overlay setup stops on another

@@ -758,6 +758,9 @@ def orchestrated_execute(monkeypatch, module, tmp_path):
 
     monkeypatch.setattr(module, "package", FakePackage)
     monkeypatch.setattr(module.acceptance, "prepare_zip_marketplace", fake_prepare_zip)
+    monkeypatch.setattr(
+        module.acceptance, "prepare_source_marketplace", lambda _: module.ROOT
+    )
 
     runtime_exe = work / "runtime-venv" / "bin" / "qdrant-memory"
     runtime_exe.parent.mkdir(parents=True)

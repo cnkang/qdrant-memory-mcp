@@ -1,6 +1,8 @@
 """Preview candidates must not race the protected first PyPI publication."""
 
 import importlib.util
+import json
+import sys
 import tomllib
 import urllib.error
 import urllib.parse
@@ -14,7 +16,6 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def mirror_root(tmp_path):
     """Exercise legacy mirror validation independently of production metadata."""
-    import json
     (tmp_path / "launcher-source.json").write_text((ROOT / "launcher-source.json").read_text())
     folder = tmp_path / "integrations/workbuddy"
     folder.mkdir(parents=True)
@@ -52,10 +53,19 @@ def dsh_receipt_fixture(mirror_root):
 
 
 def test_dsh_receipt_follows_bundle_without_repinning_workbuddy(dsh_receipt_fixture, monkeypatch):
-    root, _, _, expected = dsh_receipt_fixture
+    root, _, receipt, expected = dsh_receipt_fixture
     check = module()
-    monkeypatch.setattr(check, "verify_launcher", lambda _, pin: pin)
-    assert check.launcher(root)["version"] == "0.1.0-rc.15"
+    monkeypatch.setattr(check, "verify_launcher", lambda _, pin, **kw: pin)
+    legacy = check.launcher(root)
+    assert legacy["version"] == "0.1.0-rc.15"
+    assert check.workbuddy_launcher(root) == expected
+
+    mcp_path = root / "integrations/workbuddy/mcp.json"
+    mcp = json.loads(mcp_path.read_text())
+    mcp["mcpServers"]["qdrant-memory"]["args"][1] = f"{legacy['name']}@{legacy['version']}"
+    mcp_path.write_text(json.dumps(mcp))
+    receipt.with_name("0.1.0-rc.15.json").write_text(json.dumps(legacy))
+    assert check.workbuddy_launcher(root) == legacy
     assert check.dsh_launcher_pin(root) == expected
 
 
@@ -74,6 +84,22 @@ def test_dsh_receipt_fails_closed(dsh_receipt_fixture, problem):
         receipt.write_text(json.dumps(dict(expected, version="0.1.0-rc.15")))
     with pytest.raises(ValueError, match="DSH Bundle"):
         module().dsh_launcher_pin(root)
+
+
+@pytest.mark.parametrize(
+    "flags",
+    [
+        ["--dsh-bundle-launcher"],
+        ["--require-launcher", "--dsh-bundle-launcher", "--workbuddy-connector"],
+    ],
+)
+def test_conflicting_or_unchecked_dsh_receipt_flags_fail_before_network(monkeypatch, flags):
+    check = module()
+    monkeypatch.setattr(sys, "argv", ["public_install.py", *flags])
+    monkeypatch.setattr(check, "available", lambda *_: pytest.fail("started a registry check"))
+    with pytest.raises(SystemExit) as error:
+        check.main()
+    assert error.value.code == 2
 
 
 def test_unpublished_candidate_reports_unverified(monkeypatch):
@@ -357,3 +383,33 @@ def test_public_launcher_acceptance_fails_closed_when_pin_is_unpublished():
     assert "steps.pin.outputs.launcher != 'true'" in workflow
     assert 'echo "Public npm acceptance: NOT VERIFIED' in workflow
     assert "exit 1" in workflow
+
+
+def test_legacy_dsh_route_and_workbuddy_check_different_public_pins(monkeypatch):
+    """A public WorkBuddy tarball must not certify a different DSH dependency."""
+    check = module()
+    old = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
+    workbuddy = json.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    requested = []
+
+    def published_entry(_, pin):
+        requested.append(pin)
+        return {"name": pin["name"], "version": pin["version"], "dist": {"integrity": pin["integrity"]}}
+
+    monkeypatch.setattr(check, "registry_entry", published_entry)
+    assert check.launcher(ROOT)
+    assert check.workbuddy_launcher(ROOT)
+    assert requested == [old, workbuddy]
+
+    monkeypatch.setattr(check, "registry_entry", lambda *_: published_entry(None, workbuddy))
+    with pytest.raises(ValueError, match="Conflicting public launcher identity"):
+        check.launcher(ROOT)
+
+
+def test_workflows_select_workbuddy_pin_explicitly():
+    workflow = (ROOT / ".github/workflows/workbuddy-release.yml").read_text(encoding="utf-8")
+    cross = (ROOT / ".github/workflows/cross-harness.yml").read_text(encoding="utf-8")
+    command = "public_install.py --require-launcher --workbuddy-connector"
+    assert command in workflow
+    assert cross.count(command) == 2
+    assert cross.count("public_install.py\n") == 2

@@ -131,7 +131,7 @@ jobs:
       - name: Install the published MCP pin used by the current portable plugin
         run: |
           python -m pip uninstall -y qdrant-memory-mcp
-          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.3.7
+          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.4.0
       - name: Test the portable plugin against its current published pins
         run: python -m pytest -q "${{ github.workspace }}/tests/test_codex_plugin.py"
         working-directory: ${{ runner.temp }}
@@ -140,7 +140,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: cnkang/skills
-          ref: b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc
+          ref: 85f50ff8a880538031f27cab42c9976f571f9b2b
           path: .skill-source
           persist-credentials: false
       - name: Build immutable upstream skill snapshot
@@ -149,11 +149,11 @@ jobs:
         env:
           EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.4.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
+          python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.5.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: codex-plugin-${{ matrix.os }}
-          path: dist/qdrant-memory-codex-0.1.4.zip
+          path: dist/qdrant-memory-codex-0.1.5.zip
           if-no-files-found: error
 
 
@@ -161,7 +161,7 @@ jobs:
     name: Portable package and real CLI (macos-latest)
     needs: scope
     if: ${{ needs.scope.result == 'success' && needs.scope.outputs.full == 'true' }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -202,7 +202,7 @@ jobs:
       - name: Install the published MCP pin used by the current portable plugin
         run: |
           python -m pip uninstall -y qdrant-memory-mcp
-          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.3.7
+          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.4.0
       - name: Test the portable plugin against its current published pins
         run: python -m pytest -q "${{ github.workspace }}/tests/test_codex_plugin.py"
         working-directory: ${{ runner.temp }}
@@ -211,7 +211,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: cnkang/skills
-          ref: b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc
+          ref: 85f50ff8a880538031f27cab42c9976f571f9b2b
           path: .skill-source
           persist-credentials: false
       - name: Build immutable upstream skill snapshot
@@ -220,11 +220,11 @@ jobs:
         env:
           EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.4.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
+          python -c "import json, os, zipfile; archive=zipfile.ZipFile('dist/qdrant-memory-codex-0.1.5.zip'); path='qdrant-memory/release.json'; actual=json.loads(archive.read(path))['plugin_source_commit']; expected=os.environ['EXPECTED_SOURCE_COMMIT']; print(f'expected_source_commit={expected} actual_source_commit={actual}'); assert actual == expected"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: codex-plugin-macos-latest
-          path: dist/qdrant-memory-codex-0.1.4.zip
+          path: dist/qdrant-memory-codex-0.1.5.zip
           if-no-files-found: error
   merged-package:
     name: Validate merged revision with pinned skill snapshot
@@ -247,7 +247,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: cnkang/skills
-          ref: b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc
+          ref: 85f50ff8a880538031f27cab42c9976f571f9b2b
           path: .skill-source
           persist-credentials: false
       - run: python scripts/build_codex_plugin.py --validate
@@ -256,7 +256,7 @@ jobs:
       - name: Install the published MCP pin used by the current portable plugin
         run: |
           python -m pip uninstall -y qdrant-memory-mcp
-          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.3.7
+          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.4.0
       - name: Test the merged plugin against its current published pins
         run: python -m pytest -q "${{ github.workspace }}/tests/test_codex_plugin.py"
         working-directory: ${{ runner.temp }}
@@ -333,7 +333,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: cnkang/skills
-          ref: b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc
+          ref: 85f50ff8a880538031f27cab42c9976f571f9b2b
           path: .skill-source
           persist-credentials: false
       - name: Run the credential-free real CLI end-to-end
@@ -353,7 +353,7 @@ jobs:
     name: Credential-free real CLI end-to-end (macos-latest)
     needs: scope
     if: ${{ needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true' }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -388,7 +388,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: cnkang/skills
-          ref: b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc
+          ref: 85f50ff8a880538031f27cab42c9976f571f9b2b
           path: .skill-source
           persist-credentials: false
       - name: Run the credential-free real CLI end-to-end
@@ -459,7 +459,7 @@ jobs:
       - name: Install the published MCP pin used by the current portable plugin
         run: |
           python -m pip uninstall -y qdrant-memory-mcp
-          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.3.7
+          python -m pip install --only-binary=:all: --no-deps qdrant-memory-mcp==0.4.0
       - name: Test the plugin against its current published pins
         run: python -m pytest -q "${{ github.workspace }}/tests/test_codex_plugin.py"
         working-directory: ${{ runner.temp }}
@@ -468,7 +468,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: cnkang/skills
-          ref: b1b5e7bd65c4549aa4a3ab95cf3926f043f0eafc
+          ref: 85f50ff8a880538031f27cab42c9976f571f9b2b
           path: .skill-source
           persist-credentials: false
       - name: Install pinned uv for compatibility E2E

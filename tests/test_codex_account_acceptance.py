@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import subprocess
 
 import pytest
 from test_release_guards import load_script
@@ -75,6 +76,118 @@ def test_case_reads_events_and_isolates_client(tmp_path, monkeypatch, missing):
             )["record_id"]
             == "target"
         )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {},
+        {"sha": "main"},
+        {"sha": "a" * 7},
+        {"sha": "0" * 40},
+        {"ref": "main"},
+        {"url": "https://github.com/another/repo.git"},
+        {"path": "./plugins/another"},
+    ],
+)
+def test_candidate_catalog_accepts_only_the_immutable_canonical_pin(
+    tmp_path, monkeypatch, change
+):
+    acceptance = load_script("codex_account_acceptance")
+    root = acceptance.ROOT
+    path = tmp_path / acceptance.CATALOG_PATH
+    path.parent.mkdir(parents=True)
+    catalog = json.loads((root / acceptance.CATALOG_PATH).read_bytes())
+    catalog["plugins"][0]["source"].update(change)
+    path.write_text(json.dumps(catalog), encoding="utf-8")
+    original = path.read_bytes()
+    monkeypatch.setattr(acceptance, "ROOT", tmp_path)
+    if change:
+        with pytest.raises(RuntimeError, match="immutable canonical SHA"):
+            acceptance.candidate_catalog()
+    else:
+        derived, staged = acceptance.candidate_catalog()
+        assert staged and derived["plugins"][0]["source"] == acceptance.LOCAL_SOURCE
+    assert path.read_bytes() == original
+
+
+def test_staging_marketplace_uses_candidate_bytes_and_leaves_the_public_pin(tmp_path):
+    acceptance = load_script("codex_account_acceptance")
+    public = (acceptance.ROOT / acceptance.CATALOG_PATH).read_bytes()
+    market = acceptance.prepare_source_marketplace(tmp_path)
+    assert market.parent == tmp_path
+    target = market / acceptance.PLUGIN_DIR / "release.json"
+    assert json.loads(target.read_bytes())["plugin_version"] == "0.1.5"
+    assert target.read_bytes() == (
+        acceptance.ROOT / acceptance.PLUGIN_DIR / "release.json"
+    ).read_bytes()
+    assert (acceptance.ROOT / acceptance.CATALOG_PATH).read_bytes() == public
+
+
+@pytest.mark.parametrize("variant", ["expected", "old-version", "stale-pins", "wrong-source"])
+def test_cloud_rejects_a_stable_or_wrong_installed_plugin(tmp_path, variant):
+    acceptance = load_script("codex_account_acceptance")
+    market = acceptance.prepare_source_marketplace(tmp_path)
+    manifest = market / acceptance.PLUGIN_DIR / "release.json"
+    raw = manifest.read_bytes()
+    expected = json.loads(raw)
+    home = tmp_path / "cloud"
+    root = home / "plugins/cache/cnkang/qdrant-memory" / expected["plugin_version"]
+    root.mkdir(parents=True)
+    data = {**expected}
+    installed = {"version": expected["plugin_version"], "installedPath": str(root)}
+    if variant == "old-version":
+        installed["version"] = "0.1.4"
+    if variant == "stale-pins":
+        manifest.write_text(json.dumps({**data, "mcp_distribution_version": "0.3.7"}))
+    if variant == "wrong-source":
+        data["skill_commit"] = "a" * 40
+    (root / "release.json").write_bytes(raw if data == expected else json.dumps(data).encode())
+    if variant == "expected":
+        assert acceptance.verify_cloud_plugin_install(installed, market, home) == "0.1.5"
+    else:
+        with pytest.raises(RuntimeError, match="candidate"):
+            acceptance.verify_cloud_plugin_install(installed, market, home)
+
+
+@pytest.mark.parametrize("variant", ["exact-sha", "same-version-old-sha", "dirty-source"])
+def test_cloud_zip_requires_the_checked_out_commit_even_with_matching_pins(tmp_path, variant):
+    import zipfile
+
+    acceptance = load_script("codex_account_acceptance")
+    plugin = acceptance.ROOT / acceptance.PLUGIN_DIR
+    release = json.loads((plugin / "release.json").read_bytes())
+    sha = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=acceptance.ROOT, text=True
+    ).strip()
+    if variant == "same-version-old-sha":
+        # Use the earlier published-on-PR candidate SHA without requiring its
+        # Git objects to exist in this (possibly shallow) checkout.
+        sha = "a0d56cb8c5c4b3524166400e7689c0441f81049a"
+    # The simulated ZIP keeps all current versions and pins; only its commit
+    # or clean-build indicator changes. Validate metadata from the real ZIP path.
+    release.update(plugin_source_commit=sha, source_dirty=variant == "dirty-source")
+    archive_path = tmp_path / "candidate.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        for member in ("plugin.json", ".codex-plugin/plugin.json", "mcp.json", "launcher.mjs"):
+            archive.write(plugin / member, "qdrant-memory/" + member)
+        archive.writestr("qdrant-memory/release.json", json.dumps(release))
+    market = acceptance.prepare_zip_marketplace(archive_path, tmp_path)
+    home = tmp_path / "home"
+    version = release["plugin_version"]
+    install = home / "plugins/cache/cnkang/qdrant-memory" / version
+    install.mkdir(parents=True)
+    (install / "release.json").write_bytes(
+        (market / acceptance.PLUGIN_DIR / "release.json").read_bytes()
+    )
+    installed = {"version": version, "installedPath": str(install)}
+    if variant == "exact-sha":
+        assert acceptance.verify_cloud_plugin_install(
+            installed, market, home, from_zip=True
+        ) == version
+    else:
+        with pytest.raises(RuntimeError, match="checked-out candidate"):
+            acceptance.verify_cloud_plugin_install(installed, market, home, from_zip=True)
 
 
 def test_prepare_zip_marketplace_extracts_exact_package_and_rejects_traversal(
@@ -600,6 +713,9 @@ def test_run_only_passes_after_stored_state_checks(tmp_path, monkeypatch, fault)
             del state["control" if fault == "delete_neighbor" else "target"]
         return {"record_id": "target", "status": "CALL_VERIFIED"}
 
+    monkeypatch.setattr(
+        acceptance, "prepare_source_marketplace", lambda _: acceptance.ROOT
+    )
     monkeypatch.setattr(acceptance, "command", cli)
     monkeypatch.setattr(acceptance, "case", model)
     # Never invoke the production cleanup against the developer's installation.
@@ -667,6 +783,9 @@ def test_subscription_install_guard_and_cleanup(tmp_path, monkeypatch, failure):
     def broken_server(*_):
         raise RuntimeError("synthetic server failure")
 
+    monkeypatch.setattr(
+        acceptance, "prepare_source_marketplace", lambda _: acceptance.ROOT
+    )
     monkeypatch.setattr(acceptance, "command", cli)
 
     def remove(argv, **_):

@@ -169,7 +169,7 @@ jobs:
     name: Distribution (macos-latest, Python 3.11, SDK 2.x)
     needs: scope
     if: ${{ always() && (needs.scope.result != 'success' || needs.scope.outputs.native == 'true') }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 20
     steps:
       - name: Fail closed when platform scope evaluation failed
@@ -258,7 +258,7 @@ jobs:
     name: Distribution (macos-latest, Python 3.11, SDK 1.x)
     needs: scope
     if: ${{ always() && (needs.scope.result != 'success' || needs.scope.outputs.full == 'true') }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 20
     steps:
       - name: Fail closed when platform scope evaluation failed
@@ -347,7 +347,7 @@ jobs:
     name: Distribution (macos-latest, Python 3.14, SDK 1.x)
     needs: scope
     if: ${{ always() && (needs.scope.result != 'success' || needs.scope.outputs.full == 'true') }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 20
     steps:
       - name: Fail closed when platform scope evaluation failed
@@ -436,7 +436,7 @@ jobs:
     name: Distribution (macos-latest, Python 3.14, SDK 2.x)
     needs: scope
     if: ${{ always() && (needs.scope.result != 'success' || needs.scope.outputs.full == 'true') }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 20
     steps:
       - name: Fail closed when platform scope evaluation failed

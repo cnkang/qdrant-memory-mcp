@@ -24,7 +24,7 @@ import sys
 import venv
 from typing import Sequence
 
-VERSION = "0.7.3"
+VERSION = "0.8.0"
 PLUGIN_ID = "qdrant-memory"
 WINDOWS_ACL_UNVERIFIED = "Cannot verify the Windows parent ACL"
 WINDOWS_FILE_ACL_UNVERIFIED = "Cannot verify the Windows lock file ACL"

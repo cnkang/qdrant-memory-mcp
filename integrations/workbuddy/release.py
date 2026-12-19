@@ -10,12 +10,19 @@ import zipfile
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import quote
 
 import requests
 
 import tomllib
+
+# Support the script entry point and callers that load it by file path.
+if __package__ in (None, ''):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from integrations.workbuddy.launcher_pin import read_launcher_pin  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CONNECTOR_META = 'connector-meta.json'
@@ -185,7 +192,8 @@ def validate_assets(root: Path, directory: Path, tag: str) -> list[Path]:
     config = root / 'integrations/workbuddy'
     meta = json.loads((config / CONNECTOR_META).read_text(encoding='utf-8'))
     skill = json.loads((config / 'skill-source.json').read_text(encoding='utf-8'))
-    launcher = launcher_pin(json.loads((root / 'launcher-source.json').read_text(encoding='utf-8')))
+    mcp = json.loads((config / 'mcp.json').read_text(encoding='utf-8'))
+    launcher = launcher_pin(read_launcher_pin(root, mcp))
     version = project['version']
     connector = meta['version']
     if not release_tag_matches(tag, version, connector):
