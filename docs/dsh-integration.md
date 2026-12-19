@@ -11,22 +11,7 @@ every conversation.
 
 ## Supported DSH version
 
-Only DSH `0.3.0-rc.3` is supported. For hosts still on `0.3.0-rc.2`, back up the profile and upgrade DSH separately before using this setup. Do not override the host check.
-A passing compatibility probe may mean the host safely refused the Bundle,
-not that it can load it. On other versions, including DSH 0.2.x and earlier
-0.3.0 prereleases and `0.3.0-rc.4`, the Bundle is rejected by DSH itself
-(`engines.dsh` is the exact version), and the overlay setup below stops before
-any change with "this setup supports DSH 0.3.0-rc.3 only; DSH was not launched".
-
-## Managed Bundle: rc.7 for DSH rc.3
-
-The [0.2.0-rc.7 prerelease](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
-is published on npm. It restores `native/index.js` and requires DSH
-`0.3.0-rc.3` exactly. The Legacy route still pins launcher `0.1.0-rc.15`.
-Use the exact supported versions rather than floating npm tags. See the
-[release assessment](dsh-native/release-readiness.md) for remaining dependency
-risks. DSH `0.3.0-rc.4` is not a supported Host; the
-[qualification record](dsh-validation.md#dsh-030-rc4-qualification) explains why.
+[Bundle 0.2.0-rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8) is published for DSH `0.3.0-rc.3` and `0.3.0-rc.4`, with launcher `0.1.0-rc.16` and Runtime `0.8.0`. The separate Python/uvx overlay below still supports only DSH `0.3.0-rc.3`. Do not bypass the host check; back up the profile before upgrading DSH.
 
 **BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`.**
 The deprecated archive lacks `native/index.js` and cannot load. Back up and
@@ -38,26 +23,9 @@ below. It does not provide native automatic memory. Never enable the overlay
 alongside the Bundle in one profile. See the [Bundle README](../integrations/dsh/bundle/README.md)
 for recovery of existing installations.
 
-## Native lifecycle adapter (unreleased preview)
+## Bundle native lifecycle
 
-The repository also contains an optional [native Cordis adapter](../integrations/dsh/native/README.md).
-It uses DSH's model and session lifecycle for opt-in recall, injection, and
-completed-turn candidate extraction, then sends the candidates to the existing
-Python Owner. All three switches default to `false`. Recall requires both
-`auto_recall.enabled` and `memory_injection.enabled`.
-
-The staged source targets `@deepseek-ai/dsh@0.3.0-rc.3` exactly and requires Runtime 0.6.2
-or newer for receipt-scoped recovery of failed operations. Runtime 0.7.3 is
-published on PyPI, but the native adapter package remains private and real-model
-or GUI acceptance is incomplete. The public Bundle includes the Native module.
-This exact 0.3 preview is a source qualification target, not a public
-compatibility claim. A corrected public Bundle requires a
-separately authorized version. The Python/uvx overlay below is independent of the npm Bundle.
-See [native design and support status](dsh-native/design.md).
-See the [English setup guide](../integrations/dsh/native/README.md),
-[中文设置说明](../integrations/dsh/native/README.zh-CN.md), and
-[validation evidence](dsh-native/validation.md) for configuration, rollback,
-and the current test boundaries.
+The public Bundle includes the Native adapter. Automatic recall, injection and candidate extraction remain off by default. Real-model, Cloud and desktop GUI acceptance are outside this release qualification. See the [native design](dsh-native/design.md) and [validation record](dsh-validation.md).
 
 ## Alternative: Python/uvx overlay
 

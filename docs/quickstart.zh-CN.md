@@ -5,7 +5,8 @@
 Embedding API Key。下文示例面向 `qdrant-memory-mcp==0.4.0`，固定依赖
 Runtime 0.8.0；仍需 Python/uv 和一次 profile 配置。普通 MCP 只执行明确请求的记忆操作，
 不会自动提取对话或预取记忆。连接器安装成功不代表存储已经就绪。
-0.4.0 登上 PyPI 和 Registry 前，请使用[已发布的 0.3.7 快速开始](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.7/docs/quickstart.zh-CN.md)。
+0.4.0 已发布至 [PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) 和
+[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0)。
 [可选 SDK 2.x/HTTPX2 路径](releases/0.4.0.zh-CN.md#可选隔离-stdio)另用独立 venv。
 
 ## 1. 准备 Embedding 模型
@@ -60,10 +61,7 @@ ollama pull qwen3-embedding:4b
 }
 ```
 
-下方命令面向 `qdrant-memory-mcp==0.4.0`，固定依赖 Runtime 0.8.0。
-安装前请在 [PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) 和
-[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0)
-确认公开版本 0.4.0。该版本固定依赖 Runtime 0.8.0。
+下方命令安装公开的 `qdrant-memory-mcp==0.4.0`，固定依赖 Runtime 0.8.0。
 
 其他 agent 使用各自的新目录和 `agent_id`。在终端运行下列命令，把
 `/path/to/workbuddy-profile` **全部替换**为刚才的绝对路径；含空格时保留引号。
@@ -92,7 +90,7 @@ Ollama、下载模型、初始化已有 collection 或迁移数据。不要覆�
 在聊天会话中选择 Copilot harness。`.vscode/mcp.json` 属于已弃用的 Local harness，
 不是 Copilot 原生配置。
 
-0.4.0 公开后可用下方配置，固定依赖 Runtime 0.8.0。
+下方配置使用公开的 MCP 0.4.0，固定依赖 Runtime 0.8.0。
 
 ```json
 {
