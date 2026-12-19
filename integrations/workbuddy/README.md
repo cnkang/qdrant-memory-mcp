@@ -10,7 +10,7 @@ extraction and prefetch remain Hermes features.
 
 ## How installation works
 
-The published Connector 0.2.6 starts the immutable managed launcher pin
+The published Connector 0.2.7 starts the immutable managed launcher pin
 recorded in its release ZIP through WorkBuddy's managed Node.js runtime. That
 published `mcp.json` declares:
 
@@ -20,7 +20,7 @@ published `mcp.json` declares:
     "qdrant-memory": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@cnkang/qdrant-memory-launcher@0.1.0-rc.10", "mcp", "workbuddy", "--auto-setup"],
+      "args": ["-y", "@cnkang/qdrant-memory-launcher@0.1.0-rc.16", "mcp", "workbuddy", "--auto-setup"],
       "runtime": {"type": "node", "version": "20"},
       "npmRegistries": ["https://registry.npmjs.org"],
       "timeout": 60000
@@ -29,11 +29,7 @@ published `mcp.json` declares:
 }
 ```
 
-The 0.2.7 candidate selects public launcher `0.1.0-rc.16` with Runtime 0.8.0.
-The separate uvx route installs public MCP 0.4.0 with Runtime 0.8.0. These source pins are not part of the published Connector
-0.2.6 ZIP and do not change its bytes. The example above is the
-published 0.2.6 configuration; verify it against `mcp.json` and
-`provenance.json` inside that release ZIP.
+The [published 0.2.7 connector](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.7) uses Runtime 0.8.0. The separate uvx route installs public MCP 0.4.0 with Runtime 0.8.0. Verify the managed configuration against `mcp.json` and `provenance.json` in the release ZIP.
 
 1. The user installs the connector in WorkBuddy.
 2. WorkBuddy prepares managed Node.js 20 and its isolated npm environment.
@@ -305,9 +301,9 @@ try {
 
 Previously released Connector 0.2.5 records MCP distribution 0.3.1, Runtime
 0.6.0, launcher 0.1.0-rc.8 and Skill 0.4.0 in its immutable provenance.
-Connector 0.2.6 is published in the
-[WorkBuddy GitHub Release](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.6).
-It pins launcher 0.1.0-rc.10, Runtime 0.6.2, and Skill 0.4.4. Automated
+Connector 0.2.7 is published in the
+[WorkBuddy GitHub Release](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.7).
+It pins launcher 0.1.0-rc.16, Runtime 0.8.0, and Skill 0.4.10. Automated
 exact-tag packaging and protocol gates passed, while WorkBuddy GUI Marketplace
 import, clean-machine provisioning, and full application restart remain
 unverified. The managed route
@@ -319,10 +315,10 @@ version on npm and connector assets on their release before installing.
 Earlier connector archives retain their original provenance and immutable bytes.
 `provenance.json` inside each ZIP records its versions, launcher integrity and
 Skill source commit. The 0.2.6 ZIP records Runtime 0.6.2 through launcher
-0.1.0-rc.10 and the pinned Skill 0.4.4 source. The unpublished 0.2.7 candidate
-selects launcher 0.1.0-rc.16, Runtime 0.8.0 and an unreleased canonical Skill 0.4.10 Git snapshot
+0.1.0-rc.10 and the pinned Skill 0.4.4 source. The published 0.2.7 archive
+selects launcher 0.1.0-rc.16, Runtime 0.8.0 and the canonical Skill 0.4.10 Git snapshot
 at commit `85f50ff8a880538031f27cab42c9976f571f9b2b`. This does not change the
-published 0.2.6 bytes or release the standalone Skill. The snapshot defaults
+published 0.2.6 bytes. The snapshot defaults
 to Runtime 0.8.0 if its separate manual installer is invoked. The WorkBuddy
 connector uses the managed launcher instead, and the uvx alternative remains
 separate. The builder rejects drift from checked-in pins:

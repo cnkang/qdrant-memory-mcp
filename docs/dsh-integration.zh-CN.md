@@ -9,15 +9,7 @@
 
 ## 支持的 DSH 版本
 
-仅支持 DSH `0.3.0-rc.3`。仍使用 `0.3.0-rc.2` 时，请先备份 profile 并单独升级 DSH，再使用此配置。不要绕过宿主版本检查。兼容性探测通过可能仅表示宿主安全地拒绝了 Bundle，不代表能加载使用。其他版本（包括 DSH 0.2.x、更早的 0.3.0 预发布版和 `0.3.0-rc.4`）会因 `engines.dsh` 精确版本限制拒绝 Bundle；下方 overlay 设置在做任何修改前就会停止，并提示 “this setup supports DSH 0.3.0-rc.3 only; DSH was not launched”。
-
-## 托管 Bundle：rc.7 仅面向 DSH rc.3
-
-[0.2.0-rc.7 预发行版](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
-已发布到 npm，补齐了 `native/index.js`，要求 DSH 版本恰好为 `0.3.0-rc.3`。
-Legacy 路径仍固定使用 launcher `0.1.0-rc.15`。请使用明确受支持的版本，不要用浮动
-npm 标签代替版本检查。仍有[已知依赖风险](dsh-native/release-readiness.md)。
-DSH `0.3.0-rc.4` 尚未纳入支持，见[验收记录](dsh-validation.md#dsh-030-rc4-qualification)。
+[Bundle 0.2.0-rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8) 已发布，支持 DSH `0.3.0-rc.3` 和 `0.3.0-rc.4`，配套 launcher `0.1.0-rc.16` 与 Runtime `0.8.0`。下方 Python/uvx overlay 仍只支持 DSH `0.3.0-rc.3`。请勿绕过版本检查；升级 DSH 前请先备份 profile。
 
 **BLOCKED：请勿安装或更新到 npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`。**
 这个已弃用的压缩包缺少 `native/index.js`，无法加载。备份并保留现有可用 profile 及数据；
@@ -27,20 +19,9 @@ DSH `0.3.0-rc.4` 尚未纳入支持，见[验收记录](dsh-validation.md#dsh-03
 它不提供原生自动记忆。不要在同一 profile 同时启用 overlay 和 Bundle。
 现有安装的恢复方法见 [Bundle 说明](../integrations/dsh/bundle/README.md)。
 
-## 原生生命周期适配器（未发布预览）
+## Bundle 原生生命周期
 
-仓库还包含可选的[原生 Cordis 适配器](../integrations/dsh/native/README.md)。
-它使用 DSH 模型和会话生命周期，在明确启用后执行召回、注入和完整轮次候选提取，
-再把候选交给现有 Python Owner。三个开关默认都为 `false`。召回需要同时启用
-`auto_recall.enabled` 和 `memory_injection.enabled`。
-
-候选源码仅针对 `@deepseek-ai/dsh@0.3.0-rc.3`（精确版本），要求 Runtime 0.6.2 或更高版本提供失败操作的 receipt 级恢复。Runtime 0.7.3 已公开发布到 PyPI，但原生适配器包仍为 private，真实模型和 GUI 验收也未完成。此处仅验证该 0.3 预览版源码，不代表公开发行包已支持。修正后的公开 Bundle 必须另行授权并使用新版本号。
-上方 rc.6 Bundle 无法加载。下方 Python/uvx overlay 与 npm Bundle 独立。
-原生包尚未发布，也没有真实模型或 GUI 验收结论。详见
-[原生设计与支持状态](dsh-native/design.md)。配置、回退和验证边界见
-[英文设置指南](../integrations/dsh/native/README.md)、
-[中文设置说明](../integrations/dsh/native/README.zh-CN.md)和
-[验证报告](dsh-native/validation.zh-CN.md)。
+公开 Bundle 包含原生适配器。自动召回、注入和候选提取默认均关闭；真实模型、Cloud 和桌面 GUI 不在此发布验收范围。参见[原生设计](dsh-native/design.zh-CN.md)和[验证记录](dsh-validation.md)。
 
 ## 备选：Python/uvx overlay
 

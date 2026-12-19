@@ -4,12 +4,10 @@
 
 For Codex and other non-Hermes agents, the primary path is the public stable
 stdio MCP distribution. Start with the [quickstart](docs/quickstart.md)
-([中文](docs/quickstart.zh-CN.md)). This checkout prepares
+([中文](docs/quickstart.zh-CN.md)). The published distribution is
 `qdrant-memory-mcp==0.4.0` with Runtime 0.8.0 and four explicit memory tools. Hermes users should use the
 [native Plugin Catalog guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md).
 
-Use 0.4.0 after it appears on PyPI and the MCP Registry. Until then, use the
-[published 0.3.7 guide](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.7/README.md).
 The 0.4.0 client argument prefix is
 `["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp"]`.
 
@@ -34,10 +32,10 @@ MCP, the managed launcher and the canonical Skill.
 
 | Path | Published artifact and pin | Current status and acceptance boundary |
 |---|---|---|
-| [Stable stdio MCP](docs/quickstart.md) | PyPI `qdrant-memory-mcp==0.4.0`, Runtime 0.8.0 | 0.4.0 release candidate; the public 0.3.7 remains available. Release acceptance uses isolated profiles and a deterministic embedding fixture. This does not establish every live model/provider combination. |
+| [Stable stdio MCP](docs/quickstart.md) | PyPI `qdrant-memory-mcp==0.4.0`, Runtime 0.8.0 | 0.4.0 is publicly available. Release acceptance uses isolated profiles and a deterministic embedding fixture. This does not establish every live model/provider combination. |
 | [Codex plugin](plugins/qdrant-memory/README.md) | cnkang Marketplace 0.1.5; MCP 0.4.0, Runtime 0.8.0 (`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`), Skill 0.4.10 (`85f50ff8a880538031f27cab42c9976f571f9b2b`) | Exact CLI and protected source/ZIP Cloud acceptance passed. Not submitted to the OpenAI public plugin directory; Desktop GUI and native-memory adoption remain separate. |
-| [DSH Bundle](docs/dsh-integration.md) | npm prerelease `0.2.0-rc.7` supports DSH `0.3.0-rc.3` only; launcher 0.1.0-rc.15, Runtime 0.7.3. **BLOCKED:** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js`. | Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
-| [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`; launcher 0.1.0-rc.10, Runtime 0.6.2, Skill 0.4.4 | Exact-tag packaging and protocol gates passed. Marketplace GUI import, clean-machine provisioning and full application restart remain unverified. |
+| [DSH Bundle](docs/dsh-integration.md) | npm prerelease `0.2.0-rc.8` supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`; launcher 0.1.0-rc.16, Runtime 0.8.0. **BLOCKED:** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js`. | Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
+| [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.7`; launcher 0.1.0-rc.16, Runtime 0.8.0, Skill 0.4.10 | Exact-tag packaging and protocol gates passed. Marketplace GUI import, clean-machine provisioning and full application restart remain unverified. |
 
 The host adapters keep independent versions. A candidate or npm-installable RC
 does not imply model, Cloud, Desktop or marketplace acceptance. See each linked
@@ -80,8 +78,8 @@ SDK/CLI tested, real host tested, real desktop GUI tested, not verified.
 | Hermes | Yes | Yes (via standalone) | Yes | Yes | Opt-in | Yes | Real host tested |
 | OpenCode | No | Yes | No | No | Via Owner | Yes | Real host tested (dual-device) |
 | Pi | No | Yes (extension) | Opt-in adapter | Opt-in adapter | Via Owner | Yes | Real host tested |
-| DeepSeek Harness | No (lifecycle adapter) | Yes (Python overlay) | Opt-in preview | Opt-in preview | Via Owner | Yes | Bundle `0.2.0-rc.7` published for exact DSH `0.3.0-rc.3`; real model/Cloud/Desktop acceptance incomplete |
-| WorkBuddy | No | Yes (connector) | No | No | Via Owner | Yes | Connector 0.2.6 packaging/protocol passed; GUI Marketplace, clean-machine and restart unverified |
+| DeepSeek Harness | No (lifecycle adapter) | Yes (Python overlay) | Opt-in preview | Opt-in preview | Via Owner | Yes | Bundle `0.2.0-rc.8` published for DSH `0.3.0-rc.3` and `0.3.0-rc.4`; real model/Cloud/Desktop acceptance incomplete |
+| WorkBuddy | No | Yes (connector) | No | No | Via Owner | Yes | Connector 0.2.7 packaging/protocol passed; GUI Marketplace, clean-machine and restart unverified |
 | Codex | No | Yes | No | No | Via Owner | Yes | cnkang Marketplace 0.1.5; real CLI and protected Cloud passed; OpenAI directory not submitted |
 | VS Code Copilot | No | Yes (four MCP tools) | No | No | Via Owner | Yes | [CI config/protocol PASS](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/44061227907); Copilot CLI 1.0.112 PASS; VS Code 1.146.0 Copilot desktop add/restart recall PASS; GitHub Registry one-click install NOT VERIFIED |
 
