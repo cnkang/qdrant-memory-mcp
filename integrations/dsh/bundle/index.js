@@ -44,7 +44,7 @@ function legacyRouteRegistered(ctx) {
 }
 
 /** Keep late MCP registrations from creating a second storage route. */
-function guardLateLegacyRoute(ctx, target) {
+function guardLateLegacyRoute(ctx, stdio) {
   let ownerRegistrationOpen = false
   let ownerRouteRegistered = false
   const allowedOwnerFibers = new WeakSet()
@@ -56,9 +56,11 @@ function guardLateLegacyRoute(ctx, target) {
     if (allowedOwnerFibers.has(fiber)) return
     const route = fiber.config
     if (ownerRegistrationOpen && !ownerRouteRegistered && fiber.runtime.callback === McpClient.apply
-      && route.transport === 'streamable-http'
-      && route.url === target.endpoint
-      && route.headers?.Authorization === `Bearer ${target.token}`) {
+      && stdio && route.transport === 'stdio'
+      && route.command === stdio.command && route.cwd === stdio.cwd
+      && Array.isArray(route.args) && route.args.length === stdio.args.length
+      && route.args.every((argument, index) => argument === stdio.args[index])
+      && route.env?.QDRANT_MEMORY_DSH_OWNER_TOKEN === stdio.env.QDRANT_MEMORY_DSH_OWNER_TOKEN) {
       ownerRouteRegistered = true
       allowedOwnerFibers.add(fiber)
       return
@@ -89,13 +91,14 @@ export async function apply(ctx, config) {
     throw new Error('Remove the existing qdrant-memory MCP route before selecting an Owner mode')
   }
   const target = Native.runtimeTarget(process.env)
-  const routeGuard = guardLateLegacyRoute(ctx, target)
+  const stdio = config.mode === 'unified-owner' ? Native.ownerMcpStdio(target) : undefined
+  const routeGuard = guardLateLegacyRoute(ctx, stdio)
   if (config.mode === 'unified-owner') {
     routeGuard.beginOwnerRegistration()
     try {
       await ctx.plugin(McpClient, {
-        serverName: 'qdrant-memory', transport: 'streamable-http', url: target.endpoint,
-        headers: { Authorization: `Bearer ${target.token}` }, failOnStartupError: true,
+        serverName: 'qdrant-memory', transport: 'stdio', ...stdio,
+        failOnStartupError: true,
       })
     } finally {
       routeGuard.endOwnerRegistration()

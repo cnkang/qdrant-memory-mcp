@@ -42,13 +42,17 @@ def test_bundle_manifest_and_patch_contract():
     assert meta.get("private") is not True
     assert meta["dsh"] == {"bundle": {"patch": "./cordis.patch.yml"}}
     assert set(meta["files"]) == packer().FILES - {'package.json'}
-    assert meta['dependencies']['@deepseek-ai/dsh-mcp-client'] == '0.3.0-rc.3'
+    assert '@deepseek-ai/dsh-mcp-client' not in meta['dependencies']
     assert meta['dependencies']['@deepseek-ai/dsh-llm'] == '0.3.0-rc.3'
     assert meta['dependencies']['@deepseek-ai/schemastery'] == '3.20.1'
     # The exact engine pin is the fail-closed boundary: DSH refuses to install
     # or load the Bundle on any other host version without an explicit grant.
     assert meta['engines']['dsh'] == '0.3.0-rc.3 || 0.3.0-rc.4'
-    assert meta['peerDependencies'] == {'@deepseek-ai/dsh-session-store': '0.3.0-rc.3'}
+    assert meta['peerDependencies'] == {
+        '@deepseek-ai/dsh-session-store': '0.3.0-rc.3',
+        '@deepseek-ai/dsh-mcp-client': '0.3.0-rc.3 || 0.3.0-rc.4',
+    }
+    assert meta['peerDependenciesMeta']['@deepseek-ai/dsh-mcp-client'] == {'optional': True}
     assert meta['engines']['node'] == '^24.22.3 || >=26.13.1'
     assert meta["repository"]["directory"] == "integrations/dsh/bundle"
     patch = (ROOT / "integrations/dsh/bundle/cordis.patch.yml").read_text(encoding="utf-8")

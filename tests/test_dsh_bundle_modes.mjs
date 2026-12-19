@@ -165,14 +165,18 @@ withOwnerTargetEnv(() => {
     )
   })
 
-  test('unified-owner binds the streamable HTTP Owner and the native plugin', async () => {
+  test('unified-owner binds the Runtime stdio bridge and native plugin to the same Owner', async () => {
     const { ctx, plugins, register } = recordingContext()
     await bundle.apply(ctx, { ...bundle.Config({}), mode: 'unified-owner' })
     assert.equal(plugins.length, 2)
-    assert.equal(plugins[0].settings.transport, 'streamable-http')
-    assert.equal(plugins[0].settings.url, process.env.QDRANT_MEMORY_DSH_OWNER_URL)
+    assert.equal(plugins[0].settings.transport, 'stdio')
+    assert.equal(plugins[0].settings.command, process.env.QDRANT_MEMORY_RUNTIME_PYTHON)
+    assert.ok(plugins[0].settings.args.includes('remote-mcp'))
+    assert.equal(plugins[0].settings.args[plugins[0].settings.args.indexOf('--url') + 1], process.env.QDRANT_MEMORY_DSH_OWNER_URL)
     assert.equal(plugins[0].settings.failOnStartupError, true)
-    assert.equal(plugins[0].settings.headers.Authorization, `Bearer ${process.env.QDRANT_MEMORY_DSH_OWNER_TOKEN}`)
+    assert.equal(plugins[0].settings.headers, undefined)
+    assert.ok(!plugins[0].settings.args.includes(process.env.QDRANT_MEMORY_DSH_OWNER_TOKEN))
+    assert.equal(plugins[0].settings.env.QDRANT_MEMORY_DSH_OWNER_TOKEN, process.env.QDRANT_MEMORY_DSH_OWNER_TOKEN)
     assert.equal(plugins[1].module.name, 'qdrant-memory-dsh-native')
     assert.throws(
       () => register({ config: { serverName: 'qdrant-memory', transport: 'stdio' } }),
@@ -199,7 +203,8 @@ withOwnerTargetEnv(() => {
     try {
       const { ctx, plugins } = recordingContext()
       await bundle.apply(ctx, { ...bundle.Config({}), mode: 'unified-owner' })
-      assert.equal(plugins[0].settings.url, 'https://owner.example/mcp')
+      const { args } = plugins[0].settings
+      assert.equal(args[args.indexOf('--url') + 1], 'https://owner.example/mcp')
     } finally {
       if (previous === undefined) delete process.env.QDRANT_MEMORY_DSH_OWNER_URL
       else process.env.QDRANT_MEMORY_DSH_OWNER_URL = previous

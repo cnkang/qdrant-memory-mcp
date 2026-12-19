@@ -9,22 +9,25 @@ automatically repinned.
 The compatibility tests and independently attributed floating host advisories
 do not change the Bundle's own production dependency checks.
 
-The [rc.4 DSH adapter manifest](https://registry.npmjs.org/@deepseek-ai%2fdsh-mcp-client/0.3.0-rc.4)
-still pins MCP Client 2.2.0, as does the rc.3 adapter brought in by the Bundle.
-[The upstream advisory](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-6prh-2h8m-c8cw)
-identifies MCP Client 2.3.0 as the first fixed 2.x release. A fixture override or
-a new DSH host does not update a user's installed adapter. The published
-Launcher or the earlier Bundle's risk decision does not authorize release of
-this dependency in a new Bundle. A smoke test with the staged rc.8 archive
-on DSH rc.4 confirmed the actual profile's pnpm lock still contains MCP Client
-2.2.0 through the Bundle-installed adapter. This Moderate advisory is separate
-from the floating host audit and from the Launcher's dependency exception.
+Bundle rc.8 uses the official Host MCP adapter only for stdio. It no longer
+installs a separate copy of the adapter as a production dependency. The
+adapter is an optional peer resolved by DSH itself. Legacy mode still uses
+the pinned Launcher; Unified Owner runs the installed Runtime's
+`remote-mcp` stdio bridge. It uses the same configured HTTPS Owner, token
+and optional Runtime CA as Native, and does not follow HTTP redirects.
+The token remains in the child environment, not in the command line or YAML.
+No profile is rewritten or migrated. Runtime can list its bounded local tool
+catalog before the Owner responds; an unreachable Owner fails the actual tool
+call rather than blocking DSH startup.
 
-**Release hold:** resolve the affected dependency in the actual profile's
-installed graph and repeat Host acceptance before publishing. The automated
-packed dependency gate fails on High/Critical findings; even a green result
-does not clear this known Moderate. Repeating candidate installation on both
-supported hosts does not satisfy the installed-graph requirement.
+The official [rc.4 DSH adapter](https://registry.npmjs.org/@deepseek-ai%2fdsh-mcp-client/0.3.0-rc.4)
+still pins MCP Client 2.2.0, as does rc.3. Its
+[known redirect advisory](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-6prh-2h8m-c8cw)
+does not affect stdio. Other Host-configured HTTP MCP connections still rely
+on the Host; this Bundle does not update or exempt them. Protected Cloud
+and Desktop acceptance remain separate. Runtime must be 0.8.0 for this
+release, and Runtime's documented HTTPX mitigation and residual dependency
+finding still apply; Bundle rc.8 introduces no new HTTPX dependency.
 
 ## Published 0.2.0-rc.7 and remaining gates
 

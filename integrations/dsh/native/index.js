@@ -370,8 +370,18 @@ function runtimeArgs(mode, target, options = {}) {
   if (target.caFile) args.push('--ca-file', target.caFile)
   if (mode === 'remote-call') args.push('--tool', 'qdrant_memory_search')
   else if (mode === 'remote-event') args.push('--action', options.action ?? 'submit')
-  else throw new Error('Unsupported Runtime operation')
+  else if (mode !== 'remote-mcp') throw new Error('Unsupported Runtime operation')
   return args
+}
+
+/** The host connects only to stdio; the installed Runtime owns Owner TLS and scope. */
+export function ownerMcpStdio(target) {
+  return {
+    command: target.python,
+    args: runtimeArgs('remote-mcp', target),
+    cwd: dirname(target.python),
+    env: childEnvironment(target.token),
+  }
 }
 
 /**

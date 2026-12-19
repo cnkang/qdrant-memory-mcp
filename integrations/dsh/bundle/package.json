@@ -34,21 +34,23 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.3",
     "@deepseek-ai/dsh-llm": "0.3.0-rc.3",
     "@deepseek-ai/schemastery": "3.20.1"
   },
   "overrides": {
     "zod": "4.6.7",
     "undici": "8.12.3",
-    "cross-spawn": "7.1.2",
-    "@modelcontextprotocol/client": "2.3.0"
+    "cross-spawn": "7.1.2"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-session-store": "0.3.0-rc.3"
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.3 || 0.3.0-rc.4"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-session-store": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-mcp-client": {
       "optional": true
     }
   }
