@@ -7,76 +7,38 @@ Search, add, update and delete explicitly. Import approved Codex native semantic
 memories and leave with readable, checksummed JSON/Markdown. Handoff is pending
 until the native client actually adopts the facts; no unsupported native writes.
 
-## Install from the GitHub-backed Codex marketplace
+## Install from the GitHub-backed Codex Marketplace
 
-Marketplace: **Kang's plugins** (`cnkang`). Plugin: **Qdrant Memory for Codex**.
-
-### Published catalog: plugin 0.1.4
-
-The `cnkang` catalog currently installs **0.1.4**, which uses MCP **0.3.7**
-and Runtime **0.7.3**. Registering a local checkout of the staged repository
-also follows that catalog pin; it does not install 0.1.5.
+Marketplace: **Kang's plugins** (`cnkang`). Plugin: **Qdrant Memory for Codex 0.1.5**.
+This release pins [MCP 0.4.0](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) and
+[Runtime 0.8.0](https://pypi.org/project/hermes-plugin-qdrant-memory/0.8.0/) from public PyPI.
+It embeds the canonical Skill 0.4.10 Git snapshot at `85f50ff8a880538031f27cab42c9976f571f9b2b`.
 
 ```sh
 codex plugin marketplace add cnkang/qdrant-memory-mcp --ref main
-codex plugin add qdrant-memory@cnkang
-codex plugin list
+codex plugin add qdrant-memory@cnkang --json
 ```
 
-Confirm that 0.1.4 is installed. Run its **setup** skill or follow the
-[pinned 0.1.4 guide](https://github.com/cnkang/qdrant-memory-mcp/blob/33ae09d4ad4c24b69720f86d59d5e4a2d0818f4c/plugins/qdrant-memory/README.md).
-Do not use the candidate requirements below with the 0.1.4 launcher.
+If the marketplace is already registered, run `codex plugin marketplace upgrade cnkang`
+instead of adding it again. Confirm the install result reports `version: 0.1.5` before
+running **setup** or installing Python dependencies. Use the package directory from
+`installedPath`. Do not install MCP 0.4.0 into a 0.1.4 launcher environment.
+After an upgrade, refresh the installed requirements before reconnecting; keep the existing
+profile and follow its upgrade guidance rather than reinitializing it.
 
-### Unpublished candidate: plugin 0.1.5
+Requirements: Node 20+, uv and Python 3.11 for the setup below. The local CPU extra does
+not yet support Python 3.15. Standard HTTPX remains a dependency covered by the
+[0.1.5 risk decision](#httpx-risk-accepted-for-015-only).
+[Protected CLI Cloud acceptance](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50417857919)
+passed for source and ZIP. The pinned release ZIP's embedded README is the pre-release
+snapshot; use this live guide for current installation. Desktop GUI and native-memory
+adoption are separate and not verified by this run.
 
-MCP **0.4.0** and Runtime **0.8.0** are available from public PyPI. The
-candidate plugin **0.1.5** is not published in the catalog yet. It embeds
-Skill 0.4.10 at immutable Git commit `85f50ff8a880538031f27cab42c9976f571f9b2b`,
-not a standalone Skill release. Runtime limits first-party HTTP responses,
-but standard HTTPX remains installed under the [0.1.5 risk exception](#httpx-risk-accepted-for-015-only).
-
-To test 0.1.5, start a fresh shell in the root of a clean Git checkout of a
-reviewed [PR #167](https://github.com/cnkang/qdrant-memory-mcp/pull/167) commit.
-Use the same temporary candidate catalog as CI, not the repository root
-catalog. The preview uses separate Codex, Runtime and profile directories:
-
-```sh
-preview="$(mktemp -d "$HOME/.qdrant-memory-codex-preview.XXXXXX")"
-export CODEX_HOME="$preview/codex"
-export QDRANT_MEMORY_CODEX_ROOT="$preview/qdrant"
-unset QDRANT_MEMORY_CODEX_PROFILE QDRANT_MEMORY_CODEX_EXECUTABLE QDRANT_MEMORY_CODEX_PYTHON
-unset QDRANT_MEMORY_CODEX_OWNER_URL QDRANT_MEMORY_SHARED_TOKEN
-mkdir -m 700 "$CODEX_HOME"
-market="$(python3 - "$preview" <<'PYCODE'
-from pathlib import Path
-import sys
-from scripts.codex_account_acceptance import prepare_source_marketplace
-
-print(prepare_source_marketplace(Path(sys.argv[1])))
-PYCODE
-)"
-codex plugin marketplace add "$market"
-installed="$(codex plugin add qdrant-memory@cnkang --json)" &&
-  candidate_dir="$(printf '%s\n' "$installed" | python3 -c '
-import json
-import sys
-plugin = json.load(sys.stdin)
-if plugin.get("version") != "0.1.5":
-    sys.exit("Expected candidate 0.1.5; stop before installing dependencies.")
-print(plugin["installedPath"])
-')" &&
-  cd "$candidate_dir"
-```
-
-Proceed only after the version check passes. In the preview shell, run the
-candidate's **setup** skill or the commands below after approving the download.
-The requirements install the exact public packages without a Runtime source
-build. Use Node 20+, uv and Python 3.11; the local CPU extra cannot yet be
-installed on Python 3.15. `release.json` records the source pins, and
-`VERIFICATION.md` is relative to the plugin ZIP root.
+For a new isolated profile, run **setup** or use the following commands from the
+`installedPath` directory after approving package/model downloads:
 
 ```sh
-root="${QDRANT_MEMORY_CODEX_ROOT:?Complete the candidate installation above first}"
+root="${QDRANT_MEMORY_CODEX_ROOT:-$HOME/.qdrant-memory/codex}"
 uv venv --python 3.11 "$root/runtime"
 uv pip install --python "$root/runtime/bin/python" -r requirements.txt
 "$root/runtime/bin/qdrant-memory" setup \

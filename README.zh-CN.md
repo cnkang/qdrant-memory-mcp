@@ -25,7 +25,7 @@ Runtime 提供显式启用的单 owner 共享服务和 stdio 桥接。见[共享
 | 路径 | 已发布产物与固定依赖 | 当前状态与验收边界 |
 |---|---|---|
 | [稳定 stdio MCP](docs/quickstart.zh-CN.md) | PyPI `qdrant-memory-mcp==0.4.0`，Runtime 0.8.0 | 0.4.0 发布候选，0.3.7 仍公开；发布验收使用隔离 profile 和确定性 embedding fixture，不代表所有真实模型/Provider 组合均已验收 |
-| [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 候选版 0.1.5；MCP 0.4.0、Runtime 0.8.0（`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`）、Skill 0.4.10（`85f50ff8a880538031f27cab42c9976f571f9b2b`） | 尚未提交公共插件目录；候选版 CLI 验收中，Desktop GUI 与原生记忆接管另行验证 |
+| [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 自有 Marketplace 0.1.5；MCP 0.4.0、Runtime 0.8.0（`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`）、Skill 0.4.10（`85f50ff8a880538031f27cab42c9976f571f9b2b`） | 精确版本 CLI 与受保护源码/ZIP Cloud 验收通过。尚未提交 OpenAI 公共插件目录；Desktop GUI 与原生记忆接管另行验证 |
 | [DSH Bundle](docs/dsh-integration.zh-CN.md) | 已发布 npm 预发行包 `0.2.0-rc.7`，仅支持 DSH `0.3.0-rc.3`；launcher 0.1.0-rc.15、Runtime 0.7.3。**BLOCKED：** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` 缺少 `native/index.js`。 | 真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`；launcher 0.1.0-rc.10、Runtime 0.6.2、Skill 0.4.4 | 精确 tag 打包与协议门禁通过；Marketplace GUI 导入、干净机器配置和完整重启仍未验证 |
 
@@ -65,7 +65,7 @@ Skill 仅提供可选指导，不是运行依赖。Hermes 的自动提取和 pre
 | Pi | 否 | 是（扩展） | 可选适配器 | 可选适配器 | 通过 Owner | 是 | 真实宿主测试 |
 | DeepSeek Harness | 否（生命周期适配器） | 是（Python overlay） | 可选预览 | 可选预览 | 通过 Owner | 是 | Bundle `0.2.0-rc.7` 已发布，仅支持 DSH `0.3.0-rc.3`；真实模型/Cloud/Desktop 验收未完成 |
 | WorkBuddy | 否 | 是（connector） | 否 | 否 | 通过 Owner | 是 | Connector 0.2.6 打包/协议通过；GUI Marketplace、干净机器和重启未验证 |
-| Codex | 否 | 是 | 否 | 否 | 通过 Owner | 是 | 候选版 0.1.5；候选版验收中，尚未提交公共目录 |
+| Codex | 否 | 是 | 否 | 否 | 通过 Owner | 是 | 自有 Marketplace 0.1.5；真实 CLI 与受保护 Cloud 通过，尚未提交 OpenAI 公共目录 |
 | VS Code Copilot | 否 | 是（四个 MCP 工具） | 否 | 否 | 通过 Owner | 是 | [CI 配置/协议 PASS](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/44061227907)；Copilot CLI 1.0.112 PASS；VS Code 1.146.0 Copilot 桌面新增/重启召回 PASS；GitHub Registry 一键安装 NOT VERIFIED |
 
 本分发不对任何 MCP 宿主自动提取对话。自动捕获与召回需要原生 Provider 或生命周期适配器。DSH 自动功能为可选预览，不包含在 Python overlay 中。真实模型/Cloud 与 Desktop GUI 验收仍待完成。
