@@ -3,11 +3,12 @@
 Use an existing Ollama embedding model and embedded Qdrant with WorkBuddy or
 another stdio MCP client. No Docker, Qdrant server, cloud account or embedding
 API key is required. Python/uv and one-time configuration are still necessary.
-The examples target `qdrant-memory-mcp==0.4.0`, which pins
-Runtime 0.8.0. Ordinary MCP performs explicit memory operations; it does not
+The examples target `qdrant-memory-mcp==0.4.0`, which
+pins Runtime 0.8.0. Ordinary MCP performs explicit memory operations; it does not
 automatically extract conversation turns or prefetch memories. Installing a
-connector does not initialize its storage. Until 0.4.0 is on PyPI and the
-Registry, follow the [published 0.3.7 quickstart](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.7/docs/quickstart.md).
+connector does not initialize its storage. 0.4.0 is available on
+[PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) and the
+[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0).
 The [optional SDK 2.x/HTTPX2 path](releases/0.4.0.md#optional-isolated-stdio) uses a separate venv.
 
 ## 1. Start the embedding service
@@ -63,10 +64,7 @@ the new directory:
 }
 ```
 
-The commands below target `qdrant-memory-mcp==0.4.0`, which
-pins Runtime 0.8.0. Confirm exact version 0.4.0 on [PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/)
-and the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0)
-before installation.
+The commands below install the public `qdrant-memory-mcp==0.4.0` with Runtime 0.8.0.
 
 Use a separate directory and `agent_id` for each client. Replace every
 `/path/to/workbuddy-profile` below with your actual absolute path. Keep quotes
@@ -100,7 +98,7 @@ VS Code's native Copilot `mcpServers` format. In the chat session, select the
 Copilot harness. `.vscode/mcp.json` is for the deprecated Local harness and is
 not the native Copilot configuration.
 
-After publication, use the MCP 0.4.0 configuration, which pins Runtime 0.8.0:
+Use this configuration for public MCP 0.4.0 with Runtime 0.8.0:
 
 ```json
 {

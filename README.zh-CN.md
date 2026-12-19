@@ -3,12 +3,10 @@
 **One Memory. Multiple Agents. No Lock-in.**
 
 Codex 与其他非 Hermes Agent 的默认入口是公开稳定的 stdio MCP。
-从[快速开始](docs/quickstart.zh-CN.md)开始。此源码准备的 `qdrant-memory-mcp==0.4.0`
+从[快速开始](docs/quickstart.zh-CN.md)开始。已发布的 `qdrant-memory-mcp==0.4.0`
 固定依赖 Runtime 0.8.0，并提供四个显式记忆工具。Hermes 用户请使用
 [Hermes 原生 Plugin Catalog 安装指南](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md)。
 
-请在 PyPI 和 MCP Registry 上确认 0.4.0 已公开；此前使用
-[已发布的 0.3.7 指南](https://github.com/cnkang/qdrant-memory-mcp/blob/v0.3.7/README.zh-CN.md)。
 0.4.0 客户端使用精确参数前缀
 `["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp"]`。
 
@@ -24,10 +22,10 @@ Runtime 提供显式启用的单 owner 共享服务和 stdio 桥接。见[共享
 
 | 路径 | 已发布产物与固定依赖 | 当前状态与验收边界 |
 |---|---|---|
-| [稳定 stdio MCP](docs/quickstart.zh-CN.md) | PyPI `qdrant-memory-mcp==0.4.0`，Runtime 0.8.0 | 0.4.0 发布候选，0.3.7 仍公开；发布验收使用隔离 profile 和确定性 embedding fixture，不代表所有真实模型/Provider 组合均已验收 |
+| [稳定 stdio MCP](docs/quickstart.zh-CN.md) | PyPI `qdrant-memory-mcp==0.4.0`，Runtime 0.8.0 | 0.4.0 已公开发布；发布验收使用隔离 profile 和确定性 embedding fixture，不代表所有真实模型/Provider 组合均已验收 |
 | [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 自有 Marketplace 0.1.5；MCP 0.4.0、Runtime 0.8.0（`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`）、Skill 0.4.10（`85f50ff8a880538031f27cab42c9976f571f9b2b`） | 精确版本 CLI 与受保护源码/ZIP Cloud 验收通过。尚未提交 OpenAI 公共插件目录；Desktop GUI 与原生记忆接管另行验证 |
-| [DSH Bundle](docs/dsh-integration.zh-CN.md) | 已发布 npm 预发行包 `0.2.0-rc.7`，仅支持 DSH `0.3.0-rc.3`；launcher 0.1.0-rc.15、Runtime 0.7.3。**BLOCKED：** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` 缺少 `native/index.js`。 | 真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
-| [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.6`；launcher 0.1.0-rc.10、Runtime 0.6.2、Skill 0.4.4 | 精确 tag 打包与协议门禁通过；Marketplace GUI 导入、干净机器配置和完整重启仍未验证 |
+| [DSH Bundle](docs/dsh-integration.zh-CN.md) | 已发布 npm 预发行包 `0.2.0-rc.8`，支持 DSH `0.3.0-rc.3` 和 `0.3.0-rc.4`；launcher 0.1.0-rc.16、Runtime 0.8.0。**BLOCKED：** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` 缺少 `native/index.js`。 | 真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
+| [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.7`；launcher 0.1.0-rc.16、Runtime 0.8.0、Skill 0.4.10 | 精确 tag 打包与协议门禁通过；Marketplace GUI 导入、干净机器配置和完整重启仍未验证 |
 
 宿主适配包各自独立版本。候选版或可从 npm 安装不等于真实模型、Cloud、Desktop 或市场验收完成；选择前请读各自宿主指南和证据。
 
@@ -63,8 +61,8 @@ Skill 仅提供可选指导，不是运行依赖。Hermes 的自动提取和 pre
 | Hermes | 是 | 是（通过 standalone） | 是 | 是 | 可选 | 是 | 真实宿主测试 |
 | OpenCode | 否 | 是 | 否 | 否 | 通过 Owner | 是 | 真实宿主测试（双设备） |
 | Pi | 否 | 是（扩展） | 可选适配器 | 可选适配器 | 通过 Owner | 是 | 真实宿主测试 |
-| DeepSeek Harness | 否（生命周期适配器） | 是（Python overlay） | 可选预览 | 可选预览 | 通过 Owner | 是 | Bundle `0.2.0-rc.7` 已发布，仅支持 DSH `0.3.0-rc.3`；真实模型/Cloud/Desktop 验收未完成 |
-| WorkBuddy | 否 | 是（connector） | 否 | 否 | 通过 Owner | 是 | Connector 0.2.6 打包/协议通过；GUI Marketplace、干净机器和重启未验证 |
+| DeepSeek Harness | 否（生命周期适配器） | 是（Python overlay） | 可选预览 | 可选预览 | 通过 Owner | 是 | Bundle `0.2.0-rc.8` 已发布，支持 DSH `0.3.0-rc.3` 和 `0.3.0-rc.4`；真实模型/Cloud/Desktop 验收未完成 |
+| WorkBuddy | 否 | 是（connector） | 否 | 否 | 通过 Owner | 是 | Connector 0.2.7 打包/协议通过；GUI Marketplace、干净机器和重启未验证 |
 | Codex | 否 | 是 | 否 | 否 | 通过 Owner | 是 | 自有 Marketplace 0.1.5；真实 CLI 与受保护 Cloud 通过，尚未提交 OpenAI 公共目录 |
 | VS Code Copilot | 否 | 是（四个 MCP 工具） | 否 | 否 | 通过 Owner | 是 | [CI 配置/协议 PASS](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/44061227907)；Copilot CLI 1.0.112 PASS；VS Code 1.146.0 Copilot 桌面新增/重启召回 PASS；GitHub Registry 一键安装 NOT VERIFIED |
 
