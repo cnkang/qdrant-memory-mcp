@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 import tomllib
 import urllib.error
 import urllib.parse
@@ -29,6 +30,77 @@ def module():
     result = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(result)
     return result
+
+
+@pytest.fixture
+def dsh_receipt_fixture(mirror_root):
+    import json
+
+    index = mirror_root / "integrations/dsh/bundle/index.js"
+    index.parent.mkdir(parents=True)
+    index.write_text("'@cnkang/qdrant-memory-launcher@0.1.0-rc.16'\n")
+    receipts = mirror_root / "launcher-releases"
+    receipts.mkdir()
+    receipt = receipts / "0.1.0-rc.16.json"
+    expected = {
+        "name": "@cnkang/qdrant-memory-launcher",
+        "version": "0.1.0-rc.16",
+        "runtime_version": "0.8.0",
+        "integrity": "test fixture only",
+    }
+    receipt.write_text(json.dumps(expected))
+    return mirror_root, index, receipt, expected
+
+
+def test_dsh_receipt_follows_bundle_without_repinning_workbuddy(dsh_receipt_fixture, monkeypatch):
+    root, _, receipt, expected = dsh_receipt_fixture
+    check = module()
+    monkeypatch.setattr(check, "verify_launcher", lambda _, pin, **kw: pin)
+    legacy = check.launcher(root)
+    assert legacy["version"] == "0.1.0-rc.15"
+    assert check.workbuddy_launcher(root) == expected
+
+    mcp_path = root / "integrations/workbuddy/mcp.json"
+    mcp = json.loads(mcp_path.read_text())
+    mcp["mcpServers"]["qdrant-memory"]["args"][1] = f"{legacy['name']}@{legacy['version']}"
+    mcp_path.write_text(json.dumps(mcp))
+    receipt.with_name("0.1.0-rc.15.json").write_text(json.dumps(legacy))
+    assert check.workbuddy_launcher(root) == legacy
+    assert check.dsh_launcher_pin(root) == expected
+
+
+@pytest.mark.parametrize("problem", ["duplicate", "floating", "missing", "identity"])
+def test_dsh_receipt_fails_closed(dsh_receipt_fixture, problem):
+    import json
+
+    root, index, receipt, expected = dsh_receipt_fixture
+    if problem == "duplicate":
+        index.write_text(index.read_text() * 2)
+    elif problem == "floating":
+        index.write_text("'@cnkang/qdrant-memory-launcher@next'\n")
+    elif problem == "missing":
+        receipt.unlink()
+    else:
+        receipt.write_text(json.dumps(dict(expected, version="0.1.0-rc.15")))
+    read_dsh_launcher_pin = module().dsh_launcher_pin
+    with pytest.raises(ValueError, match="DSH Bundle"):
+        read_dsh_launcher_pin(root)
+
+
+@pytest.mark.parametrize(
+    "flags",
+    [
+        ["--dsh-bundle-launcher"],
+        ["--require-launcher", "--dsh-bundle-launcher", "--workbuddy-connector"],
+    ],
+)
+def test_conflicting_or_unchecked_dsh_receipt_flags_fail_before_network(monkeypatch, flags):
+    check = module()
+    monkeypatch.setattr(sys, "argv", ["public_install.py", *flags])
+    monkeypatch.setattr(check, "available", lambda *_: pytest.fail("started a registry check"))
+    with pytest.raises(SystemExit) as error:
+        check.main()
+    assert error.value.code == 2
 
 
 def test_unpublished_candidate_reports_unverified(monkeypatch):

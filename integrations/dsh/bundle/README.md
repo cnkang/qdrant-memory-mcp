@@ -3,20 +3,22 @@
 **BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`.**
 The registry archive lacks `native/index.js`. The entry point imports this module
 before selecting a mode, so even the default Legacy mode fails to load.
-Changing mirrors, installing the same tarball or preparing launcher
-`0.1.0-rc.15` cannot fix missing files. Avoid unpinned installs, `latest`
-and `next` until a new version is independently verified.
+Changing mirrors, reinstalling the same tarball or preparing a Launcher
+cannot fix missing files. Use an exact Bundle version tested with your DSH host.
 
 Keep working installations and their data in place. Do not downgrade, change
 providers or migrate a profile to work around this packaging issue.
 
-The following describes `0.2.0-rc.7`, not the broken npm archive.
-Back up the profile before upgrading a 0.3.0-rc.2 host separately. Installing
-the Bundle does not upgrade DSH. The host's MCP Client 2.2.0 and the Legacy
-launcher's HTTPX 0.28.1 still have known advisories; see the
-[release assessment](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-native/release-readiness.md).
-The staged build retains
-Legacy MCP by default and adds explicitly selected Owner modes. It contains
+This document describes the `0.2.0-rc.8` candidate. The published
+`0.2.0-rc.7` archive supports DSH `0.3.0-rc.3` only.
+Back up the profile before upgrading DSH separately. Installing the Bundle
+does not upgrade DSH. The official DSH MCP adapter is resolved from the
+Host and used only for stdio. Unified Owner uses the Runtime's verified-TLS
+stdio-to-HTTPS bridge; an unavailable Owner fails the tool call rather than
+blocking startup. See the [release assessment](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-native/release-readiness.md).
+Legacy MCP remains the default and pins Launcher `0.1.0-rc.16`, which
+provisions the published Runtime `0.8.0`. Owner modes remain explicit opt-ins
+and use the separately configured Owner; this update does not upgrade it. It contains
 no memory engine, embeddings or Python code. The Python Runtime owns writes,
 scope, ledger and recovery. The private `native/` directory is canonical source
 included by the reviewed packer; it is not a second npm publication.
@@ -32,16 +34,15 @@ default configuration never captures conversation turns automatically.
 | --- | --- | --- | --- |
 | `legacy` (default) | Four existing MCP tools | Rejected if enabled | Existing prepared launcher profile |
 | `native-owner` | None from this Bundle | Opt-in | Authenticated HTTPS Owner |
-| `unified-owner` | Four official HTTP MCP tools | Opt-in | The same HTTPS endpoint and token for both paths |
+| `unified-owner` | Four MCP tools through the Runtime stdio bridge | Opt-in | The same HTTPS endpoint and token for both paths |
 
 Select a mode in this Bundle's configuration before enabling
 `auto_capture.enabled`, `auto_recall.enabled` and `memory_injection.enabled`.
 Recall needs both the recall and injection switches. Legacy needs no Owner
-token. Owner modes require an absolute `QDRANT_MEMORY_RUNTIME_PYTHON`,
+token. Owner modes require Runtime `0.8.0` in the absolute `QDRANT_MEMORY_RUNTIME_PYTHON` interpreter,
 `QDRANT_MEMORY_DSH_OWNER_URL` with exact HTTPS `/mcp`, and a provisioned
 `QDRANT_MEMORY_DSH_OWNER_TOKEN`. For a private CA, configure
-`QDRANT_MEMORY_RUNTIME_CA_FILE` for Python and `NODE_EXTRA_CA_CERTS` at Host
-startup for the official Node MCP client. Never put tokens in profile YAML.
+`QDRANT_MEMORY_RUNTIME_CA_FILE` for both Runtime paths. Never put tokens in profile YAML.
 
 One trusted identity owns one DSH profile. Do not share an Owner-enabled Host
 among independently authorized users. Grants come from the Owner policy,
@@ -71,13 +72,13 @@ Protected Cloud and Desktop acceptance remain incomplete.
 
 ## Requirements
 
-- DeepSeek Harness `0.3.0-rc.3` exactly, enforced by the staged
-  `engines.dsh`. DSH refuses to install the Bundle on any other version and
+- DeepSeek Harness `0.3.0-rc.3` or `0.3.0-rc.4`, exactly, enforced by the
+  staged `engines.dsh`. DSH refuses to install this candidate on other versions and
   skips it at startup if the host changes ("is incompatible with dsh").
-  DSH 0.2.x and earlier 0.3.0 prereleases are not supported. DSH lets a user
+  Other DSH prereleases are not supported. DSH lets a user
   grant an exact-version exemption with `dsh plugin allow-version`; that is an
   explicit risk acceptance, not a supported configuration.
-- Node.js `^24.22.3 || >=26.13.1`, matching the official 0.3.0-rc.3 Host.
+- Node.js `^24.22.3 || >=26.13.1`, as required by the supported DSH hosts.
 - `pnpm` on `PATH` for `dsh plugin --profile <name> add`: the official DSH
   plugin manager forwards installation to pnpm.
 - Network access for the first launcher download and for backend preparation
