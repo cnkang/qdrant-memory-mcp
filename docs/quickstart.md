@@ -3,8 +3,8 @@
 Use an existing Ollama embedding model and embedded Qdrant with WorkBuddy or
 another stdio MCP client. No Docker, Qdrant server, cloud account or embedding
 API key is required. Python/uv and one-time configuration are still necessary.
-The examples target `qdrant-memory-mcp==0.4.0`, which pins
-Runtime 0.8.0. Ordinary MCP performs explicit memory operations; it does not
+The examples target `qdrant-memory-mcp==0.4.0`, which
+pins Runtime 0.8.0. Ordinary MCP performs explicit memory operations; it does not
 automatically extract conversation turns or prefetch memories. Installing a
 connector does not initialize its storage. 0.4.0 is available on
 [PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) and the
