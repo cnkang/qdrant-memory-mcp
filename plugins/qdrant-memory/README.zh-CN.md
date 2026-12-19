@@ -8,26 +8,27 @@
 都存在原生写回 API。Codex 原生批量写回尚无验证过的稳定插件接口，交接状态为
 HANDOFF_PENDING，不能将文件生成成功当作原生接管成功。
 
-## 安装已发布版 0.1.4
+## 从自有 Marketplace 安装 0.1.5
 
-自有 Marketplace **Kang's plugins**（`cnkang`）当前安装 **插件 0.1.4**，
-搭配 **MCP 0.3.7 / Runtime 0.7.3**。直接注册候选分支的本地仓库目录也会遵循
-这一锁定版本。安装后先用 `codex plugin list` 确认版本，再运行 0.1.4 的
-**setup** 技能或查看[固定版本指南](https://github.com/cnkang/qdrant-memory-mcp/blob/33ae09d4ad4c24b69720f86d59d5e4a2d0818f4c/plugins/qdrant-memory/README.zh-CN.md)。
-不要给 0.1.4 的启动器安装候选版依赖。
+自有 Marketplace **Kang's plugins**（`cnkang`）提供 **插件 0.1.5**，固定使用
+已发布到 PyPI 的 **MCP 0.4.0 / Runtime 0.8.0**，内嵌 canonical Skill 0.4.10 的
+Git 快照 `85f50ff8a880538031f27cab42c9976f571f9b2b`。
 
-## 试用尚未发布的 0.1.5
+```sh
+codex plugin marketplace add cnkang/qdrant-memory-mcp --ref main
+codex plugin add qdrant-memory@cnkang --json
+```
 
-**插件 0.1.5 尚未在 Marketplace 发布。** 它使用已经发布到 PyPI 的
-**MCP 0.4.0 / Runtime 0.8.0**，并内嵌 Skill 0.4.10 的固定 Git 快照
-`85f50ff8a880538031f27cab42c9976f571f9b2b`。测试时，从已复核的候选提交检出
-源码，按[候选安装命令](README.md#unpublished-candidate-plugin-015)生成临时本地
-目录；独立使用 Codex 配置及 Runtime/Profile。只有确认安装版本为 **0.1.5**
-后，才运行候选版 **setup** 或使用已安装候选包内的 `requirements.txt`。
+已登记 Marketplace 时，用 `codex plugin marketplace upgrade cnkang` 刷新，不必重复添加。
+确认安装结果里的 `version` 是 `0.1.5` 后，再运行 **setup** 或在 `installedPath`
+目录使用它自己的 `requirements.txt`。不要将 MCP 0.4.0 装进 0.1.4 的启动器环境。
+升级时保留现有 Profile，按原升级指导更新依赖后再重连，不要重新初始化旧数据。
 
-候选依赖从公开 PyPI 安装，无需从源码构建 Runtime。采用 Node 20+ 的 stdio
-启动器，示例使用 Python 3.11；Python 3.15 仍缺少兼容的 ONNX Runtime wheel。
-`release.json` 记录固定源码提交，`VERIFICATION.md` 位于插件 ZIP 根目录。
+示例环境使用 Node 20+、uv 和 Python 3.11；Python 3.15 尚缺本地 CPU 模型所需的
+ONNX Runtime wheel。[受保护 Cloud 验收](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50417857919)
+验证了源码安装和 ZIP 安装。锁定 ZIP 内的 README 是发布前快照，实际安装以本在线
+指南为准。该次验收不包含 Desktop GUI 或原生记忆接管。
+
 维护者于 2026-12-18 同意就 0.1.5 接受[标准 HTTPX 残留风险](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)一次。
 [验收记录](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/codex-plugin-verification.md#portable-015-httpx-release-decision)
 说明依赖路径、防护和未覆盖范围；没有修复底层依赖，也不改变安全扫描。

@@ -10,7 +10,7 @@
         "source": "git-subdir",
         "url": "https://github.com/cnkang/qdrant-memory-mcp.git",
         "path": "./plugins/qdrant-memory",
-        "sha": "33ae09d4ad4c24b69720f86d59d5e4a2d0818f4c"
+        "sha": "118543bdb760d88ca0cf687c85bac032f29f68a3"
       },
       "policy": {
         "installation": "AVAILABLE",
