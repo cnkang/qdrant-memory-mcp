@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BLOCKED_DSH_BUNDLE = "0.2.0-rc.6"
 # Source advances before publication. Only change after verifying a public
 # registry download and a clean Host installation of that exact version.
-PUBLIC_DSH_BUNDLE = "0.2.0-rc.7"
+PUBLIC_DSH_BUNDLE = "0.2.0-rc.8"
+HISTORICAL_DSH_BUNDLE = "0.2.0-rc.7"
 
 
 def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
@@ -33,9 +34,12 @@ def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
         assert f"qdrant-memory-mcp=={project['version']}" in text
         assert f"Runtime {runtime}" in text
         assert "0.2.0-rc.6" in text
-        assert "0.1.0-rc.15" in text
-        assert "0.1.0-rc.10" in text
-        assert "Runtime 0.6.2" in text
+        dsh_row = next(line for line in text.splitlines() if line.startswith("| [DSH Bundle]"))
+        workbuddy_row = next(line for line in text.splitlines() if line.startswith("| [WorkBuddy connector]"))
+        for value in (PUBLIC_DSH_BUNDLE, "0.3.0-rc.3", "0.3.0-rc.4", "0.1.0-rc.16", "Runtime 0.8.0"):
+            assert value in dsh_row, name
+        for value in ("workbuddy-v0.2.7", "0.1.0-rc.16", "Runtime 0.8.0", "Skill 0.4.10"):
+            assert value in workbuddy_row, name
         assert (
             "public directory" in text.lower()
             or "public plugin directory" in text.lower()
@@ -270,11 +274,17 @@ def test_dsh_documented_install_commands_keep_public_and_candidate_pins_separate
     assert f"Launcher `{launcher['version']}`" in package_guide
     assert f"Runtime `{launcher['runtime_version']}`" in package_guide
 
-    published_launcher = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
+    published_launcher = json.loads(
+        (ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8")
+    )
     for relative in ("docs/dsh-integration.md", "docs/dsh-integration.zh-CN.md"):
         contents = (ROOT / relative).read_text(encoding="utf-8")
         assert f"/releases/tag/dsh-bundle-v{PUBLIC_DSH_BUNDLE}" in contents, relative
         assert f"launcher `{published_launcher['version']}`" in contents, relative
+        assert f"Runtime `{published_launcher['runtime_version']}`" in contents, relative
+        overview = contents.split("**BLOCKED", 1)[0]
+        assert all(version in overview for version in ("0.3.0-rc.3", "0.3.0-rc.4")), relative
+        assert re.search(r"(?:still supports only DSH |仍只支持 DSH )`0\.3\.0-rc\.3`", overview), relative
         assert not _blocked_dsh_install(contents, candidate), relative
 
 
@@ -293,31 +303,32 @@ def test_managed_launcher_tracks_its_own_release_receipt():
     ).read_text(encoding="utf-8")
 
 
-def test_workbuddy_readme_separates_published_and_next_launcher():
-    """The published Connector 0.2.6 pin must not drift with the next build."""
+def test_workbuddy_readme_tracks_published_pins_and_preserves_historical_provenance():
+    """Check the current example against the release and keep historical pins distinct."""
     guide = (ROOT / "integrations/workbuddy/README.md").read_text(encoding="utf-8")
-    mcp = json.loads(
-        (ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8")
-    )
+    mcp = json.loads((ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
     published = json.loads(guide.split("```json\n", 1)[1].split("\n```", 1)[0])
-    assert published["mcpServers"]["qdrant-memory"]["args"][1] == (
-        "@cnkang/qdrant-memory-launcher@0.1.0-rc.10"
-    )
-    assert "It pins launcher 0.1.0-rc.10, Runtime 0.6.2, and Skill 0.4.4." in guide
-    name, version = mcp["mcpServers"]["qdrant-memory"]["args"][1].rsplit("@", 1)
+    name, version = published["mcpServers"]["qdrant-memory"]["args"][1].rsplit("@", 1)
+    assert (name, version) == ("@cnkang/qdrant-memory-launcher", "0.1.0-rc.16")
     receipt = json.loads((ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8"))
     skill = json.loads((ROOT / "integrations/workbuddy/skill-source.json").read_text(encoding="utf-8"))
     assert (receipt["name"], receipt["version"]) == (name, version)
-    assert (
-        f"selects launcher {version}, Runtime {receipt['runtime_version']} "
-        f"and an unreleased canonical Skill {skill['version']} Git snapshot"
-    ) in guide
-    assert f"at commit `{skill['commit']}`" in guide
+    assert "/releases/tag/workbuddy-v0.2.7" in guide
+    assert f"It pins launcher {version}, Runtime {receipt['runtime_version']}, and Skill 0.4.10." in guide
+    assert "The 0.2.6 ZIP records Runtime 0.6.2 through launcher\n0.1.0-rc.10" in guide
+    assert "pinned Skill 0.4.4 source" in guide
+    assert "at commit `85f50ff8a880538031f27cab42c9976f571f9b2b`" in guide
+    connector = json.loads((ROOT / "integrations/workbuddy/connector-meta.json").read_text(encoding="utf-8"))
+    if connector["version"] == "0.2.7":
+        assert published["mcpServers"]["qdrant-memory"]["args"] == mcp["mcpServers"]["qdrant-memory"]["args"]
+        assert (skill["version"], skill["commit"]) == (
+            "0.4.10", "85f50ff8a880538031f27cab42c9976f571f9b2b"
+        )
 
 
 def test_dsh_tarball_fallback_uses_the_npm_registry():
     """A missing mirror must not point users at a nonexistent GitHub asset."""
-    version = PUBLIC_DSH_BUNDLE
+    version = HISTORICAL_DSH_BUNDLE
     tarball = (
         "https://registry.npmjs.org/@cnkang/qdrant-memory-dsh-bundle/-/"
         f"qdrant-memory-dsh-bundle-{version}.tgz"
