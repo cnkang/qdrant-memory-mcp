@@ -32,20 +32,27 @@ def test_bounded_bytes_rejects_source_larger_than_the_payload_limit(tmp_path):
 def test_bundle_manifest_and_patch_contract():
     """Validate the DSH package manifest, files, and patch contract."""
     meta = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8"))
-    launcher = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
+    launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    assert launcher["name"] == "@cnkang/qdrant-memory-launcher"
+    assert launcher["version"] == "0.1.0-rc.16"
+    assert launcher["runtime_version"] == "0.8.0"
     assert meta["name"] == "@cnkang/qdrant-memory-dsh-bundle"
-    assert meta["version"] == "0.2.0-rc.7"
+    assert meta["version"] == "0.2.0-rc.8"
     assert meta["license"] == "MIT"
     assert meta.get("private") is not True
     assert meta["dsh"] == {"bundle": {"patch": "./cordis.patch.yml"}}
     assert set(meta["files"]) == packer().FILES - {'package.json'}
-    assert meta['dependencies']['@deepseek-ai/dsh-mcp-client'] == '0.3.0-rc.3'
+    assert '@deepseek-ai/dsh-mcp-client' not in meta['dependencies']
     assert meta['dependencies']['@deepseek-ai/dsh-llm'] == '0.3.0-rc.3'
     assert meta['dependencies']['@deepseek-ai/schemastery'] == '3.20.1'
     # The exact engine pin is the fail-closed boundary: DSH refuses to install
     # or load the Bundle on any other host version without an explicit grant.
     assert meta['engines']['dsh'] == '0.3.0-rc.3 || 0.3.0-rc.4'
-    assert meta['peerDependencies'] == {'@deepseek-ai/dsh-session-store': '0.3.0-rc.3'}
+    assert meta['peerDependencies'] == {
+        '@deepseek-ai/dsh-session-store': '0.3.0-rc.3',
+        '@deepseek-ai/dsh-mcp-client': '0.3.0-rc.3 || 0.3.0-rc.4',
+    }
+    assert meta['peerDependenciesMeta']['@deepseek-ai/dsh-mcp-client'] == {'optional': True}
     assert meta['engines']['node'] == '^24.22.3 || >=26.13.1'
     assert meta["repository"]["directory"] == "integrations/dsh/bundle"
     patch = (ROOT / "integrations/dsh/bundle/cordis.patch.yml").read_text(encoding="utf-8")

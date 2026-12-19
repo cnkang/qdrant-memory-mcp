@@ -250,6 +250,10 @@ def test_official_dsh_cli_installs_the_packed_bundle(tmp_path):
         assert sentinel.read_text() == 'synthetic existing profile data'
         return
     assert add.returncode == 0, add.stderr
+    # The official Plugin Manager resolves the Bundle into the profile lock.
+    # Its stdio adapter must come from the running Host, never from the Bundle.
+    profile_lock = (profile / 'pnpm-lock.yaml').read_text(encoding='utf-8')
+    assert '@modelcontextprotocol/client@' not in profile_lock
     manifest = json.loads((tmp_path / 'dsh-home/profiles/memory-test/package.json').read_text(encoding='utf-8'))
     assert '@cnkang/qdrant-memory-dsh-bundle' in manifest['dsh']['profile']['bundles']
     dump = subprocess.run([*node, '--profile', 'memory-test', '--dump-config'], env=env, capture_output=True, text=True, timeout=60)

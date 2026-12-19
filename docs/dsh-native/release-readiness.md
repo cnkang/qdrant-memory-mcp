@@ -1,5 +1,34 @@
 # Unified DSH bundle release acceptance
 
+## 0.2.0-rc.8 candidate (unpublished)
+
+Candidate source accepts exactly DSH `0.3.0-rc.3` and `0.3.0-rc.4`.
+The default Legacy route pins the public Launcher `0.1.0-rc.16`, which
+provisions Runtime `0.8.0`. Owner modes use the configured Owner and are not
+automatically repinned.
+The compatibility tests and independently attributed floating host advisories
+do not change the Bundle's own production dependency checks.
+
+Bundle rc.8 uses the official Host MCP adapter only for stdio. It no longer
+installs a separate copy of the adapter as a production dependency. The
+adapter is an optional peer resolved by DSH itself. Legacy mode still uses
+the pinned Launcher; Unified Owner runs the installed Runtime's
+`remote-mcp` stdio bridge. It uses the same configured HTTPS Owner, token
+and optional Runtime CA as Native, and does not follow HTTP redirects.
+The token remains in the child environment, not in the command line or YAML.
+No profile is rewritten or migrated. Runtime can list its bounded local tool
+catalog before the Owner responds; an unreachable Owner fails the actual tool
+call rather than blocking DSH startup.
+
+The official [rc.4 DSH adapter](https://registry.npmjs.org/@deepseek-ai%2fdsh-mcp-client/0.3.0-rc.4)
+still pins MCP Client 2.2.0, as does rc.3. Its
+[known redirect advisory](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-6prh-2h8m-c8cw)
+does not affect stdio. Other Host-configured HTTP MCP connections still rely
+on the Host; this Bundle does not update or exempt them. Protected Cloud
+and Desktop acceptance remain separate. Runtime must be 0.8.0 for this
+release, and Runtime's documented HTTPX mitigation and residual dependency
+finding still apply; Bundle rc.8 introduces no new HTTPX dependency.
+
 ## Published 0.2.0-rc.7 and remaining gates
 
 [0.2.0-rc.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)

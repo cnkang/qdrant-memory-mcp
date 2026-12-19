@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { delimiter, join, resolve } from 'node:path'
+import { delimiter, dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { PassThrough } from 'node:stream'
 import test from 'node:test'
@@ -19,8 +19,10 @@ import {
   apply,
   compileTurn,
   formatMemories,
+  ownerMcpStdio,
   parseCandidates,
   runRuntimeRequest,
+  runtimeTarget,
 } from '../index.js'
 
 // Direct tests use a real 0.3 Session even where the flush/query/Owner
@@ -260,6 +262,29 @@ test('runtime launcher round-trips remote calls and events through a stub proces
       else process.env[key] = value
     }
   }
+})
+
+test('Unified Owner stdio uses the isolated Runtime, exact HTTPS target, and child-only token', () => {
+  const token = 'synthetic-stdio-owner-credential-000001'
+  const caFile = resolve('synthetic-owner-ca.pem')
+  const env = {
+    QDRANT_MEMORY_RUNTIME_PYTHON: process.execPath,
+    QDRANT_MEMORY_DSH_OWNER_URL: 'https://Owner.Example:443/mcp',
+    QDRANT_MEMORY_DSH_OWNER_TOKEN: token,
+  }
+  const target = runtimeTarget({ ...env, QDRANT_MEMORY_RUNTIME_CA_FILE: caFile })
+  const stdio = ownerMcpStdio(target)
+  assert.equal(stdio.command, process.execPath)
+  assert.equal(stdio.cwd, dirname(process.execPath))
+  assert.deepEqual(stdio.args, [
+    '-I', '-S', '-X', 'utf8', '-c', RUNTIME_BOOTSTRAP,
+    'remote-mcp', '--url', 'https://owner.example/mcp',
+    '--token-env', 'QDRANT_MEMORY_DSH_OWNER_TOKEN', '--ca-file', caFile,
+  ])
+  assert.equal(stdio.env.QDRANT_MEMORY_DSH_OWNER_TOKEN, token)
+  assert.ok(!stdio.args.includes(token))
+  assert.equal(Object.hasOwn(stdio.env, 'PYTHONPATH'), false)
+  assert.equal(ownerMcpStdio(runtimeTarget(env)).args.includes('--ca-file'), false)
 })
 
 test('runtime launcher resolves a relative inherited CA file before changing directories', async () => {

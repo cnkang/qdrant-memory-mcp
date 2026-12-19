@@ -27,6 +27,13 @@ EXTRA_EQUALS = re.compile(r"\bextra\s*==\s*[\"']([^\"']+)[\"']")
 REQUIREMENT_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 
 
+LAUNCHER_NAME = "@cnkang/qdrant-memory-launcher"
+DSH_LAUNCHER_PIN = re.compile(
+    rf"""['"]{re.escape(LAUNCHER_NAME)}@((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*)?)['"]""",
+    re.ASCII,
+)
+
+
 def requirement_name(entry):
     """Return a PEP 503-normalized distribution name, or None when unparseable."""
     match = REQUIREMENT_NAME.match(entry)
@@ -111,8 +118,25 @@ def mirror_entry(base, pin):
     return entry
 
 
+def dsh_launcher_pin(root):
+    """Read only the immutable receipt selected by the DSH Bundle."""
+    bundle = (root / "integrations/dsh/bundle/index.js").read_text(encoding="utf-8")
+    pins = DSH_LAUNCHER_PIN.findall(bundle)
+    if len(pins) != 1:
+        raise ValueError("DSH Bundle must select one exact Launcher version")
+    version, = pins
+    directory = root / "launcher-releases"
+    path = directory / f"{version}.json"
+    if directory.is_symlink() or not path.is_file() or path.is_symlink():
+        raise ValueError("DSH Bundle Launcher receipt is missing or is not a regular file")
+    pin = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(pin, dict) or (pin.get("name"), pin.get("version")) != (LAUNCHER_NAME, version):
+        raise ValueError("DSH Bundle Launcher receipt identity differs from the source pin")
+    return pin
+
+
 def launcher(root):
-    """Verify the legacy default used by the existing DSH release workflow."""
+    """Verify the legacy default when no consumer is selected."""
     pin = json.loads((root / "launcher-source.json").read_text(encoding="utf-8"))
     return verify_launcher(root, pin)
 
@@ -151,10 +175,19 @@ def verify_launcher(root, pin, *, mcp=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-launcher", action="store_true")
-    parser.add_argument("--workbuddy-connector", action="store_true")
+    consumer = parser.add_mutually_exclusive_group()
+    consumer.add_argument("--workbuddy-connector", action="store_true")
+    consumer.add_argument("--dsh-bundle-launcher", action="store_true")
     args = parser.parse_args()
+    if args.dsh_bundle_launcher and not args.require_launcher:
+        parser.error("--dsh-bundle-launcher requires --require-launcher")
     exists = available(ROOT)
-    launcher_ok = workbuddy_launcher(ROOT) if args.workbuddy_connector else launcher(ROOT)
+    if args.dsh_bundle_launcher:
+        launcher_ok = verify_launcher(ROOT, dsh_launcher_pin(ROOT))
+    elif args.workbuddy_connector:
+        launcher_ok = workbuddy_launcher(ROOT)
+    else:
+        launcher_ok = launcher(ROOT)
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8") as stream:
             stream.write(f"exists={str(exists).lower()}\n")
