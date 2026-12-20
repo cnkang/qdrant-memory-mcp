@@ -58,10 +58,13 @@ def test_dsh_receipt_follows_bundle_without_repinning_workbuddy(dsh_receipt_fixt
     monkeypatch.setattr(check, "verify_launcher", lambda _, pin, **kw: pin)
     legacy = check.launcher(root)
     assert legacy["version"] == "0.1.0-rc.15"
-    assert check.workbuddy_launcher(root) == expected
+    assert check.dsh_launcher_pin(root) == expected
 
     mcp_path = root / "integrations/workbuddy/mcp.json"
     mcp = json.loads(mcp_path.read_text())
+    workbuddy = check.read_launcher_pin(ROOT, mcp)
+    receipt.with_name(f"{workbuddy['version']}.json").write_text(json.dumps(workbuddy))
+    assert check.workbuddy_launcher(root) == workbuddy
     mcp["mcpServers"]["qdrant-memory"]["args"][1] = f"{legacy['name']}@{legacy['version']}"
     mcp_path.write_text(json.dumps(mcp))
     receipt.with_name("0.1.0-rc.15.json").write_text(json.dumps(legacy))
@@ -390,7 +393,7 @@ def test_legacy_dsh_route_and_workbuddy_check_different_public_pins(monkeypatch)
     """A public WorkBuddy tarball must not certify a different DSH dependency."""
     check = module()
     old = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
-    workbuddy = json.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    workbuddy = json.loads((ROOT / "launcher-releases/0.1.0-rc.18.json").read_text(encoding="utf-8"))
     requested = []
 
     def published_entry(_, pin):

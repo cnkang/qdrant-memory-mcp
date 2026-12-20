@@ -41,6 +41,11 @@
 
 ## Unreleased
 
+- Prepare WorkBuddy Connector 0.2.8 with public Launcher 0.1.0-rc.18
+  (managed Runtime 0.8.1 and patched grpcio) and the canonical published Skill
+  0.4.11 snapshot. Keep the separate Python/uvx route on MCP 0.4.0 and
+  Runtime 0.8.0; published Connector archives and the PyPI/Registry package are unchanged.
+
 - Prepare the separate DSH Bundle `0.2.0-rc.8` candidate for exact DSH
   `0.3.0-rc.3` and `0.3.0-rc.4`, with Launcher `0.1.0-rc.16` provisioning
   Runtime `0.8.0` in Legacy mode. The published Bundle rc.7 and the
