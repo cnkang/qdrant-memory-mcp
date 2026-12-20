@@ -1,7 +1,10 @@
 # Optional CPU dependencies are isolated from native Hermes installations.
-hermes-plugin-qdrant-memory[local,mcp]==0.8.0
+hermes-plugin-qdrant-memory[local,mcp]==0.8.1
 # Official FastEmbed supports the pinned Pillow security version.
 fastembed==0.9.1
 Pillow==13.0.0
 # Keep the managed MCP SDK transport on a patched HTTPX2 release.
 httpx2==2.18.1
+
+# Release lock must exclude grpcio versions affected by CVE-2026-149818.
+grpcio==1.86.1

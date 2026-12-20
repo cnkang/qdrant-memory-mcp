@@ -1,6 +1,6 @@
 # Managed Qdrant Memory launcher
 
-The launcher installs a private Python environment, Runtime 0.8.0 and a
+The launcher installs a private Python environment, Runtime 0.8.1 and a
 verified multilingual CPU embedding model. WorkBuddy and DeepSeek Harness use
 separate embedded memory profiles. Existing Hermes installations keep their
 configuration and data.
@@ -8,12 +8,20 @@ configuration and data.
 This is a release candidate. Marketplace installation and desktop acceptance
 are tracked separately for each operating system.
 
+This candidate updates the private Python lock to `grpcio==1.86.1`
+for [CVE-2026-149818](https://github.com/grpc/grpc/security/advisories/GHSA-7cp4-9h55-9589).
+The existing WorkBuddy and DSH stdio routes do not serve Python gRPC.
+Standard HTTPX 0.28.1 remains installed alongside HTTPX2; this lock update
+does not resolve [the separate HTTPX advisory](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778).
+
 ## Install and prepare
 
-For a client that already supplies Node.js 20 or newer:
+For a client that already supplies Node.js 20 or newer, install the exact
+version below after it is available on npm. Before publication, install only
+a verified candidate tarball for local qualification.
 
 ```sh
-npm install --global @cnkang/qdrant-memory-launcher@0.1.0-rc.16
+npm install --global @cnkang/qdrant-memory-launcher@0.1.0-rc.18
 qdrant-memory-launcher prepare dsh
 qdrant-memory-launcher mcp dsh
 ```
@@ -90,7 +98,7 @@ installed from the hash-pinned upstream wheel. Preparation no longer downloads
 or executes a compatibility builder. `uv pip check` and CPU model acceptance
 remain required. Existing profiles and model caches are retained.
 
-Runtime 0.8.0 allows 15 minutes per model file and 30 minutes for all network
+Runtime 0.8.1 allows 15 minutes per model file and 30 minutes for all network
 downloads during explicit preparation. The launcher allows 40 minutes for
 profile/model setup, while bootstrap and
 dependency subprocesses keep their separate 10-minute bounds. Cold/public npm
