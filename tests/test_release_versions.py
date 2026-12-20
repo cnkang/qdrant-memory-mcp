@@ -264,7 +264,7 @@ def test_dsh_documented_install_commands_keep_public_and_candidate_pins_separate
         (ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8")
     )["version"]
     launcher = json.loads(
-        (ROOT / "launcher-releases/0.1.0-rc.17.json").read_text(encoding="utf-8")
+        (ROOT / "launcher-releases/0.1.0-rc.18.json").read_text(encoding="utf-8")
     )
     assert f"@cnkang/qdrant-memory-launcher@{launcher['version']}" in (
         ROOT / "integrations/dsh/bundle/index.js"

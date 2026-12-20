@@ -1,6 +1,29 @@
 # Unified DSH bundle release acceptance
 
-## 0.2.0-rc.9 candidate (unpublished)
+## 0.2.0-rc.10 candidate (unpublished)
+
+The default Legacy route selects the public
+[Launcher 0.1.0-rc.18](../../launcher-releases/0.1.0-rc.18.json) and Runtime
+`0.8.1`. The Launcher's exact lock contains `grpcio==1.86.1`, which fixes
+[GHSA-7cp4-9h55-9589](https://github.com/advisories/GHSA-7cp4-9h55-9589).
+Supported DSH versions remain `0.3.0-rc.3` and `0.3.0-rc.4`. The Bundle
+does not upgrade a separately configured Owner or migrate profile data.
+
+The Launcher's Runtime path still installs standard HTTPX `0.28.1`.
+Runtime guards affected behavior on its own HTTP paths; the dependency
+finding remains and the guards do not cover independently configured host
+HTTP clients. The rc.9 release exception does not transfer to this candidate.
+The packed Bundle and its selected Launcher environment require their own
+release checks. Continue recommending the published rc.8 pending release.
+
+## 0.2.0-rc.9 (npm candidate only)
+
+The archive is publicly downloadable under `candidate-rc9`; `latest` and
+`next` remained on rc.8. Its GitHub release was not published. Launcher rc.17
+has an affected `grpcio==1.84.0` lock; the advisory affects AsyncIO servers,
+not the client's ordinary use, but the affected dependency in the shipped
+lock was outside rc.9's approved HTTPX exception. Use the stable recommendation
+rather than this candidate.
 
 The only deployment pin change is the default Legacy route: it selects the
 public [Launcher 0.1.0-rc.17](../../launcher-releases/0.1.0-rc.17.json), which
@@ -10,7 +33,7 @@ endpoint, and no profile or memory data is migrated.
 
 The maintainer accepted the residual risk of
 [SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
-for this candidate's Launcher/Runtime path only. Standard HTTPX
+for the rc.9 candidate's Launcher/Runtime path only. Standard HTTPX
 `0.28.1` remains in the Launcher lock; Runtime guards its own affected HTTP
 paths, and those guards do not cover HTTP clients used by the host. This
 decision changes no scans or release gates. The Bundle still depends on
