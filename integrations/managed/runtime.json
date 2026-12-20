@@ -1,10 +1,10 @@
 {
-  "revision": "144f3b716aa953c6a7c5e3bf0d5a1e47960bba56",
-  "version": "0.8.0",
+  "revision": "7d015a3892fa865d9c0e22700c8576e9575681c3",
+  "version": "0.8.1",
   "status": "released-wheel",
-  "url": "https://files.pythonhosted.org/packages/b8/b4/4fe2bc62fb766ac634bbb73b14a73fcd2089cfbac6a03f35ecb23d40eb5b/hermes_plugin_qdrant_memory-0.8.0-py3-none-any.whl",
-  "sha256": "fa6c37c07a83f7dfd1f83f590976f8cbe311bbe9215ff99db65b2f5fca89a15b",
-  "size": 209189,
+  "url": "https://files.pythonhosted.org/packages/93/56/0873148c9081c4c8331f72c716d8c61bf0328571b383669b593a4032002b/hermes_plugin_qdrant_memory-0.8.1-py3-none-any.whl",
+  "sha256": "32aa47ae617e0371e593e25413584b8610cb84ff6db825aafed1f229f83be603",
+  "size": 207435,
   "fastembed_version": "0.9.1",
   "model_revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0"
 }
