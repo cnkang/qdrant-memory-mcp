@@ -1,8 +1,25 @@
 # Unified DSH bundle release acceptance
 
-## 0.2.0-rc.8 candidate (unpublished)
+## 0.2.0-rc.9 candidate (unpublished)
 
-Candidate source accepts exactly DSH `0.3.0-rc.3` and `0.3.0-rc.4`.
+The only deployment pin change is the default Legacy route: it selects the
+public [Launcher 0.1.0-rc.17](../../launcher-releases/0.1.0-rc.17.json), which
+provisions Runtime `0.8.1`. The supported DSH hosts remain `0.3.0-rc.3` and
+`0.3.0-rc.4`. Owner modes keep their separately configured Runtime and
+endpoint, and no profile or memory data is migrated.
+
+The maintainer accepted the residual risk of
+[SNYK-PYTHON-HTTPX-23352778](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+for this candidate's Launcher/Runtime path only. Standard HTTPX
+`0.28.1` remains in the Launcher lock; Runtime guards its own affected HTTP
+paths, and those guards do not cover HTTP clients used by the host. This
+decision changes no scans or release gates. The Bundle still depends on
+the host-supplied MCP adapter only for stdio; its own production dependencies
+must independently pass the packed archive audit.
+
+## Published 0.2.0-rc.8
+
+The published source accepts exactly DSH `0.3.0-rc.3` and `0.3.0-rc.4`.
 The default Legacy route pins the public Launcher `0.1.0-rc.16`, which
 provisions Runtime `0.8.0`. Owner modes use the configured Owner and are not
 automatically repinned.
@@ -32,8 +49,8 @@ finding still apply; Bundle rc.8 introduces no new HTTPX dependency.
 ## Published 0.2.0-rc.7 and remaining gates
 
 [0.2.0-rc.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
-is a public prerelease that restores the missing Native module for DSH
-`0.3.0-rc.3` only. npm `latest` and `next` select that Bundle version. DSH's
+is a public prerelease that restored the missing Native module for DSH
+`0.3.0-rc.3` only. Bundle rc.8 superseded it. DSH's
 own `next` tag is a separate package and is not a compatibility guarantee.
 The old archive `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` remains
 **BLOCKED** and npm-deprecated: it lacks `native/index.js`. Keep working
