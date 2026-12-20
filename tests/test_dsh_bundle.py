@@ -32,12 +32,12 @@ def test_bounded_bytes_rejects_source_larger_than_the_payload_limit(tmp_path):
 def test_bundle_manifest_and_patch_contract():
     """Validate the DSH package manifest, files, and patch contract."""
     meta = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8"))
-    launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.17.json").read_text(encoding="utf-8"))
+    launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.18.json").read_text(encoding="utf-8"))
     assert launcher["name"] == "@cnkang/qdrant-memory-launcher"
-    assert launcher["version"] == "0.1.0-rc.17"
+    assert launcher["version"] == "0.1.0-rc.18"
     assert launcher["runtime_version"] == "0.8.1"
     assert meta["name"] == "@cnkang/qdrant-memory-dsh-bundle"
-    assert meta["version"] == "0.2.0-rc.9"
+    assert meta["version"] == "0.2.0-rc.10"
     assert meta["license"] == "MIT"
     assert meta.get("private") is not True
     assert meta["dsh"] == {"bundle": {"patch": "./cordis.patch.yml"}}

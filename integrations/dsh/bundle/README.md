@@ -9,14 +9,15 @@ cannot fix missing files. Use an exact Bundle version tested with your DSH host.
 Keep working installations and their data in place. Do not downgrade, change
 providers or migrate a profile to work around this packaging issue.
 
-This document describes the `0.2.0-rc.9` candidate. The published
-`0.2.0-rc.8` archive supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`.
+This document describes the `0.2.0-rc.10` candidate. Keep using the
+published `0.2.0-rc.8` archive on DSH `0.3.0-rc.3` and `0.3.0-rc.4`
+until the candidate is released. The npm-only rc.9 candidate was not promoted.
 Back up the profile before upgrading DSH separately. Installing the Bundle
 does not upgrade DSH. The official DSH MCP adapter is resolved from the
 Host and used only for stdio. Unified Owner uses the Runtime's verified-TLS
 stdio-to-HTTPS bridge; an unavailable Owner fails the tool call rather than
 blocking startup. See the [release assessment](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-native/release-readiness.md).
-Legacy MCP remains the default and pins Launcher `0.1.0-rc.17`, which
+Legacy MCP remains the default and pins Launcher `0.1.0-rc.18`, which
 provisions the published Runtime `0.8.1`. Owner modes remain explicit opt-ins
 and use the separately configured Owner; this update does not upgrade it. It contains
 no memory engine, embeddings or Python code. The Python Runtime owns writes,
