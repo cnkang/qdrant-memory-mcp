@@ -9,15 +9,15 @@ cannot fix missing files. Use an exact Bundle version tested with your DSH host.
 Keep working installations and their data in place. Do not downgrade, change
 providers or migrate a profile to work around this packaging issue.
 
-This document describes the `0.2.0-rc.8` candidate. The published
-`0.2.0-rc.7` archive supports DSH `0.3.0-rc.3` only.
+This document describes the `0.2.0-rc.9` candidate. The published
+`0.2.0-rc.8` archive supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`.
 Back up the profile before upgrading DSH separately. Installing the Bundle
 does not upgrade DSH. The official DSH MCP adapter is resolved from the
 Host and used only for stdio. Unified Owner uses the Runtime's verified-TLS
 stdio-to-HTTPS bridge; an unavailable Owner fails the tool call rather than
 blocking startup. See the [release assessment](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-native/release-readiness.md).
-Legacy MCP remains the default and pins Launcher `0.1.0-rc.16`, which
-provisions the published Runtime `0.8.0`. Owner modes remain explicit opt-ins
+Legacy MCP remains the default and pins Launcher `0.1.0-rc.17`, which
+provisions the published Runtime `0.8.1`. Owner modes remain explicit opt-ins
 and use the separately configured Owner; this update does not upgrade it. It contains
 no memory engine, embeddings or Python code. The Python Runtime owns writes,
 scope, ledger and recovery. The private `native/` directory is canonical source
@@ -39,7 +39,8 @@ default configuration never captures conversation turns automatically.
 Select a mode in this Bundle's configuration before enabling
 `auto_capture.enabled`, `auto_recall.enabled` and `memory_injection.enabled`.
 Recall needs both the recall and injection switches. Legacy needs no Owner
-token. Owner modes require Runtime `0.8.0` in the absolute `QDRANT_MEMORY_RUNTIME_PYTHON` interpreter,
+token. Owner modes still require a compatible Runtime (`0.8.0` or `0.8.1` for
+this release) in the absolute `QDRANT_MEMORY_RUNTIME_PYTHON` interpreter,
 `QDRANT_MEMORY_DSH_OWNER_URL` with exact HTTPS `/mcp`, and a provisioned
 `QDRANT_MEMORY_DSH_OWNER_TOKEN`. For a private CA, configure
 `QDRANT_MEMORY_RUNTIME_CA_FILE` for both Runtime paths. Never put tokens in profile YAML.
