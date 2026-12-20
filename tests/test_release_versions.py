@@ -319,11 +319,15 @@ def test_workbuddy_readme_tracks_published_pins_and_preserves_historical_provena
     assert "pinned Skill 0.4.4 source" in guide
     assert "at commit `85f50ff8a880538031f27cab42c9976f571f9b2b`" in guide
     connector = json.loads((ROOT / "integrations/workbuddy/connector-meta.json").read_text(encoding="utf-8"))
-    if connector["version"] == "0.2.7":
-        assert published["mcpServers"]["qdrant-memory"]["args"] == mcp["mcpServers"]["qdrant-memory"]["args"]
-        assert (skill["version"], skill["commit"]) == (
-            "0.4.10", "85f50ff8a880538031f27cab42c9976f571f9b2b"
-        )
+    candidate = guide.split("### 0.2.8 source candidate", 1)[1].split("## Requirements", 1)[0]
+    name, version = mcp["mcpServers"]["qdrant-memory"]["args"][1].rsplit("@", 1)
+    receipt = json.loads((ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8"))
+    assert connector["version"] == "0.2.8"
+    for value in (version, receipt["runtime_version"], skill["version"], skill["commit"]):
+        assert f"`{value}`" in candidate
+    assert "Runtime `0.8.0`" in candidate
+    assert "MCP `0.4.0`" in candidate
+    assert "/releases/tag/skills-20261220.1" in candidate
 
 
 def test_dsh_tarball_fallback_uses_the_npm_registry():

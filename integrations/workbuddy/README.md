@@ -48,6 +48,16 @@ No system Python, uv/uvx, Ollama, or Qdrant Server installation is required.
 The launcher verifies bootstrap and Runtime wheel bytes and installs only
 hash-locked wheels. The local preset needs no API keys.
 
+### 0.2.8 source candidate
+
+This checkout prepares Connector 0.2.8. Its managed route pins the public
+Launcher `0.1.0-rc.18` by version and integrity, provisions Runtime `0.8.1`,
+and embeds Skill `0.4.11` from the published
+[`skills-20261220.1` snapshot](https://github.com/cnkang/skills/releases/tag/skills-20261220.1)
+at commit `cbbbb1cce80c100536bd6c085d37fc619bcdd211`. The independent
+Python/uvx alternative stays on public MCP `0.4.0` and Runtime `0.8.0`.
+Neither this preview nor its CI artifact is a public Connector release.
+
 ## Requirements
 
 - WorkBuddy 5.0.0 or newer. The managed Node runtime and npm registry fields
@@ -416,7 +426,7 @@ build environment (the Skill builder needs PyYAML):
 
 ```sh
 git clone --no-checkout https://github.com/cnkang/skills.git .workbuddy-skill
-git -C .workbuddy-skill checkout --detach 85f50ff8a880538031f27cab42c9976f571f9b2b
+git -C .workbuddy-skill checkout --detach cbbbb1cce80c100536bd6c085d37fc619bcdd211
 python3 -m venv .workbuddy-env
 .workbuddy-env/bin/python -m pip install 'PyYAML==6.0.3'
 .workbuddy-env/bin/python integrations/workbuddy/build.py --check
@@ -502,6 +512,17 @@ builds and tests with `contents: read`. A dependent minimal `contents: write`
 job validates the downloaded ZIP, checksum and provenance, then attaches assets
 to a Draft. It never executes upstream Skill code, publishes the Draft,
 touches PyPI/Registry, or moves tags.
+
+The managed Launcher rc.18 lock still includes standard HTTPX 0.28.1 through
+Runtime and transitive dependencies; it also includes HTTPX2. Runtime 0.8.1
+retains its [HTTPX mitigations](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/v0.8.1/docs/design/httpx-snyk-23352778-decision.md).
+Treat the [known advisory](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+as unresolved. Launcher rc.18 pins `grpcio==1.86.1`, which fixes
+[CVE-2026-149818](https://github.com/grpc/grpc/security/advisories/GHSA-7cp4-9h55-9589)
+in the installed dependency. This connector uses stdio and does not start a
+Python gRPC server. Record a separate WorkBuddy 0.2.8 security decision
+against its reviewed pins and exact ZIP before publication; no existing
+Runtime, Launcher, or MCP approval transfers.
 
 Reruns compare bytes and reuse matching assets. A conflict, or a published
 release missing attachments, fails without replacement. Investigate

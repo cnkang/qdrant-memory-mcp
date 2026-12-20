@@ -31,7 +31,7 @@ def test_connector_metadata_and_generated_pin():
     assert server == {
         "type": "stdio",
         "command": "npx",
-        "args": ["-y", "@cnkang/qdrant-memory-launcher@0.1.0-rc.16", "mcp", "workbuddy", "--auto-setup"],
+        "args": ["-y", "@cnkang/qdrant-memory-launcher@0.1.0-rc.18", "mcp", "workbuddy", "--auto-setup"],
         "runtime": {"type": "node", "version": "20"},
         "npmRegistries": ["https://registry.npmjs.org"],
         "timeout": 60000,
@@ -58,7 +58,7 @@ def test_uvx_alternative_config_pinned_to_project_version():
 def test_launcher_pin_fails_closed(field, value):
     """Reject launcher pins with invalid identity, version, or integrity."""
     module = builder()
-    launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.18.json").read_text(encoding="utf-8"))
     launcher[field] = value
     with pytest.raises(ValueError):
         module.validate_launcher(launcher)
@@ -67,7 +67,7 @@ def test_launcher_pin_fails_closed(field, value):
 def test_managed_mcp_must_match_launcher_source_pin():
     """Reject MCP metadata that does not use the reviewed launcher pin."""
     module = builder()
-    launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+    launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.18.json").read_text(encoding="utf-8"))
     floating = module.expected_mcp(launcher)
     floating["mcpServers"]["qdrant-memory"]["args"][1] = "@cnkang/qdrant-memory-launcher@latest"
     with pytest.raises(ValueError, match="managed npx"):
@@ -187,9 +187,11 @@ def test_package_manifest_provenance_and_output_guard(tmp_path, monkeypatch):
         assert provenance["skill_commit"] == module.inputs(ROOT)[2]["commit"]
         assert provenance["release_tag"] is None
         assert provenance["launcher"]["name"] == "@cnkang/qdrant-memory-launcher"
-        launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8"))
+        launcher = json.loads((ROOT / "launcher-releases/0.1.0-rc.18.json").read_text(encoding="utf-8"))
         assert provenance["launcher"]["version"] == launcher["version"]
-        assert provenance["runtime_version"] == launcher["runtime_version"] == "0.8.0"
+        assert provenance["runtime_version"] == launcher["runtime_version"] == "0.8.1"
+        assert provenance["mcp_version"] == "0.4.0"
+        assert module.inputs(ROOT)[4]["version"] == "0.8.0"
         assert provenance["launcher"]["runtime_version"] == launcher["runtime_version"]
         assert len(json.loads(archive.read("qdrant-memory-workbuddy/mcp.json"))["mcpServers"]) == 1
     with pytest.raises(ValueError, match="dist/workbuddy"):
@@ -238,7 +240,7 @@ def test_connector_bytes_ignore_checkout_line_ending_translation(tmp_path, monke
     module = builder()
     monkeypatch.setattr(module, "skill_files", lambda *a: {"skills/qdrant-memory/SKILL.md": (b"generated\n", 0o644), "skills/qdrant-memory/LICENSE": (b"MIT\n", 0o644)})
     roots = [tmp_path / "lf", tmp_path / "crlf"]
-    names = ["pyproject.toml", "runtime-source.json", "integrations/workbuddy/connector-meta.json", "integrations/workbuddy/mcp.json", "integrations/workbuddy/mcp.uvx.json", "launcher-releases/0.1.0-rc.16.json", "integrations/workbuddy/skill-source.json", "integrations/workbuddy/icon.svg"]
+    names = ["pyproject.toml", "runtime-source.json", "integrations/workbuddy/connector-meta.json", "integrations/workbuddy/mcp.json", "integrations/workbuddy/mcp.uvx.json", "launcher-releases/0.1.0-rc.18.json", "integrations/workbuddy/skill-source.json", "integrations/workbuddy/icon.svg"]
     for index, root in enumerate(roots):
         for name in names:
             destination = root / name

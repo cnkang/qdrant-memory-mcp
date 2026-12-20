@@ -5,7 +5,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@cnkang/qdrant-memory-launcher@0.1.0-rc.16",
+        "@cnkang/qdrant-memory-launcher@0.1.0-rc.18",
         "mcp",
         "workbuddy",
         "--auto-setup"
