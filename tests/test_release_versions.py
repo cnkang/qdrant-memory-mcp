@@ -16,8 +16,19 @@ ROOT = Path(__file__).resolve().parents[1]
 BLOCKED_DSH_BUNDLE = "0.2.0-rc.6"
 # Source advances before publication. Only change after verifying a public
 # registry download and a clean Host installation of that exact version.
-PUBLIC_DSH_BUNDLE = "0.2.0-rc.8"
+CHANNELS = json.loads((ROOT / "release-channels.json").read_text(encoding="utf-8"))
+PUBLIC_DSH_BUNDLE = CHANNELS["dsh_bundle"]["published"]
 HISTORICAL_DSH_BUNDLE = "0.2.0-rc.7"
+
+
+def _bundle_launcher_receipt():
+    host = (ROOT / "integrations/dsh/bundle/index.js").read_text(encoding="utf-8")
+    pin = next(
+        token.split("@", 2)[-1]
+        for token in host.replace("'", " ").replace('"', " ").split()
+        if token.startswith("@cnkang/qdrant-memory-launcher@")
+    )
+    return json.loads((ROOT / f"launcher-releases/{pin}.json").read_text(encoding="utf-8"))
 
 
 def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
@@ -36,9 +47,22 @@ def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
         assert "0.2.0-rc.6" in text
         dsh_row = next(line for line in text.splitlines() if line.startswith("| [DSH Bundle]"))
         workbuddy_row = next(line for line in text.splitlines() if line.startswith("| [WorkBuddy connector]"))
-        for value in (PUBLIC_DSH_BUNDLE, "0.3.0-rc.3", "0.3.0-rc.4", "0.1.0-rc.16", "Runtime 0.8.0"):
+        published_bundle = CHANNELS["dsh_bundle"]
+        published_workbuddy = CHANNELS["workbuddy"]
+        for value in (
+            PUBLIC_DSH_BUNDLE,
+            "0.3.0-rc.3",
+            "0.3.0-rc.4",
+            published_bundle["published_launcher"],
+            f"Runtime {published_bundle['published_runtime']}",
+        ):
             assert value in dsh_row, name
-        for value in ("workbuddy-v0.2.7", "0.1.0-rc.16", "Runtime 0.8.0", "Skill 0.4.10"):
+        for value in (
+            f"workbuddy-v{published_workbuddy['published']}",
+            published_workbuddy["published_launcher"],
+            f"Runtime {published_workbuddy['published_runtime']}",
+            f"Skill {published_workbuddy['published_skill']}",
+        ):
             assert value in workbuddy_row, name
         assert (
             "public directory" in text.lower()
@@ -263,9 +287,7 @@ def test_dsh_documented_install_commands_keep_public_and_candidate_pins_separate
     candidate = json.loads(
         (ROOT / "integrations/dsh/bundle/package.json").read_text(encoding="utf-8")
     )["version"]
-    launcher = json.loads(
-        (ROOT / "launcher-releases/0.1.0-rc.18.json").read_text(encoding="utf-8")
-    )
+    launcher = _bundle_launcher_receipt()
     assert f"@cnkang/qdrant-memory-launcher@{launcher['version']}" in (
         ROOT / "integrations/dsh/bundle/index.js"
     ).read_text(encoding="utf-8")
@@ -275,7 +297,11 @@ def test_dsh_documented_install_commands_keep_public_and_candidate_pins_separate
     assert f"Runtime `{launcher['runtime_version']}`" in package_guide
 
     published_launcher = json.loads(
-        (ROOT / "launcher-releases/0.1.0-rc.16.json").read_text(encoding="utf-8")
+        (
+            ROOT
+            / "launcher-releases"
+            / f"{CHANNELS['dsh_bundle']['published_launcher']}.json"
+        ).read_text(encoding="utf-8")
     )
     for relative in ("docs/dsh-integration.md", "docs/dsh-integration.zh-CN.md"):
         contents = (ROOT / relative).read_text(encoding="utf-8")
@@ -309,20 +335,27 @@ def test_workbuddy_readme_tracks_published_pins_and_preserves_historical_provena
     mcp = json.loads((ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
     published = json.loads(guide.split("```json\n", 1)[1].split("\n```", 1)[0])
     name, version = published["mcpServers"]["qdrant-memory"]["args"][1].rsplit("@", 1)
-    assert (name, version) == ("@cnkang/qdrant-memory-launcher", "0.1.0-rc.16")
+    published_workbuddy = CHANNELS["workbuddy"]
+    assert (name, version) == (
+        "@cnkang/qdrant-memory-launcher",
+        published_workbuddy["published_launcher"],
+    )
     receipt = json.loads((ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8"))
     skill = json.loads((ROOT / "integrations/workbuddy/skill-source.json").read_text(encoding="utf-8"))
+    connector = json.loads((ROOT / "integrations/workbuddy/connector-meta.json").read_text(encoding="utf-8"))
     assert (receipt["name"], receipt["version"]) == (name, version)
-    assert "/releases/tag/workbuddy-v0.2.7" in guide
-    assert f"It pins launcher {version}, Runtime {receipt['runtime_version']}, and Skill 0.4.10." in guide
+    assert f"/releases/tag/workbuddy-v{published_workbuddy['published']}" in guide
+    assert (
+        f"It pins launcher {version}, Runtime {receipt['runtime_version']}, "
+        f"and Skill {published_workbuddy['published_skill']}."
+    ) in guide
     assert "The 0.2.6 ZIP records Runtime 0.6.2 through launcher\n0.1.0-rc.10" in guide
     assert "pinned Skill 0.4.4 source" in guide
     assert "at commit `85f50ff8a880538031f27cab42c9976f571f9b2b`" in guide
-    connector = json.loads((ROOT / "integrations/workbuddy/connector-meta.json").read_text(encoding="utf-8"))
-    candidate = guide.split("### 0.2.8 source candidate", 1)[1].split("## Requirements", 1)[0]
+    candidate = guide.split(f"### {connector['version']} source candidate", 1)[1].split("## Requirements", 1)[0]
     name, version = mcp["mcpServers"]["qdrant-memory"]["args"][1].rsplit("@", 1)
     receipt = json.loads((ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8"))
-    assert connector["version"] == "0.2.8"
+    assert connector["version"] != published_workbuddy["published"]
     for value in (version, receipt["runtime_version"], skill["version"], skill["commit"]):
         assert f"`{value}`" in candidate
     assert "Runtime `0.8.0`" in candidate

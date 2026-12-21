@@ -1,0 +1,13 @@
+{
+  "dsh_bundle": {
+    "published": "0.2.0-rc.8",
+    "published_launcher": "0.1.0-rc.16",
+    "published_runtime": "0.8.0"
+  },
+  "workbuddy": {
+    "published": "0.2.7",
+    "published_launcher": "0.1.0-rc.16",
+    "published_runtime": "0.8.0",
+    "published_skill": "0.4.10"
+  }
+}

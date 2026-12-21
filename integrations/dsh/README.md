@@ -3,8 +3,8 @@
 See the [English guide](../../docs/dsh-integration.md) or
 [中文指南](../../docs/dsh-integration.zh-CN.md).
 
-- `bundle/`: [published prerelease 0.2.0-rc.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
-  targets DSH `0.3.0-rc.3` only. **BLOCKED:** the deprecated npm
+- `bundle/`: [published prerelease 0.2.0-rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8)
+  targets DSH `0.3.0-rc.3` and `0.3.0-rc.4`. **BLOCKED:** the deprecated npm
   `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js` and
   cannot load. The Bundle connects to the managed launcher by default and can
   explicitly select one HTTPS Owner for tools and opt-in Native lifecycle.
