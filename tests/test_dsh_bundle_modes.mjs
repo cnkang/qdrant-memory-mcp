@@ -4,7 +4,7 @@
 // the real plugin selection through a recording Host context.
 
 import assert from 'node:assert/strict'
-import { copyFile, mkdir, rm } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rm } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import test, { after, before } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -89,12 +89,15 @@ withOwnerTargetEnv(() => {
   test('legacy mode registers the published launcher through npx', async () => {
     const { ctx, plugins } = recordingContext()
     await bundle.apply(ctx, bundle.Config({}))
+    const host = await readFile(`${bundleDir}index.js`, 'utf8')
+    const pin = host.match(/@cnkang\/qdrant-memory-launcher@[^']+/u)
+    assert.ok(pin, 'bundle/index.js must pin one launcher version')
     assert.equal(plugins.length, 1)
     assert.equal(plugins[0].settings.transport, 'stdio')
     assert.equal(plugins[0].settings.serverName, 'qdrant-memory')
     assert.deepEqual(
       plugins[0].settings.args,
-      ['-y', '@cnkang/qdrant-memory-launcher@0.1.0-rc.18', 'mcp', 'dsh'],
+      ['-y', pin[0], 'mcp', 'dsh'],
     )
   })
 

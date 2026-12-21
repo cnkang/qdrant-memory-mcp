@@ -12,8 +12,8 @@ wheel/sdist build, metadata checks, Ruff and workflow lint also passed.
 
 ## DSH support policy (2026-12-16)
 Neither the npm `latest` nor `next` tag defines support. The
-[published Bundle 0.2.0-rc.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.7)
-supports **DSH `0.3.0-rc.3` only**. Its published status does
+[published Bundle 0.2.0-rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8)
+supports **DSH `0.3.0-rc.3` and `0.3.0-rc.4`**. Its published status does
 not clear the [known dependency risks](dsh-native/release-readiness.md).
 A newer DSH version is added only after it
 passes the real host contract tests below; a version string or allowlist is
@@ -59,8 +59,9 @@ Fail-closed behavior on other hosts:
 
 The candidate Bundle source enables exactly DSH `0.3.0-rc.3` or
 `0.3.0-rc.4`, without enabling untested later prereleases. The published npm
-Bundle `0.2.0-rc.7` continues to require exactly rc.3; this is not a release
-or a recommendation to override its engine requirement. The fixed packed-Host
+Bundle `0.2.0-rc.8` supports those same two host versions. The earlier
+published `0.2.0-rc.7` archive continues to require exactly rc.3; this is not
+a recommendation to override its engine requirement. The fixed packed-Host
 tests run on both versions from committed, CI-only npm locks. The rc.4 lock
 uses the same official CLI tarball with fixture-only overrides, including MCP
 Server 2.3.0 and tar 8.1.8. The separate floating probe does not use this lock

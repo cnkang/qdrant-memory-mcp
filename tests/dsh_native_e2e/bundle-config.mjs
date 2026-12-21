@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // Invoked against the module installed by the official Plugin Manager from tgz.
@@ -28,7 +29,9 @@ await Bundle.apply(ctx, config)
 assert.equal(calls.length, 1)
 assert.equal(calls[0].settings.transport, 'stdio')
 assert.equal(calls[0].settings.serverName, 'qdrant-memory')
-assert.deepEqual(calls[0].settings.args, ['-y', '@cnkang/qdrant-memory-launcher@0.1.0-rc.18', 'mcp', 'dsh'])
+const launcherPin = readFileSync(process.argv[2], 'utf8').match(/@cnkang\/qdrant-memory-launcher@[^']+/u)
+assert.ok(launcherPin, 'packed bundle must pin one launcher version')
+assert.deepEqual(calls[0].settings.args, ['-y', launcherPin[0], 'mcp', 'dsh'])
 await assert.rejects(Bundle.apply(ctx, { ...config, auto_capture: { ...config.auto_capture, enabled: true } }))
 assert.equal(calls.length, 1, 'legacy mode must reject automation before another transport starts')
 process.env.QDRANT_MEMORY_RUNTIME_PYTHON = process.execPath

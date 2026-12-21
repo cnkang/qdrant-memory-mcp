@@ -393,7 +393,9 @@ def test_legacy_dsh_route_and_workbuddy_check_different_public_pins(monkeypatch)
     """A public WorkBuddy tarball must not certify a different DSH dependency."""
     check = module()
     old = json.loads((ROOT / "launcher-source.json").read_text(encoding="utf-8"))
-    workbuddy = json.loads((ROOT / "launcher-releases/0.1.0-rc.18.json").read_text(encoding="utf-8"))
+    mcp = json.loads((ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
+    version = mcp["mcpServers"]["qdrant-memory"]["args"][1].rsplit("@", 1)[1]
+    workbuddy = json.loads((ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8"))
     requested = []
 
     def published_entry(_, pin):
