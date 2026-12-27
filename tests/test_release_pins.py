@@ -222,6 +222,7 @@ def test_published_workbuddy_can_replace_draft_documentation(tmp_path):
     # Remove remaining draft labels from the synthetic published release.
     module = checker()
     for name in module.INSTALL_DOCS + (
+        "docs/desktop-only-compatibility-and-upgrade.md",
         "docs/cross-harness-architecture.md",
         "integrations/managed/README.md",
         "docs/publishing.md",

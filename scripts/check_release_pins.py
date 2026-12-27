@@ -196,11 +196,17 @@ def check_documentation(root: Path | str = ROOT) -> None:
     )
     for version in dict.fromkeys((launcher["published"], managed)):
         _require(
-            "integrations/managed/README.md",
-            _code(_read(root, "integrations/managed/README.md")),
+            "docs/desktop-only-compatibility-and-upgrade.md",
+            _code(_read(root, "docs/desktop-only-compatibility-and-upgrade.md")),
             f"@cnkang/qdrant-memory-launcher@{version}",
             meta,
         )
+    _require(
+        "integrations/managed/README.md",
+        _code(_read(root, "integrations/managed/README.md")),
+        f"@cnkang/qdrant-memory-launcher@{managed}",
+        "integrations/managed/package.json",
+    )
 
     marketplace = _json(root, ".agents/plugins/marketplace.json")["plugins"]
     entry = next(
@@ -359,9 +365,9 @@ def check_documentation(root: Path | str = ROOT) -> None:
 
     current_docs = INSTALL_DOCS + (
         "docs/architecture.md",
+        "docs/desktop-only-compatibility-and-upgrade.md",
         "docs/cross-harness-architecture.md",
         "integrations/dsh/README.md",
-        "integrations/managed/README.md",
         "docs/publishing.md",
         "docs/publishing.zh-CN.md",
     )

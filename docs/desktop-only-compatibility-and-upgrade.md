@@ -10,6 +10,59 @@
 | Skill | 0.4.10 in Codex and WorkBuddy 0.2.7; latest 0.4.11 | Latest standalone snapshot `skills-20261220.1` |
 | Managed Launcher | 0.1.0-rc.18 | Public npm prerelease with Runtime 0.8.1. The Codex plugin uses its own Node launcher |
 
+## Managed Launcher versions and installation
+
+The [published Launcher README](../integrations/managed/README.md) in this
+checkout is part of the immutable Launcher `0.1.0-rc.16` package and describes
+that release. Its candidate wording reflects the time that package was prepared.
+Use the versions below for a new installation.
+
+As of 2026-12-27, the latest published Launcher is
+[`0.1.0-rc.18`](https://www.npmjs.com/package/@cnkang/qdrant-memory-launcher/v/0.1.0-rc.18)
+on npm `latest` and `next`. It installs Runtime 0.8.1 and locks
+`grpcio==1.86.1`. DSH Bundle `0.2.0-rc.10` and the unpublished WorkBuddy 0.2.8
+draft select it. Launcher `0.1.0-rc.17` also installs Runtime 0.8.1 but locks
+`grpcio==1.84.0`.
+
+| Launcher | Runtime | Used by |
+| --- | --- | --- |
+| `0.1.0-rc.18` | `0.8.1` | Published DSH Bundle `0.2.0-rc.10`; WorkBuddy 0.2.8 draft |
+| `0.1.0-rc.17` | `0.8.1` | npm-only DSH Bundle `0.2.0-rc.9` |
+| `0.1.0-rc.16` | `0.8.0` | Published WorkBuddy 0.2.7; previous DSH Bundle `0.2.0-rc.8` |
+| `0.1.0-rc.15` | `0.7.3` | Earlier public Launcher retained in `launcher-source.json` for existing checks |
+
+These published versions are prereleases. Marketplace installation and desktop
+acceptance are tracked separately for each operating system.
+
+### Install and prepare
+
+For a new installation with a client that already supplies Node.js 20 or newer:
+
+```sh
+npm install --global @cnkang/qdrant-memory-launcher@0.1.0-rc.18
+qdrant-memory-launcher prepare dsh
+qdrant-memory-launcher mcp dsh
+```
+
+The Launcher source in this checkout remains `0.1.0-rc.16` with Runtime 0.8.0.
+Use that matching Launcher for published WorkBuddy 0.2.7 or an existing
+installation that retains Runtime 0.8.0:
+
+```sh
+npm install --global @cnkang/qdrant-memory-launcher@0.1.0-rc.16
+qdrant-memory-launcher prepare dsh
+qdrant-memory-launcher mcp dsh
+```
+
+Preparation, first connection, storage and upgrade procedures are described in
+the [Launcher README](../integrations/managed/README.md). Runtime 0.8.0 and 0.8.1
+both allow 15 minutes per model file and 30 minutes for all network downloads
+during explicit preparation.
+
+The `runtime.json`, `requirements.lock` and `bootstrap.mjs` files in this
+checkout describe Launcher `0.1.0-rc.16`. Published Launcher `0.1.0-rc.18`
+retains FastEmbed 0.9.1 and Pillow 13.0.0 and updates grpcio to 1.86.1.
+
 ## Historical version map (2026-11-06)
 
 Inventory recorded 2026-11-06 after Skills PRs #56 and #57 and MCP PR #79 were rebase-merged.
