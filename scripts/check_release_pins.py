@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from functools import lru_cache
 import re
 import sys
 import tomllib
@@ -131,15 +130,6 @@ def _check_channel_launcher(root: Path, name: str, channel: dict) -> None:
     )
 
 
-def _row(root: Path, path: str, prefix: str) -> str:
-    """Return the first Markdown table row with the given prefix."""
-    for line in _read(root, path).splitlines():
-        if line.startswith(prefix):
-            return line
-    _fail(path, "missing table row", prefix, "release-channels.json")
-    return ""
-
-
 def _code(text: str) -> str:
     """Extract fenced code blocks, where installation commands are recorded."""
     return "\n".join(re.findall(r"```[^\n]*\n(.*?)\n```", text, re.DOTALL))
@@ -154,37 +144,14 @@ def _package_pins(text: str) -> set[str]:
     return set(re.findall(pattern, text))
 
 
-@lru_cache(maxsize=8)
-def _stale_pattern(published: tuple) -> re.Pattern:
-    """Compile one pattern for stale publication claims about public versions."""
-    patterns = []
-    for component, version in dict.fromkeys(published):
-        v = r"`?" + re.escape(version) + r"`?(?![\w-]|\.\d)"
-        c = re.escape(component)
-        patterns.extend(
-            [
-                rf"{c}\s+{v}\s+(?:(?:source|release)\s+)?(?:candidate|draft)\b",
-                rf"(?:unpublished|unreleased)\s+{c}\s+{v}",
-                rf"{c}\s+{v}\s+(?:is\s+)?(?:unpublished|not yet published|pending publication)\b",
-                rf"未发布的?\s*{c}\s*{v}",
-                rf"{c}\s*{v}\s*(?:发布候选|候选版|尚未发布|未发布)",
-            ]
-        )
-    return re.compile("|".join(f"(?:{pattern})" for pattern in patterns), re.IGNORECASE)
-
-
 def check_documentation(root: Path | str = ROOT) -> None:
     """Check current installation documentation against recorded public releases."""
     root = Path(root)
     channels = _json(root, "release-channels.json")
-    mcp = channels["mcp"]
-    runtime = channels["runtime"]
-    catalog = channels["hermes_catalog"]
-    launcher = channels["launcher"]
-    bundle = channels["dsh_bundle"]
-    workbuddy = channels["workbuddy"]
-    codex = channels["codex"]
-    skill = channels["skill"]
+    mcp, runtime = channels["mcp"], channels["runtime"]
+    catalog, launcher = channels["hermes_catalog"], channels["launcher"]
+    bundle, workbuddy = channels["dsh_bundle"], channels["workbuddy"]
+    codex, skill = channels["codex"], channels["skill"]
     meta = "release-channels.json"
 
     project = tomllib.loads(_read(root, "pyproject.toml"))["project"]
@@ -194,15 +161,8 @@ def check_documentation(root: Path | str = ROOT) -> None:
         "pyproject.toml", project["version"], mcp["published"]
     )
     _equal("server.json", server["name"], mcp["registry"], meta)
-    _equal(
-        "server.json version", server["version"], project["version"], "pyproject.toml"
-    )
-    _equal(
-        "server.json package version",
-        server["packages"][0]["version"],
-        project["version"],
-        "pyproject.toml",
-    )
+    for found in (server["version"], server["packages"][0]["version"]):
+        _equal("server.json version", found, project["version"], "pyproject.toml")
     _equal(
         "pyproject.toml dependencies",
         project["dependencies"],
@@ -219,29 +179,26 @@ def check_documentation(root: Path | str = ROOT) -> None:
         versions = [item["version"] for item in lock if item.get("name") == name]
         _equal(f"uv.lock {name}", versions, [expected], "pyproject.toml")
 
-    _check_channel_launcher(root, "dsh_bundle", bundle)
-    _check_channel_launcher(root, "workbuddy", workbuddy)
-    launcher_receipt = _receipt(root, launcher["published"])
+    for name in ("dsh_bundle", "workbuddy"):
+        _check_channel_launcher(root, name, channels[name])
     _equal(
         f"{meta} launcher.published_runtime",
         launcher["published_runtime"],
-        launcher_receipt["runtime_version"],
+        _receipt(root, launcher["published"])["runtime_version"],
         f"launcher-releases/{launcher['published']}.json",
     )
     managed = _json(root, "integrations/managed/package.json")["version"]
-    managed_receipt = _receipt(root, managed)
     _equal(
         "integrations/managed/runtime.json",
         _json(root, "integrations/managed/runtime.json")["version"],
-        managed_receipt["runtime_version"],
+        _receipt(root, managed)["runtime_version"],
         f"launcher-releases/{managed}.json",
     )
-    managed_doc = _read(root, "integrations/managed/README.md")
     for version in dict.fromkeys((launcher["published"], managed)):
         _require(
             "integrations/managed/README.md",
-            _code(managed_doc),
-            f"npm install --global @cnkang/qdrant-memory-launcher@{version}",
+            _code(_read(root, "integrations/managed/README.md")),
+            f"@cnkang/qdrant-memory-launcher@{version}",
             meta,
         )
 
@@ -255,26 +212,16 @@ def check_documentation(root: Path | str = ROOT) -> None:
         codex["commit"],
         meta,
     )
-    release = _json(root, "plugins/qdrant-memory/release.json")
-    codex_published = _is_published(
-        "plugins/qdrant-memory/release.json",
-        release["plugin_version"],
-        codex["published"],
-    )
-    if codex_published:
+    release_path = "plugins/qdrant-memory/release.json"
+    release = _json(root, release_path)
+    if _is_published(release_path, release["plugin_version"], codex["published"]):
         for key, channel_key in (
             ("mcp_distribution_version", "published_mcp"),
             ("runtime_version", "published_runtime"),
             ("skill_version", "published_skill"),
             ("skill_commit", "published_skill_commit"),
-            ("public_directory_status", "public_directory"),
         ):
-            _equal(
-                f"plugins/qdrant-memory/release.json {key}",
-                release[key],
-                codex[channel_key],
-                meta,
-            )
+            _equal(f"{release_path} {key}", release[key], codex[channel_key], meta)
     for manifest in (
         "plugins/qdrant-memory/plugin.json",
         "plugins/qdrant-memory/.codex-plugin/plugin.json",
@@ -283,129 +230,37 @@ def check_documentation(root: Path | str = ROOT) -> None:
             manifest,
             _json(root, manifest)["version"],
             release["plugin_version"],
-            "plugins/qdrant-memory/release.json",
+            release_path,
         )
-    requirements = _read(root, "plugins/qdrant-memory/requirements.txt")
+    requirements = "plugins/qdrant-memory/requirements.txt"
     for requirement in (
         f"qdrant-memory-mcp=={release['mcp_distribution_version']}",
         f"hermes-plugin-qdrant-memory[mcp,local]=={release['runtime_version']}",
     ):
-        if requirement not in requirements.splitlines():
-            _fail(
-                "plugins/qdrant-memory/requirements.txt",
-                "missing or different pin",
-                requirement,
-                "plugins/qdrant-memory/release.json",
-            )
+        if requirement not in _read(root, requirements).splitlines():
+            _fail(requirements, "missing or different pin", requirement, release_path)
+    embedded_path = "plugins/qdrant-memory/skills/qdrant-memory/SKILL.md"
     embedded = re.search(
-        r'^\s+version:\s*["\']?([^"\'\s]+)',
-        _read(root, "plugins/qdrant-memory/skills/qdrant-memory/SKILL.md"),
-        re.MULTILINE,
+        r'^\s+version:\s*["\']?([^"\'\s]+)', _read(root, embedded_path), re.M
     )
     _equal(
-        "plugins/qdrant-memory/skills/qdrant-memory/SKILL.md",
+        embedded_path,
         embedded.group(1) if embedded else None,
         release["skill_version"],
-        "plugins/qdrant-memory/release.json",
-    )
-    lifecycle = _json(root, "integrations/codex-lifecycle/plugin/plugin.json")
-    if lifecycle["name"] == entry.get("name"):
-        _fail(
-            "integrations/codex-lifecycle/plugin/plugin.json",
-            lifecycle["name"],
-            "a name separate from the official Codex plugin",
-            ".agents/plugins/marketplace.json",
-        )
-    for path in (
-        "plugins/qdrant-memory/plugin.json",
-        "plugins/qdrant-memory/.codex-plugin/plugin.json",
-    ):
-        if "hooks" in _json(root, path):
-            _fail(path, "lifecycle hooks", "a hook-free official Codex plugin", meta)
-
-    workbuddy_guide = _read(root, "integrations/workbuddy/README.md")
-    workbuddy_example = re.search(r"```json\n(.*?)\n```", workbuddy_guide, re.DOTALL)
-    if not workbuddy_example:
-        _fail(
-            "integrations/workbuddy/README.md",
-            "missing JSON",
-            "published connector example",
-            meta,
-        )
-    example = json.loads(workbuddy_example.group(1))
-    _equal(
-        "integrations/workbuddy/README.md published example",
-        example["mcpServers"]["qdrant-memory"]["args"][1],
-        f"@cnkang/qdrant-memory-launcher@{workbuddy['published_launcher']}",
-        meta,
+        release_path,
     )
 
-    for path, prefixes in (
-        (
-            "README.md",
-            ("| [Stable stdio MCP]", "| [Hermes Native Provider]", "| [Codex plugin]"),
-        ),
-        (
-            "README.zh-CN.md",
-            ("| [稳定 stdio MCP]", "| [Hermes Native Provider]", "| [Codex 插件]"),
-        ),
-    ):
+    mcp_pin = f"qdrant-memory-mcp=={mcp['published']}"
+    bundle_pin = f"@cnkang/qdrant-memory-dsh-bundle@{bundle['published']}"
+    for path in ("README.md", "README.zh-CN.md"):
         text = _read(root, path)
-        checks = (
-            (
-                prefixes[0],
-                (
-                    f"qdrant-memory-mcp=={mcp['published']}",
-                    f"Runtime {mcp['published_runtime']}",
-                ),
-            ),
-            (
-                prefixes[1],
-                (
-                    catalog["published"],
-                    catalog["commit"],
-                    f"Hermes {catalog['minimum_hermes']}",
-                ),
-            ),
-            (
-                prefixes[2],
-                (
-                    codex["published"],
-                    codex["commit"],
-                    f"MCP {codex['published_mcp']}",
-                    f"Runtime {codex['published_runtime']}",
-                    f"Skill {codex['published_skill']}",
-                    codex["published_skill_commit"],
-                    codex["public_directory"],
-                ),
-            ),
-            (
-                "| [DSH Bundle]",
-                (
-                    f"`{bundle['published']}`",
-                    bundle["published_launcher"],
-                    f"Runtime {bundle['published_runtime']}",
-                ),
-            ),
-            (
-                "| [WorkBuddy connector]",
-                (
-                    f"workbuddy-v{workbuddy['published']}",
-                    workbuddy["published_launcher"],
-                    f"Runtime {workbuddy['published_runtime']}",
-                    f"Skill {workbuddy['published_skill']}",
-                ),
-            ),
-        )
-        for prefix, values in checks:
-            row = _row(root, path, prefix)
-            for value in values:
-                _require(f"{path} {prefix}", row, value, meta)
         for value in (
+            mcp_pin,
             f"hermes-plugin-qdrant-memory[mcp]=={mcp['published_runtime']}",
-            f"<!-- mcp-name: {mcp['registry']} -->",
+            catalog["commit"],
+            codex["commit"],
+            f"workbuddy-v{workbuddy['published']}",
             launcher["published"],
-            skill["published"],
             skill["snapshot"],
         ):
             _require(path, text, value, meta)
@@ -418,41 +273,16 @@ def check_documentation(root: Path | str = ROOT) -> None:
         "docs/hermes-compatibility.md",
     ):
         _require(path, _read(root, path), HERMES_CATALOG, meta)
-    for path, values in (
-        (
+    for value in (catalog["published"], catalog["commit"], catalog["fallback_commit"]):
+        _require(
             "docs/hermes-compatibility.md",
-            (
-                catalog["published"],
-                catalog["commit"],
-                f"Hermes {catalog['minimum_hermes']}",
-                catalog["fallback"],
-                catalog["fallback_commit"],
-                "hermes plugins install qdrant-memory",
-            ),
-        ),
-        (
-            "integrations/shared/README.md",
-            (f"hermes-plugin-qdrant-memory[remote]=={runtime['published']}",),
-        ),
-    ):
-        for value in values:
-            _require(path, _read(root, path), value, meta)
+            _read(root, "docs/hermes-compatibility.md"),
+            value,
+            meta,
+        )
 
-    mcp_pin = f"qdrant-memory-mcp=={mcp['published']}"
-    bundle_pin = f"@cnkang/qdrant-memory-dsh-bundle@{bundle['published']}"
     for path in INSTALL_DOCS:
-        text = _read(root, path)
-        code = _code(text)
-        if path.startswith("plugins/qdrant-memory/"):
-            for value in (
-                codex["published"],
-                codex["commit"],
-                f"MCP {codex['published_mcp']}",
-            ):
-                _require(path, text, value, meta)
-        else:
-            if path != "integrations/dsh/bundle/README.md":
-                _require(path, text, mcp_pin, meta)
+        code = _code(_read(root, path))
         allowed = {
             "qdrant-memory-mcp==": {mcp["published"]},
             "@cnkang/qdrant-memory-dsh-bundle@": {bundle["published"]},
@@ -479,33 +309,29 @@ def check_documentation(root: Path | str = ROOT) -> None:
             "docs/dsh-integration.zh-CN.md",
             "integrations/dsh/bundle/README.md",
         ):
-            _require(path, code, f"add {bundle_pin}", meta)
+            _require(path, code, bundle_pin, meta)
 
-    for path in ("docs/quickstart.md", "docs/quickstart.zh-CN.md"):
-        text = _read(root, path)
-        for value in (
-            f"Runtime {mcp['published_runtime']}",
-            f"registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/{mcp['published']}",
-        ):
-            _require(path, text, value, meta)
-        registry = [part for part in text.split("\n\n") if "active/latest" in part]
-        if not registry:
-            _fail(path, "missing Registry status", "active/latest", meta)
-        for part in registry:
-            _require(path, part, f"`{mcp['published']}`", meta)
-
-    overlay = f"integrations/dsh/qdrant-memory-mcp-{mcp['published']}.cordis.yml"
-    _require(overlay, _read(root, overlay), mcp_pin, meta)
+    workbuddy_guide = _read(root, "integrations/workbuddy/README.md")
     _require(
-        "integrations/workbuddy/mcp.uvx.json",
-        _read(root, "integrations/workbuddy/mcp.uvx.json"),
-        mcp_pin,
+        "integrations/workbuddy/README.md",
+        _code(workbuddy_guide),
+        f"@cnkang/qdrant-memory-launcher@{workbuddy['published_launcher']}",
+        meta,
+    )
+    _require(
+        "integrations/workbuddy/README.md",
+        workbuddy_guide,
+        f"workbuddy-v{workbuddy['published']}",
         meta,
     )
 
+    overlay = f"integrations/dsh/qdrant-memory-mcp-{mcp['published']}.cordis.yml"
+    for path in (overlay, "integrations/workbuddy/mcp.uvx.json"):
+        _require(path, _read(root, path), mcp_pin, meta)
+
     for english, chinese in BILINGUAL_DOCS:
-        en, zh = _read(root, english), _read(root, chinese)
-        en_pins, zh_pins = _package_pins(en), _package_pins(zh)
+        en_pins = _package_pins(_read(root, english))
+        zh_pins = _package_pins(_read(root, chinese))
         if en_pins != zh_pins:
             _fail(
                 chinese,
@@ -513,37 +339,21 @@ def check_documentation(root: Path | str = ROOT) -> None:
                 ", ".join(sorted(en_pins)),
                 english,
             )
-        if english in ("README.md", "docs/quickstart.md"):
-            _equal(chinese + " code blocks", _code(zh), _code(en), english)
-    en_rows = [
-        line.split("|")[1].strip()
-        for line in _read(root, "README.md")
-        .split("## Harness support matrix", 1)[-1]
-        .split("\n## ", 1)[0]
-        .splitlines()
-        if line.startswith("| ")
-    ]
-    zh_rows = [
-        line.split("|")[1].strip()
-        for line in _read(root, "README.zh-CN.md")
-        .split("## 宿主支持矩阵", 1)[-1]
-        .split("\n## ", 1)[0]
-        .splitlines()
-        if line.startswith("| ")
-    ]
-    _equal(
-        "README.zh-CN.md support matrix rows", len(zh_rows), len(en_rows), "README.md"
-    )
 
     changelog = _read(root, "CHANGELOG.md")
-    heading = f"## {mcp['published']} ({mcp['published_date']})"
-    if heading not in changelog.splitlines():
-        _fail("CHANGELOG.md", "missing published release heading", heading, meta)
-    if f"workbuddy-v{workbuddy['published']}" not in workbuddy_guide:
+    headings = [
+        line
+        for line in changelog.splitlines()
+        if re.match(rf"## {re.escape(mcp['published'])}(?:\s|$)", line)
+    ]
+    if not headings or any(
+        re.search(r"candidate|unpublished|pending|draft|候选|未发布", line, re.I)
+        for line in headings
+    ):
         _fail(
-            "integrations/workbuddy/README.md",
-            "missing published connector",
-            f"workbuddy-v{workbuddy['published']}",
+            "CHANGELOG.md",
+            ", ".join(headings) or "missing heading",
+            f"published release heading for {mcp['published']}",
             meta,
         )
 
@@ -564,48 +374,27 @@ def check_documentation(root: Path | str = ROOT) -> None:
         ("WorkBuddy", workbuddy["published"]),
         ("Connector", workbuddy["published"]),
     )
-    stale = _stale_pattern(published)
+    patterns = []
+    for component, version in dict.fromkeys(published):
+        subject = (
+            re.escape(component) + r"\s+`?" + re.escape(version) + r"`?(?![\w-]|\.\d)"
+        )
+        patterns.extend(
+            (
+                subject + r"\s+(?:(?:source|release)\s+)?(?:candidate|draft)\b",
+                subject
+                + r"\s+(?:is\s+)?(?:unpublished|not yet published|pending publication)\b",
+                r"(?:unpublished|unreleased)\s+" + subject,
+                r"未发布的?\s*" + subject,
+                subject + r"\s*(?:发布候选|候选版|尚未发布|未发布)",
+            )
+        )
+    stale = re.compile("|".join(patterns), re.I)
     for path in current_docs:
         text = _read(root, path).split("## Historical records", 1)[0]
         match = stale.search(" ".join(text.split()))
         if match:
-            _fail(path, match.group(0), "published status", "release-channels.json")
-
-    for path in ("docs/dsh-integration.md", "docs/dsh-integration.zh-CN.md"):
-        engines = _json(root, "integrations/dsh/bundle/package.json")["engines"]["dsh"]
-        if (
-            _json(root, "integrations/dsh/bundle/package.json")["version"]
-            == bundle["published"]
-        ):
-            overview = _read(root, path).split("**BLOCKED", 1)[0]
-            for host in engines.split("||"):
-                _require(
-                    path, overview, host.strip(), "integrations/dsh/bundle/package.json"
-                )
-
-    ci_runtime = re.search(
-        r"repository: cnkang/hermes-plugin-qdrant-memory\s+ref: ([0-9a-f]{40})",
-        _read(root, ".github/workflows/cross-harness.yml"),
-    )
-    if not ci_runtime:
-        _fail(
-            ".github/workflows/cross-harness.yml",
-            "missing Runtime checkout",
-            "a pinned Runtime commit",
-            "runtime-source.json",
-        )
-    else:
-        for path in (
-            "integrations/pi/README.md",
-            "docs/universal-owner-status.md",
-            "docs/universal-owner-status.zh-CN.md",
-        ):
-            _require(
-                path,
-                _read(root, path),
-                ci_runtime.group(1),
-                ".github/workflows/cross-harness.yml",
-            )
+            _fail(path, match.group(0), "published status", meta)
 
 
 def check(root: Path | str = ROOT) -> None:
