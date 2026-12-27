@@ -2,9 +2,20 @@
 
 This adapter uses the `remote-call` and `remote-event` commands available in Runtime 0.5.2 and later.
 The [Owner lifecycle job](../../.github/workflows/cross-harness.yml) tests
-[Runtime 0.7.3](https://github.com/cnkang/hermes-plugin-qdrant-memory/tree/62cf418f3de3ab59dd93989eb5f5c40131317605)
-with [Hermes](https://github.com/NousResearch/hermes-agent/tree/8f5693af418256b89da17ddda18a9242f113dcf6)
+[Runtime 0.8.0](https://github.com/cnkang/hermes-plugin-qdrant-memory/tree/144f3b716aa953c6a7c5e3bf0d5a1e47960bba56)
+with [Hermes 1.0.1](https://github.com/NousResearch/hermes-agent/tree/1432f26bd6df5474ce36fb3c77acf4555de283c7)
 and the [locked Pi SDK](../agent-hosts/package.json) on Node.js 24.
+
+| Runtime | Pi compatibility evidence |
+| --- | --- |
+| Published 0.8.0 | The [Linux CI run for MCP `main` `59eaae7`](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/51027798454) passed the Owner lifecycle job and the OpenCode/Pi compatibility job with Pi 1.10.0 and deterministic fixtures. |
+| Published 0.8.1 | Provides the same `remote-call` and `remote-event` command interfaces. The changes from 0.8.0 do not modify those interfaces, but no separate Pi end-to-end run with 0.8.1 is recorded here. |
+| Runtime `main` `ac38e4b` | Unpublished changes include remote and shared HTTP response handling. Not verified with this adapter. |
+
+For explicit MCP tools without this adapter, Pi 1.10.0 can register the published
+MCP package with `pi mcp add`; see the [client examples](../../README.md#connect-a-client).
+The optional Skill only guides the agent. This lifecycle adapter is installed
+separately from source and remains an opt-in preview.
 
 This adapter is off by default. It uses Pi's public `session_start`,
 `before_agent_start`, `context`, `turn_end` and `session_shutdown` extension hooks.
@@ -101,7 +112,8 @@ On 2026-12-13, a macOS arm64 compatibility check compared Pi 1.5.2 with
 [Pi 1.10.0](https://github.com/earendil-works/pi/releases/tag/v1.10.0) on
 Node.js 24.22.3 (both declare a minimum of 22.19.0). Each passed 14/14
 Node tests and the HTTPS handoff with both Python MCP SDK 1.30.0 and 2.3.0
-(Python 3.11.15, qdrant-client 1.20.1, Runtime and Hermes as above).
+(Python 3.11.15, qdrant-client 1.20.1, Runtime 0.7.3 and the Hermes revision
+`8f5693af418256b89da17ddda18a9242f113dcf6`).
 The 1.10.0 test tree used `minimatch` 11.0.10 rather than the upstream
 11.0.9 pin affected by [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w).
 The cross-harness test lock uses Pi 1.10.0 for Owner and CLI tests; the
@@ -109,7 +121,8 @@ separate Skill discovery SDK fixture remains 1.1.0. This local check does
 not certify every OS or Pi's deferred MCP tool calls.
 
 Codex, DSH, WorkBuddy, and OpenCode support explicit MCP or assisted use.
-They require separate, verified lifecycle adapters for automatic memory.
+DSH Bundle `0.2.0-rc.10` includes a separate opt-in lifecycle preview, and Codex
+has a separate [experimental lifecycle adapter](../codex-lifecycle/README.md).
 The Pi tests do not verify these other hosts.
 
 The Owner binds event status and cancellation to the device credential.

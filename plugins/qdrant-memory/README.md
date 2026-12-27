@@ -13,6 +13,12 @@ Marketplace: **Kang's plugins** (`cnkang`). Plugin: **Qdrant Memory for Codex 0.
 This release pins [MCP 0.4.0](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) and
 [Runtime 0.8.0](https://pypi.org/project/hermes-plugin-qdrant-memory/0.8.0/) from public PyPI.
 It embeds the canonical Skill 0.4.10 Git snapshot at `85f50ff8a880538031f27cab42c9976f571f9b2b`.
+The marketplace installs the immutable plugin commit
+[`118543bdb760d88ca0cf687c85bac032f29f68a3`](https://github.com/cnkang/qdrant-memory-mcp/tree/118543bdb760d88ca0cf687c85bac032f29f68a3/plugins/qdrant-memory).
+This plugin provides explicit MCP tools and Skill-assisted use, without lifecycle
+hooks. The separately installed [experimental Codex lifecycle adapter](https://github.com/cnkang/qdrant-memory-mcp/tree/main/integrations/codex-lifecycle)
+0.2.2 is not part of this plugin. The latest standalone Skill 0.4.11 and Runtime
+0.8.1 do not change this plugin's pins.
 
 ```sh
 codex plugin marketplace add cnkang/qdrant-memory-mcp --ref main

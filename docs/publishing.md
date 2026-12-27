@@ -2,8 +2,12 @@
 
 [English](publishing.md) | [简体中文](publishing.zh-CN.md)
 
-## MCP 0.4.0 release candidate
+## MCP 0.4.0 published release
 
+MCP 0.4.0 was published on 2026-12-18 to
+[GitHub](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/v0.4.0),
+[PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) and the
+[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0).
 MCP 0.4.0 is a Python/Registry release, independent of the npm launcher,
 Bundle, WorkBuddy and Codex releases. The [release notes](releases/0.4.0.md)
 record the exact public Runtime 0.8.0 and isolated setup. Verify both Runtime
@@ -138,14 +142,33 @@ candidate as published.
    OpenAI public-directory submission is separate and is not implied by this
    release.
 
+## Current adapter publications
+
+As of 2026-12-27:
+
+| Component | Published version | Dependencies |
+| --- | --- | --- |
+| Managed Launcher | npm `0.1.0-rc.18` (`latest` and `next`) | Runtime 0.8.1, `grpcio==1.86.1` |
+| DSH Bundle | npm and GitHub prerelease `0.2.0-rc.10` | Launcher `0.1.0-rc.18`, Runtime 0.8.1 |
+| WorkBuddy connector | GitHub `workbuddy-v0.2.7` | Launcher `0.1.0-rc.16`, Runtime 0.8.0, Skill 0.4.10 |
+| Codex plugin | `cnkang` Marketplace 0.1.5 | MCP 0.4.0, Runtime 0.8.0, Skill 0.4.10 |
+
+WorkBuddy 0.2.8 remains an unpublished draft. After a maintainer-approved
+publication, verify the public artifacts and then update the documentation
+status in `release-channels.json` and both languages of the affected guides.
+Run `python scripts/check_release_pins.py`. Updating documentation status does
+not change installation pins.
+
 ## Managed Launcher 0.1.0-rc.16
 
+The following records describe the state when Launcher rc.16 was published.
+
 [npm rc.16](https://www.npmjs.com/package/@cnkang/qdrant-memory-launcher/v/0.1.0-rc.16)
-pins public Runtime 0.8.0. It was published to `next`; `latest` remains rc.15.
-The unpublished WorkBuddy 0.2.7 candidate selects the
+pins public Runtime 0.8.0. It was published to `next`; `latest` was then rc.15.
+The WorkBuddy 0.2.7 connector, published afterwards, selects the
 [immutable rc.16 receipt](../launcher-releases/0.1.0-rc.16.json) explicitly.
-The published WorkBuddy 0.2.6 ZIP still selects rc.10. The published DSH
-Bundle rc.7 and the existing default release preflight keep rc.15 in
+The earlier WorkBuddy 0.2.6 ZIP selects rc.10. DSH Bundle rc.7 used rc.15, and
+the existing default release preflight still keeps rc.15 in
 `launcher-source.json`.
 
 The [three-platform qualification](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50261320059)

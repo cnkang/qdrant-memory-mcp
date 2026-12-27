@@ -2,7 +2,7 @@
 
 这是一个仅运行于 DSH Host 的 Cordis 插件源码预览，为 DeepSeek Harness 提供可选的自动召回、记忆注入和完整轮次捕获。它通过已认证的 HTTPS Owner endpoint 使用现有 Python Runtime，不直接连接 Qdrant，不创建第二套 ledger，也不更改四个公开 MCP 工具。
 
-插件仅针对 DSH `0.3.0-rc.3`、Node.js `^24.22.3 || >=26.13.1`，以及 Python Runtime 0.6.2 或更高版本。Runtime 0.6.2 提供此适配器使用的版本化候选事件，以及按 receipt 重试失败操作的能力。原生插件仍为私有源码，由受审打包脚本纳入候选 Bundle，不单独发布。已发布的 [Bundle](../bundle/README.md) `0.2.0-rc.6` 无法加载，不在本次源码验证范围内。0.3 适配依赖宿主自己的 SessionStore 和持久化日志；缺少激活记录时不补采历史。测试依赖的安全覆盖不会更改已发布的 DSH CLI。
+插件仅针对 DSH `0.3.0-rc.3`、Node.js `^24.22.3 || >=26.13.1`，以及 Python Runtime 0.6.2 或更高版本。Runtime 0.6.2 提供此适配器使用的版本化候选事件，以及按 receipt 重试失败操作的能力。原生插件仍为私有源码，由受审打包脚本纳入已发布的 Bundle `0.2.0-rc.10` 预发行包，不单独发布。该 Bundle 支持 DSH `0.3.0-rc.3` 和 `0.3.0-rc.4`。已发布的 [Bundle](../bundle/README.md) `0.2.0-rc.6` 无法加载，不在本次源码验证范围内。0.3 适配依赖宿主自己的 SessionStore 和持久化日志；缺少激活记录时不补采历史。测试依赖的安全覆盖不会更改已发布的 DSH CLI。
 
 ## 安装
 
@@ -86,19 +86,19 @@ auto_capture:
   enabled: true
 ```
 
-嵌入模型和存储只能配置在 Python Owner profile 中，不属于 DSH profile。请先创建新的 Owner destination，并阅读 [Runtime 嵌入设置](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/local-embedding.md)与[共享 Owner 部署](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/shared-memory/README.zh-CN.md)。Runtime 0.6.2 引入了原生适配器使用的候选事件和失败操作重试契约；下方安装命令使用当前公开发布的 `0.7.1` wheel。会话恢复时，适配器仅按事件 ID 自动重试 `ACCEPTED`、`PENDING` 和 `FAILED` receipt，复用 Owner 保存的计划，且只重试失败操作；`QUARANTINED` 事件仍须由 Owner 操作员显式恢复。
+嵌入模型和存储只能配置在 Python Owner profile 中，不属于 DSH profile。请先创建新的 Owner destination，并阅读 [Runtime 嵌入设置](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/local-embedding.md)与[共享 Owner 部署](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/shared-memory/README.zh-CN.md)。Runtime 0.6.2 引入了原生适配器使用的候选事件和失败操作重试契约；下方安装命令为新的 Owner 安装已发布的 `0.8.1` wheel。已发布的 Bundle 支持 Owner Runtime `0.8.0` 或 `0.8.1`；现有 Owner 在获得升级授权前应保留原有环境。会话恢复时，适配器仅按事件 ID 自动重试 `ACCEPTED`、`PENDING` 和 `FAILED` receipt，复用 Owner 保存的计划，且只重试失败操作；`QUARANTINED` 事件仍须由 Owner 操作员显式恢复。
 
 为新的本地 CPU Owner 显式安装 Runtime 的 `local` extra，并创建独立 profile：
 
 ```sh
-python -m pip install 'hermes-plugin-qdrant-memory[remote,local]==0.7.1'
+python -m pip install 'hermes-plugin-qdrant-memory[remote,local]==0.8.1'
 qdrant-memory setup --profile /absolute/private/dsh-owner --embedding-provider fastembed --agent-id dsh-owner
 ```
 
 使用已安装的 Ollama 模型时，无需 Runtime 的 `local` extra：
 
 ```sh
-python -m pip install 'hermes-plugin-qdrant-memory[remote]==0.7.1'
+python -m pip install 'hermes-plugin-qdrant-memory[remote]==0.8.1'
 qdrant-memory setup --profile /absolute/private/dsh-owner --embedding-provider ollama --model qwen3-embedding:4b --dimensions 2560 --agent-id dsh-owner
 ```
 

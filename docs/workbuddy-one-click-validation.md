@@ -30,16 +30,20 @@ results do not certify a different platform or a marketplace installation flow.
 ## Identify the connector and its dependencies
 
 Record the host build and OS separately from the connector version. The
-[published connector 0.2.6](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.6)
-and the [unpublished 0.2.7 candidate](../integrations/workbuddy/README.md#how-installation-works)
+[published connector 0.2.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.7)
+and the [unpublished 0.2.8 draft](../integrations/workbuddy/README.md#how-installation-works)
 have different launcher, Runtime and Skill pins. Verify each ZIP checksum,
-then record its provenance and configuration. The 0.2.7 candidate selects public
+then record its provenance and configuration. The published 0.2.7 connector selects public
 launcher rc.16 (Runtime 0.8.0) and the [merged canonical Skill 0.4.10 Git snapshot](https://github.com/cnkang/skills/tree/85f50ff8a880538031f27cab42c9976f571f9b2b/qdrant-memory).
-The standalone Skill 0.4.10 has not been published. The managed launcher
-does not run the Skill's separate Runtime 0.8.0 installer. The snapshot
-documents that the public DSH Bundle rc.7 supports DSH 0.3.0-rc.3 only
-and warns against the broken rc.6 Bundle. It does not advertise the
-unpublished rc.8 Bundle. The Launcher's lock still includes standard HTTPX; see the
+The standalone Skill 0.4.10 was later published in
+[`skills-20261219.1`](https://github.com/cnkang/skills/releases/tag/skills-20261219.1).
+The 0.2.8 draft selects Launcher rc.18 (Runtime 0.8.1) and Skill 0.4.11 from
+[`skills-20261220.1`](https://github.com/cnkang/skills/releases/tag/skills-20261220.1).
+The managed launcher
+does not run the Skill's separate Runtime 0.8.0 installer. The embedded 0.4.10 snapshot
+documents the DSH Bundle rc.7 that was public at that time
+and warns against the broken rc.6 Bundle. The current published DSH Bundle is
+`0.2.0-rc.10`. The Launcher's lock still includes standard HTTPX; see the
 [documented Runtime mitigation](https://github.com/cnkang/hermes-plugin-qdrant-memory/releases/tag/v0.8.0).
 The Launcher rc.16 exception covers the exact npm package, not other artifacts.
 

@@ -4,8 +4,12 @@
 
 An earlier Owner preview was verified with Runtime 0.7.2. The
 [Hermes-to-Pi CI job](../.github/workflows/cross-harness.yml) now checks out
-[Runtime 0.7.3](https://github.com/cnkang/hermes-plugin-qdrant-memory/tree/62cf418f3de3ab59dd93989eb5f5c40131317605),
-the version selected by MCP 0.3.7. Runtime 0.6.1 introduced versioned Owner events.
+[Runtime 0.8.0](https://github.com/cnkang/hermes-plugin-qdrant-memory/tree/144f3b716aa953c6a7c5e3bf0d5a1e47960bba56),
+the version selected by MCP 0.4.0. That job passed with deterministic models in
+[Linux CI for MCP `main` `59eaae7`](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/51027798454).
+The latest published Runtime 0.8.1 provides the same Shared Owner commands;
+Runtime 0.8.0 and 0.8.1 differ only in Hermes credential handling and release
+metadata within the Runtime code. Runtime 0.6.1 introduced versioned Owner events.
 Preview adapters require separate installation. Publication and source CI do
 not establish production acceptance.
 
@@ -19,7 +23,7 @@ not establish production acceptance.
 | Private memory across devices for one agent | Separate principals, devices, and tokens map to the same logical agent. Existing private records do not migrate automatically. |
 | Pi automatic memory | The adapter uses public Pi lifecycle hooks. See the [tested versions](../integrations/pi/README.md). The Owner extracts and persists memories. Tests use real Pi sessions and deterministic models. |
 | Hermes-to-Pi automatic handoff | Tests use actual Hermes MemoryManager callbacks, one Owner, verified HTTPS, and a fresh session in a separate Pi process. |
-| Codex, DSH, WorkBuddy, OpenCode | These hosts support explicit MCP or assisted use. Automatic memory requires a separate, verified lifecycle adapter for each host. |
+| Codex, DSH, WorkBuddy, OpenCode | Ordinary MCP connections support explicit MCP or assisted use. Published DSH Bundle `0.2.0-rc.10` includes an opt-in lifecycle preview, disabled by default. Codex has a separate experimental lifecycle adapter 0.2.2. WorkBuddy and OpenCode have no automatic lifecycle adapter. Desktop GUI acceptance remains pending. |
 | OAuth, OIDC, browser authentication | This release does not support these authentication methods. Each client uses a separate service credential configured in advance. |
 | Embedded, Server, Cloud | All three deployment modes remain available. Validation covers Embedded and Server with TLS/JWT. A separate Runtime Cloud Owner test passed and removed its test collection. Collection-level credential restrictions remain unverified. |
 | Model quality | Runtime CI uses fixed models for functional smoke tests. A smoke pass does not establish extraction quality. Validate the target model with the full quality suite before deployment. |

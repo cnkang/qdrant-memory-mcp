@@ -1,8 +1,9 @@
 # Python 3.15 qualification
 
-This repository remains a metadata-only MCP distribution pinned to the public
-Runtime `hermes-plugin-qdrant-memory[mcp]==0.7.3`. Python 3.11 remains the
-minimum supported version; no public pin or package boundary changed.
+The published MCP 0.4.0 distribution is a metadata-only package pinned to the
+public Runtime `hermes-plugin-qdrant-memory[mcp]==0.8.0`. Python 3.11 remains
+the minimum supported version. The dated qualification below used MCP 0.3.7
+and Runtime 0.7.3.
 
 ## Qualification evidence (2026-12-16)
 

@@ -13,7 +13,9 @@ DSH `0.2.2-rc.1` release tag commit
 `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db` and checked the merged source at
 `fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159`.
 
-The published [Bundle](../dsh-integration.md) `0.2.0-rc.6` cannot load.
+The published [Bundle](../dsh-integration.md) `0.2.0-rc.10` includes this adapter
+as an opt-in preview and supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`.
+The deprecated Bundle `0.2.0-rc.6` cannot load.
 The Python/uvx overlay remains a separate explicit-tool route.
 The native package calls the companion Python Runtime's
 versioned `qdrant-memory/extraction-v1` Owner event endpoint; it neither bundles

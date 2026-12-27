@@ -7,9 +7,10 @@ Qdrant, create a second ledger, or change the four public MCP tools.
 
 The package targets only the pinned DSH prerelease `0.3.0-rc.3`, Node.js `^24.22.3 || >=26.13.1`, and Python Runtime 0.6.2 or newer. Runtime 0.6.2 supports versioned
 candidate events and receipt-scoped retries for failed operations. The DSH package
-remains private canonical source. The reviewed packer includes it in the existing
-`@cnkang/qdrant-memory-dsh-bundle` candidate; do not publish a separate Native
-package. The published Bundle `0.2.0-rc.6` is blocked; this source target
+remains private canonical source. The reviewed packer includes it in the published
+`@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.10` prerelease, which supports DSH
+`0.3.0-rc.3` and `0.3.0-rc.4`; do not publish a separate Native package.
+The published Bundle `0.2.0-rc.6` is blocked; this source target
 does not qualify it. The 0.3 adapter requires the Host-owned SessionStore
 instance and its durable JSONL flush; it never backfills when an activation
 record is missing. The source test harness uses audited dependency overrides
@@ -161,8 +162,10 @@ Embedding selection belongs to the Python Owner profile, not DSH. Create a new
 Owner destination using the [Runtime embedding guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/local-embedding.md)
 and [shared Owner setup](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/shared-memory/README.md).
 Runtime 0.6.2 introduced the versioned candidate-event and failed-operation retry
-contract used by the adapter. The commands below install the current published
-`0.7.1` wheel. On replay, the adapter automatically
+contract used by the adapter. The commands below install the published
+`0.8.1` wheel for a new Owner. The published Bundle supports Owner Runtime
+`0.8.0` or `0.8.1`; retain the existing environment for an existing Owner until
+an authorized upgrade. On replay, the adapter automatically
 retries Owner receipts in `ACCEPTED`, `PENDING`, or `FAILED` state by event ID.
 Runtime reuses the stored plan and retries only failed operations; `QUARANTINED`
 events still require explicit Owner-operator recovery.
@@ -171,14 +174,14 @@ For a new local CPU Owner, explicitly install the Runtime's `local` extra and
 create a separate profile:
 
 ```sh
-python -m pip install 'hermes-plugin-qdrant-memory[remote,local]==0.7.1'
+python -m pip install 'hermes-plugin-qdrant-memory[remote,local]==0.8.1'
 qdrant-memory setup --profile /absolute/private/dsh-owner --embedding-provider fastembed --agent-id dsh-owner
 ```
 
 For an existing Ollama model, the Runtime `local` extra is not needed:
 
 ```sh
-python -m pip install 'hermes-plugin-qdrant-memory[remote]==0.7.1'
+python -m pip install 'hermes-plugin-qdrant-memory[remote]==0.8.1'
 qdrant-memory setup --profile /absolute/private/dsh-owner --embedding-provider ollama --model qwen3-embedding:4b --dimensions 2560 --agent-id dsh-owner
 ```
 
