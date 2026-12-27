@@ -11,7 +11,7 @@ is published at 0.4.0. The Runtime and MCP distribution versions are independent
 Runtime 0.8.0 and MCP 0.4.0 support MCP Python SDK 1.x and 2.x. The
 published Runtime preserves Hermes Native (Hermes 1.0.1+) and both standalone SDK
 majors. Only its optional modern stdio path needs a separate environment with
-`mcp>=2.3,<3` and `httpx2>=2.18.2,<3`. See [SDK and wire protocol](mcp.md#python-sdk-and-protocol-compatibility).
+`mcp>=2.3,<3` and `httpx2>=2.18.2,<3` (the published Runtime accepts `httpx2>=2.18.1,<3`; use the fixed version). See [SDK and wire protocol](mcp.md#python-sdk-and-protocol-compatibility).
 Do not upgrade the Hermes host for it or install unpublished versions from PyPI.
 
 The Runtime installer needs Python 3.11+. Python 3.15 installer qualification
