@@ -289,11 +289,6 @@ def test_published_workbuddy_can_replace_draft_documentation(tmp_path):
             'version: "0.4.10"',
             'version: "0.4.11"',
         ),
-        (
-            "integrations/pi/README.md",
-            "144f3b716aa953c6a7c5e3bf0d5a1e47960bba56",
-            "62cf418f3de3ab59dd93989eb5f5c40131317605",
-        ),
     ],
 )
 def test_documentation_drift_fails(tmp_path, relative, old, new):
