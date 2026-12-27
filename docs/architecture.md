@@ -9,8 +9,10 @@ Runtime source: https://github.com/cnkang/hermes-plugin-qdrant-memory
 
 Skill source: https://github.com/cnkang/skills/tree/main/qdrant-memory
 
-Versions are independent: the 0.4.0 MCP candidate pins public Runtime 0.8.0.
+Versions are independent: the published 0.4.0 MCP distribution pins public Runtime 0.8.0.
 The managed launcher and existing adapters retain their own published pins.
+The latest published Runtime is 0.8.1, installed by Launcher `0.1.0-rc.18`.
+See the [version matrix](cross-harness-architecture.md#versions-and-availability).
 `runtime-source.json` records the immutable Runtime commit and PyPI hashes.
 Release acceptance uses the public wheel, never a source-built replacement.
 

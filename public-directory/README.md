@@ -10,8 +10,12 @@ official approval, Desktop-only allowlist, or published release.
 - Slogan: **One Memory. Multiple Agents. No Lock-in.**
 - Public repository / current support issue tracker:
   https://github.com/cnkang/qdrant-memory-mcp/issues
-- Current source Marketplace candidate: plugin 0.1.3, MCP 0.3.1, Runtime 0.6.0,
-  Skill 0.4.1.
+- Current published `cnkang` Marketplace plugin: plugin 0.1.5, MCP 0.4.0,
+  Runtime 0.8.0, Skill 0.4.10, at commit
+  `118543bdb760d88ca0cf687c85bac032f29f68a3`.
+- The directory drafts below were prepared for the earlier plugin 0.1.3
+  (MCP 0.3.1, Runtime 0.6.0, Skill 0.4.1) and must be reviewed against the
+  published plugin before any authorized submission.
 - Desktop-only package: **NOT READY / NO ZIP GENERATED**.
 - Codex Desktop and ChatGPT Desktop: **NOT VERIFIED**.
 - Creator-normalized package: **NOT VERIFIED**.

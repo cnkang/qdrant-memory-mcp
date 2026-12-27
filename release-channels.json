@@ -1,13 +1,52 @@
 {
+  "checked": "2026-12-27",
+  "mcp": {
+    "published": "0.4.0",
+    "published_date": "2026-12-18",
+    "published_runtime": "0.8.0",
+    "registry": "io.github.cnkang/qdrant-memory"
+  },
+  "runtime": {
+    "published": "0.8.1",
+    "commit": "7d015a3892fa865d9c0e22700c8576e9575681c3",
+    "minimum_hermes": "1.0.1"
+  },
+  "hermes_catalog": {
+    "published": "0.8.1",
+    "commit": "7d015a3892fa865d9c0e22700c8576e9575681c3",
+    "minimum_hermes": "1.0.1",
+    "fallback_hermes": "1.0.1",
+    "fallback": "0.7.3",
+    "fallback_commit": "62cf418f3de3ab59dd93989eb5f5c40131317605"
+  },
+  "launcher": {
+    "published": "0.1.0-rc.18",
+    "published_runtime": "0.8.1"
+  },
   "dsh_bundle": {
-    "published": "0.2.0-rc.8",
-    "published_launcher": "0.1.0-rc.16",
-    "published_runtime": "0.8.0"
+    "published": "0.2.0-rc.10",
+    "published_launcher": "0.1.0-rc.18",
+    "published_runtime": "0.8.1"
   },
   "workbuddy": {
     "published": "0.2.7",
     "published_launcher": "0.1.0-rc.16",
     "published_runtime": "0.8.0",
-    "published_skill": "0.4.10"
+    "published_skill": "0.4.10",
+    "published_skill_commit": "85f50ff8a880538031f27cab42c9976f571f9b2b"
+  },
+  "codex": {
+    "published": "0.1.5",
+    "commit": "118543bdb760d88ca0cf687c85bac032f29f68a3",
+    "published_mcp": "0.4.0",
+    "published_runtime": "0.8.0",
+    "published_skill": "0.4.10",
+    "published_skill_commit": "85f50ff8a880538031f27cab42c9976f571f9b2b",
+    "public_directory": "NOT_SUBMITTED"
+  },
+  "skill": {
+    "published": "0.4.11",
+    "snapshot": "skills-20261220.1",
+    "commit": "cbbbb1cce80c100536bd6c085d37fc619bcdd211"
   }
 }

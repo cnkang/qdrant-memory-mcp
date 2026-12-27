@@ -1,9 +1,19 @@
 # Version compatibility and maintainer upgrade checklist
 
-Inventory refreshed 2026-11-06 after Skills PRs #56 and #57 and MCP PR #79 were rebase-merged.
-No host adapter release is synchronized by this task.
+## Current published versions (2026-12-27)
 
-## Current version map
+| Component | Published version | Availability |
+|---|---|---|
+| Codex plugin | 0.1.5 | `cnkang` Marketplace at `118543bdb760d88ca0cf687c85bac032f29f68a3`; not submitted to the OpenAI public directory |
+| MCP distribution | 0.4.0 | GitHub, PyPI and MCP Registry |
+| Runtime | 0.8.0 for MCP and Codex; latest 0.8.1 | Public PyPI releases |
+| Skill | 0.4.10 in Codex and WorkBuddy 0.2.7; latest 0.4.11 | Latest standalone snapshot `skills-20261220.1` |
+| Managed Launcher | 0.1.0-rc.18 | Public npm prerelease with Runtime 0.8.1. The Codex plugin uses its own Node launcher |
+
+## Historical version map (2026-11-06)
+
+Inventory recorded 2026-11-06 after Skills PRs #56 and #57 and MCP PR #79 were rebase-merged.
+No host adapter release was synchronized by that task.
 
 | Component | Current candidate pin | Evidence / compatibility boundary |
 |---|---|---|

@@ -2,8 +2,12 @@
 
 [English](publishing.md) | [简体中文](publishing.zh-CN.md)
 
-## MCP 0.4.0 发布候选
+## MCP 0.4.0 已发布版本
 
+MCP 0.4.0 于 2026-12-18 发布到
+[GitHub](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/v0.4.0)、
+[PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) 和
+[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0)。
 MCP 0.4.0 仅更新 Python 包和 Registry，与 npm Launcher、Bundle、WorkBuddy 和
 Codex 各自的发布独立。[发布说明](releases/0.4.0.zh-CN.md)记录精确的公开 Runtime
 0.8.0 和隔离安装方式。用 [Runtime 发布工作流](https://github.com/cnkang/hermes-plugin-qdrant-memory/actions/runs/50064788562)
@@ -86,8 +90,8 @@ PyPI 文件并对之测试，然后重跑 Registry 校验/发布。此过程不�
 7. 从已合并的 main 创建 `dsh-bundle-v0.1.6`，等待 pack 和测试把 tarball 与 checksum
    附加到 Draft Release。最后通过单独的 npm 网页授权发布
    `@cnkang/qdrant-memory-dsh-bundle`。发布后核验公开版本和完整性，再宣布发布完成。
-8. Codex 仓库源 Marketplace 插件独立于 PyPI、MCP Registry 和 npm 发布。0.1.2 候选版固定
-   MCP 0.3.1、Runtime 0.6.0 和未变更的 Skill 快照。仓库 Marketplace 目录必须包含完整固定版
+8. Codex 仓库源 Marketplace 插件独立于 PyPI、MCP Registry 和 npm 发布。0.1.3 候选版固定
+   MCP 0.3.1、Runtime 0.6.0 和 Skill 0.4.1 草稿快照。仓库 Marketplace 目录必须包含完整固定版
    Skill 树，构建器会拒绝与 pin 不一致的源码。PR 通过审核并合并后，针对准确的
    `main` 重建源码 ZIP，然后分别针对仓库 Marketplace 源码和这份 ZIP 运行受保护云端验收。
    只有两项验收都为 `PASS`，且结果中的 `plugin_archive_sha256` 与 ZIP 的 SHA-256 一致，
@@ -101,14 +105,31 @@ PyPI 文件并对之测试，然后重跑 Registry 校验/发布。此过程不�
    都要重建 ZIP 并用这份 ZIP 重跑受保护云端验收。公开 GitHub 仓库就是 `cnkang` Codex
    源 Marketplace。OpenAI 公共目录提交是独立流程，此次发布不代表已提交。
 
+## 当前适配器发布状态
+
+截至 2026-12-27：
+
+| 组件 | 已发布版本 | 依赖 |
+| --- | --- | --- |
+| 托管 Launcher | npm `0.1.0-rc.18`（`latest` 和 `next`） | Runtime 0.8.1、`grpcio==1.86.1` |
+| DSH Bundle | npm 和 GitHub 预发行版 `0.2.0-rc.10` | Launcher `0.1.0-rc.18`、Runtime 0.8.1 |
+| WorkBuddy 连接器 | GitHub `workbuddy-v0.2.7` | Launcher `0.1.0-rc.16`、Runtime 0.8.0、Skill 0.4.10 |
+| Codex 插件 | `cnkang` Marketplace 0.1.5 | MCP 0.4.0、Runtime 0.8.0、Skill 0.4.10 |
+
+WorkBuddy 0.2.8 仍是未发布的草稿。在维护者批准发布后，先核验公开产物，
+再更新 `release-channels.json` 中的文档状态以及相关指南的中英文版本。
+运行 `python scripts/check_release_pins.py`。更新文档状态不会改变安装固定版本。
+
 ## 托管 Launcher 0.1.0-rc.16
 
+以下记录描述 Launcher rc.16 发布时的状态。
+
 [npm rc.16](https://www.npmjs.com/package/@cnkang/qdrant-memory-launcher/v/0.1.0-rc.16)
-固定已公开的 Runtime 0.8.0。本次发布使用 `next`，`latest` 仍为 rc.15。
-未发布的 WorkBuddy 0.2.7 候选明确使用
+固定已公开的 Runtime 0.8.0。本次发布使用 `next`，当时 `latest` 为 rc.15。
+随后发布的 WorkBuddy 0.2.7 连接器明确使用
 [rc.16 不可变收据](../launcher-releases/0.1.0-rc.16.json)。
-已发布的 WorkBuddy 0.2.6 ZIP 仍使用 rc.10；已发布的 DSH Bundle rc.7 与既有默认
-发布预检保留 `launcher-source.json` 中的 rc.15。
+较早的 WorkBuddy 0.2.6 ZIP 使用 rc.10。DSH Bundle rc.7 使用 rc.15；既有默认
+发布预检仍保留 `launcher-source.json` 中的 rc.15。
 
 [三平台验收](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50261320059)
 在 Linux、macOS、Windows 上测试了提交

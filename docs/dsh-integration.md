@@ -11,7 +11,15 @@ every conversation.
 
 ## Supported DSH version
 
-[Bundle 0.2.0-rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8) is published for DSH `0.3.0-rc.3` and `0.3.0-rc.4`, with launcher `0.1.0-rc.16` and Runtime `0.8.0`. The separate Python/uvx overlay below still supports only DSH `0.3.0-rc.3`. Do not bypass the host check; back up the profile before upgrading DSH.
+[Bundle 0.2.0-rc.10](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10) is published for DSH `0.3.0-rc.3` and `0.3.0-rc.4`, with launcher `0.1.0-rc.18` and Runtime `0.8.1`. The separate Python/uvx overlay below still supports only DSH `0.3.0-rc.3`. Do not bypass the host check; back up the profile before upgrading DSH.
+
+As of 2026-12-27, npm `latest` and `next` for the Bundle both point to
+`0.2.0-rc.10`. The DSH host's npm channels are newer: `latest` is `0.3.0-rc.5`,
+`next` is `0.4.0-rc.1`, and `alpha` is `0.4.0-alpha.3`. These host versions are
+outside the Bundle's declared range and are not verified. Check `dsh --version`
+before installing. The previous Bundle `0.2.0-rc.8` remains installable with
+Launcher `0.1.0-rc.16` and Runtime `0.8.0`. Bundle `0.2.0-rc.9` is available on
+npm only and uses Launcher `0.1.0-rc.17`.
 
 **BLOCKED: do not install or update to npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`.**
 The deprecated archive lacks `native/index.js` and cannot load. Back up and
@@ -23,16 +31,34 @@ below. It does not provide native automatic memory. Never enable the overlay
 alongside the Bundle in one profile. See the [Bundle README](../integrations/dsh/bundle/README.md)
 for recovery of existing installations.
 
+## Install the published Bundle
+
+Use Node.js `^24.22.3 || >=26.13.1` and make sure `pnpm` is on `PATH`.
+Prepare the Launcher selected by this Bundle, then install the exact Bundle into
+a dedicated DSH profile:
+
+```sh
+npm install --global @cnkang/qdrant-memory-launcher@0.1.0-rc.18
+qdrant-memory-launcher prepare dsh
+dsh plugin --profile <name> add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.10
+```
+
+Preparation downloads private Python dependencies and the CPU embedding model.
+Before upgrading an existing installation, back up the profile and stop DSH.
+Keep the previous Launcher available for rollback. The Bundle does not migrate
+data or upgrade a separately configured Owner.
+
 ## Bundle native lifecycle
 
-The public Bundle includes the Native adapter. Automatic recall, injection and candidate extraction remain off by default. Real-model, Cloud and desktop GUI acceptance are outside this release qualification. See the [native design](dsh-native/design.md) and [validation record](dsh-validation.md).
+The public Bundle includes the Native lifecycle adapter. Its default mode is
+`legacy`, which provides explicit MCP tools only. Automatic recall, injection and candidate extraction remain off by default. Real-model, Cloud and desktop GUI acceptance are outside this release qualification. See the [native design](dsh-native/design.md) and [validation record](dsh-validation.md).
 
 ## Alternative: Python/uvx overlay
 
 The examples below target qdrant-memory-mcp==0.4.0 and Runtime 0.8.0.
-Use `qdrant-memory-mcp-0.4.0.cordis.yml` after 0.4.0 is public on
-[PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/). Until then use
-the [published 0.3.7 guide](https://github.com/cnkang/qdrant-memory-mcp/blob/5e76ed098ed99b2e5206c413b65c61e57a792653/docs/dsh-integration.md)
+MCP 0.4.0 is public on [PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/);
+use `qdrant-memory-mcp-0.4.0.cordis.yml`. Existing installations can retain
+the [previous 0.3.7 guide](https://github.com/cnkang/qdrant-memory-mcp/blob/5e76ed098ed99b2e5206c413b65c61e57a792653/docs/dsh-integration.md)
 with `qdrant-memory-mcp==0.3.7` and `qdrant-memory-mcp-0.3.7.cordis.yml`.
 The overlay requires no source checkout.
 
@@ -431,7 +457,9 @@ tools through DSH's normal permission controls.
 
 Install the canonical `qdrant-memory` directory, with its references, under
 your project's `.agents/skills/` or a configured DSH Skill root. The source is
-[`cnkang/skills`](https://github.com/cnkang/skills/tree/main/qdrant-memory).
+[`cnkang/skills`](https://github.com/cnkang/skills/tree/skills-20261220.1/qdrant-memory).
+The published `skills-20261220.1` snapshot contains Skill 0.4.11. The Bundle does
+not embed the Skill; Skill-assisted use is optional.
 For example, symlink a reviewed checkout's `qdrant-memory` directory to
 `.agents/skills/qdrant-memory` on systems supporting symlinks, or use DSH's
 `customSkillDirs` setting to scan that checkout. DSH's filesystem provider

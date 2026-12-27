@@ -1,6 +1,35 @@
 # Changelog
 
-## 0.4.0 (pending publication)
+## Unreleased
+
+- Align English and Chinese documentation with published versions as of
+  2026-12-27, including the Hermes Plugin Catalog, DSH, Codex, Pi, WorkBuddy,
+  Shared Owner and MCP Registry. Add checks for documentation and release
+  metadata drift. Installation pins remain unchanged.
+- Prepare WorkBuddy Connector 0.2.8 as an unpublished draft with public Launcher
+  0.1.0-rc.18 (managed Runtime 0.8.1 and patched grpcio) and the canonical
+  published Skill 0.4.11 snapshot. Keep the separate Python/uvx route on
+  MCP 0.4.0 and Runtime 0.8.0.
+
+## Published adapter releases
+
+- DSH Bundle `0.2.0-rc.10` (2026-12-20): published to npm and as a GitHub
+  prerelease. Uses Launcher `0.1.0-rc.18` and Runtime 0.8.1 on DSH
+  `0.3.0-rc.3` and `0.3.0-rc.4`. Automatic memory remains disabled by default.
+- DSH Bundle `0.2.0-rc.9` (2026-12-20): published to npm only, with Launcher
+  `0.1.0-rc.17` and Runtime 0.8.1.
+- Managed Launcher `0.1.0-rc.18` (2026-12-20): published to npm with Runtime
+  0.8.1 and `grpcio==1.86.1`. Launcher `0.1.0-rc.17` also uses Runtime 0.8.1;
+  Launcher `0.1.0-rc.16` uses Runtime 0.8.0.
+- DSH Bundle `0.2.0-rc.8` (2026-12-19): published with Launcher `0.1.0-rc.16`
+  and Runtime 0.8.0 for DSH `0.3.0-rc.3` and `0.3.0-rc.4`.
+- WorkBuddy Connector 0.2.7 (2026-12-19): published with Launcher
+  `0.1.0-rc.16`, Runtime 0.8.0 and Skill 0.4.10.
+- Codex plugin 0.1.5: promoted in the `cnkang` Marketplace at commit
+  `118543bdb760d88ca0cf687c85bac032f29f68a3`, with MCP 0.4.0, Runtime 0.8.0
+  and Skill 0.4.10. Not submitted to the OpenAI public directory.
+
+## 0.4.0 (2026-12-18)
 
 - Pin the metadata-only MCP distribution to public Runtime 0.8.0. Keep the
   console entry point, Registry identity, SDK 1.x/2.x compatibility and four
@@ -9,6 +38,7 @@
   corrected facts. Document an opt-in isolated SDK 2.x/HTTPX2 stdio route.
 - Exercise the verified public Runtime wheel instead of a source-built
   candidate. Managed launcher, npm Bundle and connector versions stay separate.
+- Publish to GitHub, PyPI and the MCP Registry as `io.github.cnkang/qdrant-memory`.
 
 ## 0.3.7 (2026-11-23)
 
@@ -39,12 +69,12 @@
 - Keep the managed launcher, WorkBuddy connector and DSH bundle release lines
   unchanged. They select their own Runtime and package versions.
 
-## Unreleased
+## Earlier development records
 
-- Prepare WorkBuddy Connector 0.2.8 with public Launcher 0.1.0-rc.18
-  (managed Runtime 0.8.1 and patched grpcio) and the canonical published Skill
-  0.4.11 snapshot. Keep the separate Python/uvx route on MCP 0.4.0 and
-  Runtime 0.8.0; published Connector archives and the PyPI/Registry package are unchanged.
+These records describe the state when each change was made. Several versions
+described here as candidates were subsequently published; see the adapter
+release sections above.
+
 
 - Prepare the separate DSH Bundle `0.2.0-rc.8` candidate for exact DSH
   `0.3.0-rc.3` and `0.3.0-rc.4`, with Launcher `0.1.0-rc.16` provisioning

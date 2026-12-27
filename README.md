@@ -5,8 +5,9 @@
 For Codex and other non-Hermes agents, the primary path is the public stable
 stdio MCP distribution. Start with the [quickstart](docs/quickstart.md)
 ([中文](docs/quickstart.zh-CN.md)). The published distribution is
-`qdrant-memory-mcp==0.4.0` with Runtime 0.8.0 and four explicit memory tools. Hermes users should use the
-[native Plugin Catalog guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md).
+`qdrant-memory-mcp==0.4.0` with Runtime 0.8.0 and four explicit memory tools. Hermes users should start with the official
+[native Plugin Catalog](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/qdrant-memory.yaml)
+and its [installation guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md).
 
 The 0.4.0 client argument prefix is
 `["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp"]`.
@@ -18,7 +19,7 @@ For shared production deployments, read the [deployment security guide](docs/sha
 
 ## One Memory, Multiple Agents — opt-in shared owner
 
-The Runtime offers an opt-in single-owner service and stdio bridge. See [shared integration guide](integrations/shared/README.md). Private defaults are unchanged. Native Provider automatic shared extraction is deferred.
+The Runtime offers an opt-in single-owner service and stdio bridge. See [shared integration guide](integrations/shared/README.md). Private defaults are unchanged. Native Provider automatic shared extraction requires an explicitly enabled Owner and approved capture rules.
 
 <!-- mcp-name: io.github.cnkang/qdrant-memory -->
 
@@ -32,14 +33,32 @@ MCP, the managed launcher and the canonical Skill.
 
 | Path | Published artifact and pin | Current status and acceptance boundary |
 |---|---|---|
-| [Stable stdio MCP](docs/quickstart.md) | PyPI `qdrant-memory-mcp==0.4.0`, Runtime 0.8.0 | 0.4.0 is publicly available. Release acceptance uses isolated profiles and a deterministic embedding fixture. This does not establish every live model/provider combination. |
-| [Codex plugin](plugins/qdrant-memory/README.md) | cnkang Marketplace 0.1.5; MCP 0.4.0, Runtime 0.8.0 (`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`), Skill 0.4.10 (`85f50ff8a880538031f27cab42c9976f571f9b2b`) | Exact CLI and protected source/ZIP Cloud acceptance passed. Not submitted to the OpenAI public plugin directory; Desktop GUI and native-memory adoption remain separate. |
-| [DSH Bundle](docs/dsh-integration.md) | npm prerelease `0.2.0-rc.8` supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`; launcher 0.1.0-rc.16, Runtime 0.8.0. **BLOCKED:** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js`. | Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
-| [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.7`; launcher 0.1.0-rc.16, Runtime 0.8.0, Skill 0.4.10 | Exact-tag packaging and protocol gates passed. Marketplace GUI import, clean-machine provisioning and full application restart remain unverified. |
+| [Hermes Native Provider](docs/hermes-compatibility.md) | Official Hermes Plugin Catalog 0.8.1 at [`7d015a3892fa865d9c0e22700c8576e9575681c3`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/7d015a3892fa865d9c0e22700c8576e9575681c3) | Requires Hermes 1.0.1 or later. The live Catalog and Hermes 1.1.1 bundled catalog select 0.8.1; the bundled fallback catalog in Hermes 1.0.1 selects 0.7.3. |
+| [Stable stdio MCP](docs/quickstart.md) | PyPI `qdrant-memory-mcp==0.4.0`, Runtime 0.8.0 | 0.4.0 is publicly available and is the active latest entry in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0). Release acceptance uses isolated profiles and a deterministic embedding fixture. This does not establish every live model/provider combination. |
+| [Codex plugin](plugins/qdrant-memory/README.md) | cnkang Marketplace 0.1.5 at [`118543bdb760d88ca0cf687c85bac032f29f68a3`](https://github.com/cnkang/qdrant-memory-mcp/tree/118543bdb760d88ca0cf687c85bac032f29f68a3/plugins/qdrant-memory); MCP 0.4.0, Runtime 0.8.0 (`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`), Skill 0.4.10 (`85f50ff8a880538031f27cab42c9976f571f9b2b`) | Exact CLI and protected source/ZIP Cloud acceptance passed. Not submitted to the OpenAI public plugin directory (`NOT_SUBMITTED`); Desktop GUI and native-memory adoption remain unverified. |
+| [DSH Bundle](docs/dsh-integration.md) | Published npm and GitHub prerelease `0.2.0-rc.10` supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`; launcher 0.1.0-rc.18, Runtime 0.8.1. **BLOCKED:** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js`. | Isolated installation, rollback and removal passed on both supported DSH versions. Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
+| [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.7`; launcher 0.1.0-rc.16, Runtime 0.8.0, Skill 0.4.10 | Exact-tag packaging and protocol gates passed. Marketplace GUI import, clean-machine provisioning and full application restart remain unverified. 0.2.8 is an unpublished draft. |
+| [Managed launcher](integrations/managed/README.md) | npm `latest` and `next`: `0.1.0-rc.18`, Runtime 0.8.1 | Published prerelease. Each adapter retains its own Launcher pin. |
+| [Agent Skill](https://github.com/cnkang/skills/tree/skills-20261220.1/qdrant-memory) | Skill 0.4.11 in [`skills-20261220.1`](https://github.com/cnkang/skills/releases/tag/skills-20261220.1) | Optional usage guidance. Codex and WorkBuddy embed their own pinned Skill snapshots. |
 
-The host adapters keep independent versions. A candidate or npm-installable RC
-does not imply model, Cloud, Desktop or marketplace acceptance. See each linked
-host guide and its evidence before choosing an adapter.
+Distribution status was checked on 2026-12-27. The host adapters keep independent
+versions. A published prerelease is installable, but publication does not imply
+model, Cloud, Desktop or marketplace acceptance. See each linked host guide and
+its evidence before choosing an adapter. `release-channels.json` records this
+documentation snapshot.
+
+The latest published Runtime is
+[0.8.1](https://github.com/cnkang/hermes-plugin-qdrant-memory/releases/tag/v0.8.1).
+MCP 0.4.0 continues to install Runtime 0.8.0. Runtime
+[`main` at `ac38e4b`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/ac38e4b255ab0bc848ddadb9c34c90b02c5bb91b)
+contains unpublished changes, including FastEmbed 0.10.0, which changes the CPU
+embedding fingerprint, and a shared HTTP response helper. Published Runtime
+0.8.1 uses FastEmbed 0.9.1 for its local extra. MCP
+[`main` at `59eaae7`](https://github.com/cnkang/qdrant-memory-mcp/tree/59eaae7c57ca5293faa4128a3baa1417b0862f91)
+contains the unpublished WorkBuddy 0.2.8 draft and older Launcher source
+(0.1.0-rc.16); the latest public Launcher is 0.1.0-rc.18. Install exact published
+versions rather than assuming that `main`, a Git tag or a catalog entry selects
+the same artifact.
 
 Persistent, scoped memory for AI agents through four explicit **stdio MCP** tools.
 This repository distributes the existing [Python Runtime](https://github.com/cnkang/hermes-plugin-qdrant-memory).
@@ -49,8 +68,12 @@ script points directly to `qdrant_memory.standalone:main` and depends on
 
 See [0.4.0 release notes](docs/releases/0.4.0.md) for the Runtime pin and upgrade guidance.
 
-Before using an exact-version installation command, confirm that version on
-the [PyPI release page](https://pypi.org/project/qdrant-memory-mcp/0.4.0/).
+MCP 0.4.0 was published on 2026-12-18 to
+[GitHub](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/v0.4.0),
+[PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) and the official
+MCP Registry as `io.github.cnkang/qdrant-memory`. The Registry entry describes
+the same PyPI stdio package. A Registry listing does not verify one-click
+installation from another catalog.
 
 **Versions:** MCP distribution 0.4.0 pins Runtime 0.8.0, which supports MCP
 Python SDK 1.x and 2.x (`mcp>=1.30,<3`). The four scoped tools and stdio
@@ -62,26 +85,47 @@ See [release checklist](docs/publishing.md) for the publishing sequence.
 The [optional isolated SDK 2.x setup](docs/releases/0.4.0.md#optional-isolated-stdio)
 uses a dedicated venv. It does not change the default entry point or Hermes requirements.
 
-Runtime, [optional Agent Skill](https://github.com/cnkang/skills/tree/main/qdrant-memory)
+Runtime, [optional Agent Skill](https://github.com/cnkang/skills/tree/skills-20261220.1/qdrant-memory)
 and MCP distribution versions are independent. The Skill is usage guidance,
 not a runtime dependency. Hermes retains its native MemoryProvider, automatic
 extraction and prefetch. Ordinary MCP performs only explicitly requested memory
 operations. It does not automatically extract every conversation turn.
+
+The optional Skill 0.4.11 can be installed with the
+[Skills installer](https://github.com/cnkang/skills#install-one-or-several-skills)
+(`npx skills@1.12.2 add cnkang/skills --skill qdrant-memory -a codex`; Node.js
+22.20.0 or later). That installer reads the Skills repository's default branch;
+use the published snapshot above for an exact revision. Loading a Skill only
+guides the agent and does not install a Runtime or enable automatic memory.
 
 ## Harness support matrix
 
 Verification levels: configuration example only, protocol-level tested, official
 SDK/CLI tested, real host tested, real desktop GUI tested, not verified.
 
+| Integration type | Behavior |
+|---|---|
+| Native Provider | Hermes owns automatic extraction and prefetch through the native plugin. |
+| Automatic lifecycle adapter | Separate host hooks capture or recall memory when enabled. |
+| Explicit MCP tools | The agent calls search, add, update or delete when requested. |
+| Skill-assisted use | Optional instructions guide the agent; the Skill does not run memory operations itself. |
+| Experimental preview | Opt-in source or prerelease feature with limited acceptance. |
+
 | Host | Native Provider | Explicit MCP tools | Automatic capture | Automatic recall | Shared Owner | Remote access | Verification |
 |---|---|---|---|---|---|---|---|
-| Hermes | Yes | Yes (via standalone) | Yes | Yes | Opt-in | Yes | Real host tested |
-| OpenCode | No | Yes | No | No | Via Owner | Yes | Real host tested (dual-device) |
-| Pi | No | Yes (extension) | Opt-in adapter | Opt-in adapter | Via Owner | Yes | Real host tested |
-| DeepSeek Harness | No (lifecycle adapter) | Yes (Python overlay) | Opt-in preview | Opt-in preview | Via Owner | Yes | Bundle `0.2.0-rc.8` published for DSH `0.3.0-rc.3` and `0.3.0-rc.4`; real model/Cloud/Desktop acceptance incomplete |
+| Hermes | Yes | Yes (via standalone) | Yes | Yes | Opt-in | Yes | Native Provider; official Plugin Catalog 0.8.1, Hermes 1.0.1 or later |
+| OpenCode | No | Yes | No | No | Via Owner | Yes | OpenCode 2.5.1 registration, connection and scope checks passed with Runtime 0.8.0 in [Linux CI](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/51027798454); desktop GUI verification pending |
+| Pi | No | Yes | Opt-in adapter | Opt-in adapter | Via Owner | Yes | Pi 1.10.0 discovery and Hermes-to-Pi handoff passed with Runtime 0.8.0 and deterministic models in the same Linux CI run; user interface verification pending |
+| DeepSeek Harness | No (lifecycle adapter) | Yes (Bundle default or Python overlay) | Opt-in preview | Opt-in preview | Via Owner | Yes | Bundle `0.2.0-rc.10` published for DSH `0.3.0-rc.3` and `0.3.0-rc.4`; real model/Cloud/Desktop acceptance incomplete |
 | WorkBuddy | No | Yes (connector) | No | No | Via Owner | Yes | Connector 0.2.7 packaging/protocol passed; GUI Marketplace, clean-machine and restart unverified |
-| Codex | No | Yes | No | No | Via Owner | Yes | cnkang Marketplace 0.1.5; real CLI and protected Cloud passed; OpenAI directory not submitted |
-| VS Code Copilot | No | Yes (four MCP tools) | No | No | Via Owner | Yes | [CI config/protocol PASS](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/44061227907); Copilot CLI 1.0.112 PASS; VS Code 1.146.0 Copilot desktop add/restart recall PASS; GitHub Registry one-click install NOT VERIFIED |
+| Codex | No | Yes | No | No | Via Owner | Yes | cnkang Marketplace 0.1.5; real CLI and protected Cloud passed; OpenAI directory not submitted; Desktop GUI verification pending |
+| Codex lifecycle adapter | No | Uses the separate main plugin | Experimental preview | Experimental preview | Optional Owner path | Optional Owner path | Manually installed experimental 0.2.2; Desktop GUI verification pending |
+| VS Code Copilot | No | Yes (four MCP tools) | No | No | Via Owner | Yes | [CI config/protocol PASS](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/44061227907); Copilot CLI 1.0.112 and VS Code 1.146.0 desktop results are from earlier MCP versions; GitHub Registry one-click install NOT VERIFIED |
+| Claude Code and other stdio clients | No | Configuration example | No | No | Via Owner | Configuration example | Protocol compatibility only; not verified |
+
+Shared Owner and remote access in this table describe available interfaces.
+Each shared operation requires an active grant. A configuration example does
+not establish that a host has been tested.
 
 This distribution does not auto-extract conversations for any MCP host. Automatic
 capture and recall require a native provider or a lifecycle adapter. DSH automatic
@@ -90,6 +134,8 @@ live-model/Cloud and Desktop GUI acceptance remain pending.
 See the [Codex validation record](docs/codex-plugin-verification.md) for the
 tested CLI, source revisions and model providers; desktop GUI and native-memory
 adoption are separate verification boundaries.
+Hermes is the primary integration. The other harness integrations receive
+maintenance only.
 
 ## Stable stdio installation
 
@@ -101,9 +147,10 @@ checks in a terminal before connecting the host; the client connection must
 not be used to install, download models, initialize an existing collection or
 migrate data. Hermes profiles should use the native provider documented in the
 [Runtime installation guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md).
+Do not register an additional Qdrant MCP server in the same Hermes profile by default.
 
-The commands below target `qdrant-memory-mcp==0.4.0`. Verify that exact
-version on PyPI and the MCP Registry before installing it.
+The commands below target the published `qdrant-memory-mcp==0.4.0`, available
+on PyPI and the MCP Registry.
 
 Qdrant embedded, self-hosted server and Cloud, plus Ollama and OpenAI-compatible
 embeddings, are configured in the Runtime's [configuration reference](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/configuration.md).
@@ -122,7 +169,10 @@ command = "uvx"
 args = ["--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"]
 ```
 
-OpenCode `opencode.json` example:
+The [Codex plugin](plugins/qdrant-memory/README.md) also registers an MCP server.
+Choose either the plugin or manual registration for a given Codex setup.
+
+OpenCode V1 `opencode.json` example:
 
 ```json
 {
@@ -137,10 +187,36 @@ OpenCode `opencode.json` example:
 }
 ```
 
-Pi needs a separately installed MCP client/extension. In that extension, use
-`command: uvx` and the same argument list. No built-in Pi MCP support or universal
-extension config format is claimed. These are configuration examples. This
-protocol acceptance tests use the official Python MCP SDK. Host-specific evidence
+OpenCode V2, including the 2.5.1 CLI used in CI, uses `mcp.servers`:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "qdrant_memory": {
+        "type": "local",
+        "command": ["uvx", "--from", "qdrant-memory-mcp==0.4.0", "qdrant-memory-mcp", "--home", "/path/to/profile", "mcp"]
+      }
+    }
+  }
+}
+```
+
+Pi 1.10.0 provides `pi mcp add`:
+
+```sh
+pi mcp add qdrant-memory -- uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp --home "/path/to/profile" mcp
+pi mcp list
+```
+
+Older Pi versions need an upgrade or a separately installed MCP extension that
+accepts the same command and arguments. The optional
+[Pi Owner lifecycle adapter](integrations/pi/README.md) is a separate installation.
+For VS Code Copilot and Copilot CLI, use the [VS Code Copilot quickstart](docs/quickstart.md#vs-code-copilot).
+
+These are configuration examples. Protocol acceptance tests use the official
+Python MCP SDK. Host-specific evidence
 is recorded separately in the [architecture and support boundaries](docs/cross-harness-architecture.md)
 and the Runtime's [client evidence and limits](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/docs/mcp.md).
 
@@ -199,7 +275,15 @@ CI downloads the public Runtime wheel and verifies its SHA-256 against
 workflow independently checks the installed publication from PyPI.
 
 See [CI and dependency maintenance](docs/ci.md), [publishing](docs/publishing.md), [architecture](docs/architecture.md), and
-the optional [Skill](https://github.com/cnkang/skills/tree/main/qdrant-memory).
+the optional [Skill](https://github.com/cnkang/skills/tree/skills-20261220.1/qdrant-memory).
+
+### Contributing
+
+Use disposable profiles and synthetic data. Update both English and Chinese
+documentation when changing installation instructions, and record user-visible
+changes in the [changelog](CHANGELOG.md). Preserve historical release and
+validation records. Run `python scripts/check_release_pins.py` to check
+documentation against the recorded release metadata.
 
 ## Dependency boundary
 
@@ -216,7 +300,8 @@ Use the [WorkBuddy connector](integrations/workbuddy/README.md) or the
 [DSH installation guide](docs/dsh-integration.md) for explicit durable memory.
 Both reuse the Python Runtime, the four MCP tools and the canonical Skill. The published [managed launcher](integrations/managed/README.md) prepares private Python
 and CPU-model dependencies with Node.js. Thus, the managed routes do not require a
-system Python, uvx or Ollama installation. The DSH npm Bundle is blocked;
-the separate Python/uvx overlay requires its own setup. Existing Hermes profiles
+system Python, uvx or Ollama installation. DSH Bundle `0.2.0-rc.10` is published
+and installable on its supported DSH versions; only the deprecated `0.2.0-rc.6`
+is blocked. The separate Python/uvx overlay requires its own setup. Existing Hermes profiles
 and defaults are unchanged. See [architecture and version matrix](docs/cross-harness-architecture.md)
 and [validation limits](docs/dsh-validation.md).

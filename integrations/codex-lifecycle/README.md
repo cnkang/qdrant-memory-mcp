@@ -1,6 +1,10 @@
 # Qdrant Memory lifecycle experiment (Mode B) — auto-capture preview
 
-**Status: experimental local preview. NOT public-directory material.**
+**Status: experimental local preview 0.2.2. NOT public-directory material.**
+
+Use the [official Codex plugin 0.1.5](../../plugins/qdrant-memory/README.md)
+from the `cnkang` Marketplace for the supported Codex integration. That plugin
+pins MCP 0.4.0, Runtime 0.8.0 and Skill 0.4.10 and contains no lifecycle hooks.
 
 OpenAI documents plugin lifecycle hooks for **manually installed** plugins in
 Codex desktop, and states that *"Plugins containing lifecycle hooks aren't

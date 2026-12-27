@@ -13,6 +13,11 @@ HANDOFF_PENDING，不能将文件生成成功当作原生接管成功。
 自有 Marketplace **Kang's plugins**（`cnkang`）提供 **插件 0.1.5**，固定使用
 已发布到 PyPI 的 **MCP 0.4.0 / Runtime 0.8.0**，内嵌 canonical Skill 0.4.10 的
 Git 快照 `85f50ff8a880538031f27cab42c9976f571f9b2b`。
+Marketplace 安装不可变的插件提交
+[`118543bdb760d88ca0cf687c85bac032f29f68a3`](https://github.com/cnkang/qdrant-memory-mcp/tree/118543bdb760d88ca0cf687c85bac032f29f68a3/plugins/qdrant-memory)。
+此插件提供显式 MCP 工具和 Skill 辅助使用，不包含生命周期钩子。需要单独安装的
+[实验性 Codex 生命周期适配器](https://github.com/cnkang/qdrant-memory-mcp/tree/main/integrations/codex-lifecycle)
+0.2.2 不属于此插件。最新的独立 Skill 0.4.11 和 Runtime 0.8.1 不会改变此插件的固定版本。
 
 ```sh
 codex plugin marketplace add cnkang/qdrant-memory-mcp --ref main
@@ -68,4 +73,4 @@ JSON 导出/导入仍可用于其他接入方。
 
 Codex Marketplace `cnkang` 从这个公开 GitHub 仓库分发插件。OpenAI 公共目录是
 另一条独立提交渠道；这个本地 stdio 插件尚未提交到该目录。真实验收和未完成项见
-仓库验证记录。
+[验证记录](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/codex-plugin-verification.md)。

@@ -56,7 +56,11 @@ and embeds Skill `0.4.11` from the published
 [`skills-20261220.1` snapshot](https://github.com/cnkang/skills/releases/tag/skills-20261220.1)
 at commit `cbbbb1cce80c100536bd6c085d37fc619bcdd211`. The independent
 Python/uvx alternative stays on public MCP `0.4.0` and Runtime `0.8.0`.
-Neither this preview nor its CI artifact is a public Connector release.
+The `workbuddy-v0.2.8` tag at
+[`a669758f06a88f5556acfc5374dff289abb70076`](https://github.com/cnkang/qdrant-memory-mcp/commit/a669758f06a88f5556acfc5374dff289abb70076)
+was prepared as a draft. As of 2026-12-27, there is no public GitHub release for
+0.2.8. Neither this preview nor its CI artifact is a public Connector release.
+Install the published 0.2.7 connector.
 
 ## Requirements
 
