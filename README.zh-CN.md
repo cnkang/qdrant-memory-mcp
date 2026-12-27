@@ -36,7 +36,7 @@ Runtime 提供显式启用的单 owner 共享服务和 stdio 桥接。见[共享
 | [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 自有 Marketplace 0.1.5，提交 [`118543bdb760d88ca0cf687c85bac032f29f68a3`](https://github.com/cnkang/qdrant-memory-mcp/tree/118543bdb760d88ca0cf687c85bac032f29f68a3/plugins/qdrant-memory)；MCP 0.4.0、Runtime 0.8.0（`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`）、Skill 0.4.10（`85f50ff8a880538031f27cab42c9976f571f9b2b`） | 精确版本 CLI 与受保护源码/ZIP Cloud 验收通过。尚未提交 OpenAI 公共插件目录（`NOT_SUBMITTED`）；Desktop GUI 与原生记忆接管仍未验证 |
 | [DSH Bundle](docs/dsh-integration.zh-CN.md) | 已发布 npm 和 GitHub 预发行包 `0.2.0-rc.10`，支持 DSH `0.3.0-rc.3` 和 `0.3.0-rc.4`；launcher 0.1.0-rc.18、Runtime 0.8.1。**BLOCKED：** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` 缺少 `native/index.js`。 | 两个受支持的 DSH 版本均通过隔离安装、回滚和卸载检查；真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.7`；launcher 0.1.0-rc.16、Runtime 0.8.0、Skill 0.4.10 | 精确 tag 打包与协议门禁通过；Marketplace GUI 导入、干净机器配置和完整重启仍未验证。0.2.8 是未发布的草稿 |
-| [托管启动器](integrations/managed/README.md) | npm `latest` 和 `next`：`0.1.0-rc.18`，Runtime 0.8.1 | 已发布的预发行包；各适配器保留自己的 Launcher 固定版本 |
+| [托管启动器](docs/desktop-only-compatibility-and-upgrade.md#managed-launcher-versions-and-installation) | npm `latest` 和 `next`：`0.1.0-rc.18`，Runtime 0.8.1 | 已发布的预发行包；各适配器保留自己的 Launcher 固定版本 |
 | [Agent Skill](https://github.com/cnkang/skills/tree/skills-20261220.1/qdrant-memory) | Skill 0.4.11，见 [`skills-20261220.1`](https://github.com/cnkang/skills/releases/tag/skills-20261220.1) | 可选的使用指导；Codex 和 WorkBuddy 内嵌各自固定的 Skill 快照 |
 
 分发状态核对于 2026-12-27。宿主适配包各自独立版本。已发布的预发行包可以安装，
@@ -257,7 +257,7 @@ wheel 仅含分发元数据。开发依赖声明在 `[project.optional-dependenc
 
 WorkBuddy 请使用[连接器说明](integrations/workbuddy/README.md)，DSH 请使用
 [中文接入指南](docs/dsh-integration.zh-CN.md)。两者复用同一套 Runtime、四个 MCP
-工具和权威 Skill，提供明确的记忆操作。已发布的[托管启动器](integrations/managed/README.md)
+工具和权威 Skill，提供明确的记忆操作。已发布的[托管启动器](docs/desktop-only-compatibility-and-upgrade.md#managed-launcher-versions-and-installation)
 可通过 Node.js 准备私有 Python 环境、Runtime 与 CPU 模型，托管路线不需要系统
 Python、uvx 或 Ollama。DSH Bundle `0.2.0-rc.10` 已发布，可安装在受支持的 DSH 版本上；
 只有已弃用的 `0.2.0-rc.6` 被禁用。独立的 Python/uvx overlay 需要单独配置。

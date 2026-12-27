@@ -38,7 +38,7 @@ MCP, the managed launcher and the canonical Skill.
 | [Codex plugin](plugins/qdrant-memory/README.md) | cnkang Marketplace 0.1.5 at [`118543bdb760d88ca0cf687c85bac032f29f68a3`](https://github.com/cnkang/qdrant-memory-mcp/tree/118543bdb760d88ca0cf687c85bac032f29f68a3/plugins/qdrant-memory); MCP 0.4.0, Runtime 0.8.0 (`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`), Skill 0.4.10 (`85f50ff8a880538031f27cab42c9976f571f9b2b`) | Exact CLI and protected source/ZIP Cloud acceptance passed. Not submitted to the OpenAI public plugin directory (`NOT_SUBMITTED`); Desktop GUI and native-memory adoption remain unverified. |
 | [DSH Bundle](docs/dsh-integration.md) | Published npm and GitHub prerelease `0.2.0-rc.10` supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`; launcher 0.1.0-rc.18, Runtime 0.8.1. **BLOCKED:** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js`. | Isolated installation, rollback and removal passed on both supported DSH versions. Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
 | [WorkBuddy connector](integrations/workbuddy/README.md) | GitHub release `workbuddy-v0.2.7`; launcher 0.1.0-rc.16, Runtime 0.8.0, Skill 0.4.10 | Exact-tag packaging and protocol gates passed. Marketplace GUI import, clean-machine provisioning and full application restart remain unverified. 0.2.8 is an unpublished draft. |
-| [Managed launcher](integrations/managed/README.md) | npm `latest` and `next`: `0.1.0-rc.18`, Runtime 0.8.1 | Published prerelease. Each adapter retains its own Launcher pin. |
+| [Managed launcher](docs/desktop-only-compatibility-and-upgrade.md#managed-launcher-versions-and-installation) | npm `latest` and `next`: `0.1.0-rc.18`, Runtime 0.8.1 | Published prerelease. Each adapter retains its own Launcher pin. |
 | [Agent Skill](https://github.com/cnkang/skills/tree/skills-20261220.1/qdrant-memory) | Skill 0.4.11 in [`skills-20261220.1`](https://github.com/cnkang/skills/releases/tag/skills-20261220.1) | Optional usage guidance. Codex and WorkBuddy embed their own pinned Skill snapshots. |
 
 Distribution status was checked on 2026-12-27. The host adapters keep independent
@@ -298,7 +298,7 @@ for end users.
 
 Use the [WorkBuddy connector](integrations/workbuddy/README.md) or the
 [DSH installation guide](docs/dsh-integration.md) for explicit durable memory.
-Both reuse the Python Runtime, the four MCP tools and the canonical Skill. The published [managed launcher](integrations/managed/README.md) prepares private Python
+Both reuse the Python Runtime, the four MCP tools and the canonical Skill. The published [managed launcher](docs/desktop-only-compatibility-and-upgrade.md#managed-launcher-versions-and-installation) prepares private Python
 and CPU-model dependencies with Node.js. Thus, the managed routes do not require a
 system Python, uvx or Ollama installation. DSH Bundle `0.2.0-rc.10` is published
 and installable on its supported DSH versions; only the deprecated `0.2.0-rc.6`
