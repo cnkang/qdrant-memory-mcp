@@ -18,7 +18,7 @@ def test_modern_profile_is_private_and_dependency_only():
     assert not project["dependencies"] and not project.get("scripts")
     assert profile["tool"]["setuptools"] == {"packages": [], "py-modules": []}
     assert project["optional-dependencies"]["modern"] == [
-        "httpx2>=2.18.1,<3",
+        "httpx2>=2.18.2,<3",
         "mcp>=2.3,<3",
     ]
 

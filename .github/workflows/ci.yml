@@ -528,10 +528,10 @@ jobs:
         include:
           - profile: minimum
             sdk: 'mcp==2.3.0'
-            transport: 'httpx2==2.18.1'
+            transport: 'httpx2==2.18.2'
           - profile: latest
             sdk: 'mcp>=2.3,<3'
-            transport: 'httpx2>=2.18.1,<3'
+            transport: 'httpx2>=2.18.2,<3'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
