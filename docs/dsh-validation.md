@@ -4,6 +4,15 @@ Validation is separated into protocol tests, real dependency/model preparation,
 and actual desktop conversations. No synthetic model fixture is described as a
 real model/GUI acceptance result.
 
+## Current DSH support (2026-12-27)
+
+The [published Bundle 0.2.0-rc.10](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10)
+supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`, with Launcher `0.1.0-rc.18` and
+Runtime `0.8.1`. Both host versions passed isolated installation, storage-mode,
+rollback and removal checks. Protected Cloud and Desktop GUI verification remain
+pending. DSH `0.3.0-rc.5`, `0.4.0-rc.1` and `0.4.0-alpha.3` are outside the
+declared range. The dated records below retain their original results.
+
 Earlier baseline checks: 94 Python distribution tests, 22 Node tests and two explicit
 official DSH integration tests passed. WorkBuddy's deterministic connector build,
 wheel/sdist build, metadata checks, Ruff and workflow lint also passed.
@@ -55,10 +64,10 @@ Fail-closed behavior on other hosts:
   `next` means "rejected safely", not "supported".
 <a id="dsh-030-rc4-qualification"></a>
 
-## DSH rc.4 compatibility in candidate source
+## DSH rc.4 compatibility in published Bundles
 
-The candidate Bundle source enables exactly DSH `0.3.0-rc.3` or
-`0.3.0-rc.4`, without enabling untested later prereleases. The published npm
+The published Bundle `0.2.0-rc.10` enables exactly DSH `0.3.0-rc.3` or
+`0.3.0-rc.4`, without enabling untested later prereleases. The earlier published npm
 Bundle `0.2.0-rc.8` supports those same two host versions. The earlier
 published `0.2.0-rc.7` archive continues to require exactly rc.3; this is not
 a recommendation to override its engine requirement. The fixed packed-Host
@@ -70,7 +79,10 @@ shipped dependency pins, the Launcher version, or a user's DSH installation.
 
 ## DSH 0.3.0-rc.4 qualification (2026-12-18)
 
-**Not supported.** The official npm `next` moved to `0.3.0-rc.4` for DSH and
+Historical probe: this initial rc.4 check failed. Later rc.4 qualification
+allowed Bundles rc.8 and rc.10 to support rc.4; see the current support section above.
+
+**Not supported at the time of this probe.** The official npm `next` moved to `0.3.0-rc.4` for DSH and
 its named MCP Client and filesystem Skill provider. The
 [GitHub probe](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50076689868/job/154386164120)
 stopped at npm audit before host acceptance. Six high-severity package

@@ -9,9 +9,12 @@ cannot fix missing files. Use an exact Bundle version tested with your DSH host.
 Keep working installations and their data in place. Do not downgrade, change
 providers or migrate a profile to work around this packaging issue.
 
-This document describes the `0.2.0-rc.10` candidate. Keep using the
-published `0.2.0-rc.8` archive on DSH `0.3.0-rc.3` and `0.3.0-rc.4`
-until the candidate is released. The npm-only rc.9 candidate was not promoted.
+This document describes the `0.2.0-rc.10` published prerelease, available on npm
+(`latest` and `next` as of 2026-12-27) and as a
+[GitHub prerelease](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10).
+It supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`. The previous published
+`0.2.0-rc.8` remains available with Launcher `0.1.0-rc.16` and Runtime `0.8.0`.
+The npm-only rc.9 release has no GitHub release and uses Launcher `0.1.0-rc.17`.
 Back up the profile before upgrading DSH separately. Installing the Bundle
 does not upgrade DSH. The official DSH MCP adapter is resolved from the
 Host and used only for stdio. Unified Owner uses the Runtime's verified-TLS
@@ -72,12 +75,24 @@ A direct directory pack is not a release artifact. See the
 A corrected public package requires a separately authorized **new version**.
 Protected Cloud and Desktop acceptance remain incomplete.
 
+## Install
+
+After checking the requirements below and approving the downloads, prepare the
+backend and install the exact published Bundle:
+
+```sh
+npm install --global @cnkang/qdrant-memory-launcher@0.1.0-rc.18
+qdrant-memory-launcher prepare dsh
+dsh plugin --profile <name> add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.10
+```
+
 ## Requirements
 
 - DeepSeek Harness `0.3.0-rc.3` or `0.3.0-rc.4`, exactly, enforced by the
-  staged `engines.dsh`. DSH refuses to install this candidate on other versions and
+  staged `engines.dsh`. DSH refuses to install this Bundle on other versions and
   skips it at startup if the host changes ("is incompatible with dsh").
-  Other DSH prereleases are not supported. DSH lets a user
+  Other DSH prereleases are not supported. As of 2026-12-27, this includes the
+  newer DSH host releases `0.3.0-rc.5`, `0.4.0-rc.1` and `0.4.0-alpha.3`. DSH lets a user
   grant an exact-version exemption with `dsh plugin allow-version`; that is an
   explicit risk acceptance, not a supported configuration.
 - Node.js `^24.22.3 || >=26.13.1`, as required by the supported DSH hosts.
@@ -102,7 +117,7 @@ One profile has one owner for embedded storage.
 
 ## Future upgrades
 
-Wait for a verified replacement. Never use an unpinned plugin update.
+Upgrade only to a verified exact version. Never use an unpinned plugin update.
 Disconnect the profile before an upgrade. FastEmbed 0.9.0-to-0.9.1 upgrades require an authorized export and
 re-embedding into a new profile/collection; keep the previous launcher and data
 until verification. See [pipeline upgrade guidance](https://github.com/cnkang/qdrant-memory-mcp/blob/main/integrations/managed/README.md#package-integrity).

@@ -11,6 +11,14 @@ connector does not initialize its storage. 0.4.0 is available on
 [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0).
 The [optional SDK 2.x/HTTPX2 path](releases/0.4.0.md#optional-isolated-stdio) uses a separate venv.
 
+Hermes users should start with the official
+[Hermes Plugin Catalog](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/qdrant-memory.yaml)
+(0.8.1, requires Hermes 1.0.1 or later) and the
+[native installation guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md).
+Do not add a second Qdrant MCP registration to the same Hermes profile by default.
+For other agents, this quickstart installs MCP 0.4.0. The separately published
+Runtime 0.8.1 does not change that dependency.
+
 ## 1. Start the embedding service
 
 If Ollama and `qwen3-embedding:4b` are already installed, open Ollama and continue.
@@ -117,7 +125,7 @@ VS Code process cannot find `uvx`, use its absolute path as `command`. This
 path offers explicit memory search, add, update and delete; it does not
 automatically extract conversation history and needs no Hermes or Agent Skill.
 
-For a pre-release test, build the wheel with `uv build --wheel`. Create a
+To test a local build from `main` or a future candidate, build the wheel with `uv build --wheel`. Create a
 separate virtual environment with `uv venv`, activate it, and install the wheel
 with `uv pip install /path/to/qdrant_memory_mcp-0.4.0-py3-none-any.whl`.
 Set `command` to the absolute path of the installed `qdrant-memory-mcp`
@@ -143,6 +151,7 @@ session and let it start the replacement.
 | VS Code Copilot desktop, 0.3.6 candidate | PASS — VS Code 1.146.0 on macOS arm64, Copilot harness, workspace `.mcp.json`, local wheel, Runtime 0.7.2 from PyPI, MCP SDK 2.3.0. Previous-version recall, add, search, restart recall, update and delete passed. |
 | VS Code Copilot desktop, PyPI 0.3.5 | PASS — VS Code 1.146.0, Runtime 0.7.1. Discovered all four tools and recalled a record after restart in a fresh session. |
 | VS Code Copilot desktop, PyPI 0.3.6 | Published. The host result above was recorded with the candidate wheel; a public-package re-run is not recorded. |
+| MCP 0.4.0 release acceptance | PASS — public wheel/sdist with SDK 1.x/2.x, followed by six tests after a fresh PyPI install. [Publish workflow](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50233941031). This release record does not include a VS Code or Copilot GUI run with MCP 0.4.0. |
 | MCP 0.3.7 release acceptance | PASS — public wheel/sdist install, SDK 1.x/2.x checks and stdio protocol gate. [Publish workflow](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/45138420470) |
 | Copilot CLI | PASS — GitHub Copilot CLI 1.0.112 discovered all four tools and made real stdio add/search calls with published `qdrant-memory-mcp==0.3.5`; a fresh CLI process and session recalled the same synthetic record after the MCP process restarted |
 | GitHub Registry one-click install | NOT VERIFIED; manual configuration does not establish catalog installation |
@@ -157,8 +166,23 @@ the MCP process stopped and a new Copilot session launched a new process.
 The update changed the text while preserving the ID. After deletion, a search
 for the marker returned no result with that marker or ID.
 
-The MCP Registry metadata for `0.3.5` is active/latest, but that status does not
-verify a GitHub catalog one-click installation.
+As of 2026-12-27, the MCP Registry entry `io.github.cnkang/qdrant-memory`
+marks `0.4.0` as active/latest. Registry publication does not verify a GitHub
+catalog one-click installation.
+
+### GitHub Copilot CLI
+
+Complete steps 1–3 with a separate profile, then register the same published package:
+
+```sh
+copilot mcp add qdrant-memory -- uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp --home "/path/to/copilot-profile" mcp
+copilot mcp list
+```
+
+This command saves the server in `~/.copilot/mcp-config.json`. Copilot CLI also
+reads a trusted project's `.mcp.json`; choose one registration for the profile.
+See [GitHub's Copilot CLI guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers).
+Copilot CLI provides explicit MCP tools through this connection.
 
 ### WorkBuddy and other stdio MCP clients
 
@@ -186,7 +210,9 @@ The configuration below targets MCP 0.4.0, pinned to Runtime 0.8.0.
 If the desktop client cannot find `uvx`, set `command` to its absolute path.
 See the [client examples](../README.md#connect-a-client) for Codex, OpenCode and
 Pi extensions. They use the same command/arguments with client-specific syntax.
-Pi requires a separately installed MCP extension.
+Pi 1.10.0 supports `pi mcp add`; older Pi versions need an upgrade or a separate
+MCP extension. OpenCode V1 and V2 use different configuration layouts, both shown
+in the client examples.
 
 ## 5. Confirm a save and recall
 

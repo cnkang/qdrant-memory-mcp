@@ -1,6 +1,6 @@
 # Unified DSH bundle release acceptance
 
-## 0.2.0-rc.10 candidate (unpublished)
+## 0.2.0-rc.10 published prerelease
 
 The default Legacy route selects the public
 [Launcher 0.1.0-rc.18](../../launcher-releases/0.1.0-rc.18.json) and Runtime
@@ -12,18 +12,23 @@ does not upgrade a separately configured Owner or migrate profile data.
 The Launcher's Runtime path still installs standard HTTPX `0.28.1`.
 Runtime guards affected behavior on its own HTTP paths; the dependency
 finding remains and the guards do not cover independently configured host
-HTTP clients. The rc.9 release exception does not transfer to this candidate.
-The packed Bundle and its selected Launcher environment require their own
-release checks. Continue recommending the published rc.8 pending release.
+HTTP clients. The rc.9 release exception does not transfer to rc.10.
+The [rc.10 release](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10),
+published on 2026-12-20, records its own one-time maintainer approval for this
+HTTPX finding. Its packed production npm audit reported zero findings. Both
+supported DSH versions passed isolated package installation, storage-mode checks,
+rollback and removal without losing existing profile data. Protected DSH Cloud
+and Desktop GUI acceptance remain unverified. As of 2026-12-27, npm `latest` and
+`next` both point to rc.10.
 
-## 0.2.0-rc.9 (npm candidate only)
+## 0.2.0-rc.9 (npm only)
 
-The archive is publicly downloadable under `candidate-rc9`; `latest` and
-`next` remained on rc.8. Its GitHub release was not published. Launcher rc.17
+The archive is publicly downloadable under `candidate-rc9`; when rc.9 was
+published, `latest` and `next` remained on rc.8. Its GitHub release was not published. Launcher rc.17
 has an affected `grpcio==1.84.0` lock; the advisory affects AsyncIO servers,
 not the client's ordinary use, but the affected dependency in the shipped
 lock was outside rc.9's approved HTTPX exception. Use the stable recommendation
-rather than this candidate.
+rather than this npm-only release.
 
 The only deployment pin change is the default Legacy route: it selects the
 public [Launcher 0.1.0-rc.17](../../launcher-releases/0.1.0-rc.17.json), which
@@ -110,7 +115,7 @@ Python lock includes `httpx==0.28.1`, affected by
 Protected Cloud and supported Desktop acceptance remain open.
 
 > Historical acceptance record. The DSH versions below are **not supported**.
-> Only DSH `0.3.0-rc.3` is supported; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
+> The published Bundle supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`; see [supported DSH version](../dsh-integration.md#supported-dsh-version).
 
 ## Baseline and gaps (2026-11-09)
 

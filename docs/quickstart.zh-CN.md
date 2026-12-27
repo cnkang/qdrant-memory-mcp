@@ -9,6 +9,13 @@ Runtime 0.8.0；仍需 Python/uv 和一次 profile 配置。普通 MCP 只执行
 [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0)。
 [可选 SDK 2.x/HTTPX2 路径](releases/0.4.0.zh-CN.md#可选隔离-stdio)另用独立 venv。
 
+Hermes 用户请优先使用官方
+[Hermes Plugin Catalog](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/qdrant-memory.yaml)
+（0.8.1，需要 Hermes 1.0.1 或更高版本）和
+[原生安装指南](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md)。
+默认不要在同一个 Hermes profile 中再注册一个 Qdrant MCP 服务。
+其他 Agent 通过本快速开始安装 MCP 0.4.0。单独发布的 Runtime 0.8.1 不会改变该依赖。
+
 ## 1. 准备 Embedding 模型
 
 已经安装 Ollama 和 `qwen3-embedding:4b`：打开 Ollama，直接进入下一步，
@@ -108,7 +115,7 @@ Manifest 中可选的 `--home` 必须位于位置参数 `mcp` 之前。如果 VS
 `uvx`，把 `command` 改成它的绝对路径。这条路径只提供显式的记忆搜索、新增、更新和删除；
 不会自动提取对话，也不需要安装 Hermes 或 Agent Skill。
 
-发布前可以用 `uv build --wheel` 构建候选 wheel，再用 `uv venv` 创建并激活独立虚拟环境，
+如需测试 `main` 的本地构建或未来候选版，可以用 `uv build --wheel` 构建 wheel，再用 `uv venv` 创建并激活独立虚拟环境，
 运行 `uv pip install /path/to/qdrant_memory_mcp-0.4.0-py3-none-any.whl` 安装。
 将 `command` 指向安装后的
 `qdrant-memory-mcp` 可执行文件的绝对路径，`args` 设为
@@ -131,6 +138,7 @@ Embedded profile 同一时间只允许一个 writer lease。修改 `.mcp.json` �
 | VS Code Copilot 桌面版，0.3.6 候选包 | PASS — macOS arm64，VS Code 1.146.0，Copilot harness，工作区 `.mcp.json`，本地 wheel，PyPI Runtime 0.7.2，MCP SDK 2.3.0。旧版记录召回、新增、搜索、重启召回、更新和删除均通过。 |
 | VS Code Copilot 桌面版，PyPI 0.3.5 | PASS — VS Code 1.146.0，Runtime 0.7.1。发现四个工具，重启后在新会话成功召回。 |
 | VS Code Copilot 桌面版，PyPI 0.3.6 | 已发布。上一条宿主结果使用候选 wheel；未记录用公开包复测的结果。 |
+| MCP 0.4.0 发布验收 | PASS — 公开 wheel/sdist 通过 SDK 1.x/2.x 检查，随后从 PyPI 全新安装并通过六项测试。[发布 workflow](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50233941031)。该发布记录不包含 MCP 0.4.0 的 VS Code 或 Copilot GUI 测试。 |
 | MCP 0.3.7 发布验收 | 通过：公开 wheel/sdist 安装、SDK 1.x/2.x 检查和 stdio 协议门禁。[发布 workflow](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/45138420470) |
 | Copilot CLI | PASS — GitHub Copilot CLI 1.0.112 已发现四个工具，并通过 stdio 对公开发布的 `qdrant-memory-mcp==0.3.5` 实际调用新增和搜索；重启 MCP 进程后，新 CLI 进程和会话召回了同一条合成记录 |
 | GitHub Registry 一键安装 | NOT VERIFIED；手动配置不等于目录安装 |
@@ -143,7 +151,22 @@ Embedded profile 同一时间只允许一个 writer lease。修改 `.mcp.json` �
 启动新进程后，搜索均返回该 ID。更新后的文本也能读回，ID 保持一致。删除后，
 再次搜索该标记，结果中没有该标记或 ID。
 
-MCP Registry 元数据将 `0.3.5` 标记为 active/latest；这不能证明 GitHub 目录一键安装已通过。
+截至 2026-12-27，MCP Registry 条目 `io.github.cnkang/qdrant-memory` 将
+`0.4.0` 标记为 active/latest。Registry 发布不能证明 GitHub 目录一键安装已通过。
+
+### GitHub Copilot CLI
+
+使用独立 profile 完成步骤 1–3，然后注册同一个已发布的包：
+
+```sh
+copilot mcp add qdrant-memory -- uvx --from qdrant-memory-mcp==0.4.0 qdrant-memory-mcp --home "/path/to/copilot-profile" mcp
+copilot mcp list
+```
+
+此命令将服务保存到 `~/.copilot/mcp-config.json`。Copilot CLI 也会读取受信任项目的
+`.mcp.json`；同一 profile 只选择一种注册方式。参见
+[GitHub Copilot CLI 指南](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)。
+Copilot CLI 通过此连接提供显式 MCP 工具。
 
 ### WorkBuddy 与其他 stdio MCP 客户端
 
@@ -168,8 +191,9 @@ WorkBuddy 中添加自定义 stdio MCP，使用以下配置；将路径替换为
 ```
 
 如果桌面客户端找不到 `uvx`，将 `command` 改为它的绝对路径。
-Codex、OpenCode、Pi 扩展的配置格式见 [客户端示例](../README.zh-CN.md#客户端示例)，
-使用同样的命令和参数即可；Pi 需要单独安装支持 MCP 的扩展。
+Codex、OpenCode、Pi 的配置格式见 [客户端示例](../README.zh-CN.md#客户端示例)，
+使用同样的命令和参数即可。Pi 1.10.0 支持 `pi mcp add`；较早的 Pi 版本需要升级或
+单独安装 MCP 扩展。OpenCode V1 和 V2 的配置格式不同，客户端示例中均有说明。
 
 ## 5. 保存并验证第一条记忆
 

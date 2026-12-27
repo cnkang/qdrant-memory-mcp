@@ -1,5 +1,13 @@
 # Qdrant Memory for Codex: engineering and acceptance record
 
+> Current status as of 2026-12-27: the `cnkang` Marketplace installs Codex plugin
+> 0.1.5 from commit `118543bdb760d88ca0cf687c85bac032f29f68a3`, with MCP 0.4.0,
+> Runtime 0.8.0 and Skill 0.4.10.
+> [Protected CLI Cloud acceptance](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/50417857919)
+> passed for source and ZIP. The OpenAI public directory status is `NOT_SUBMITTED`;
+> Desktop GUI and native-memory adoption remain unverified. The dated records
+> below preserve the state at the time of each check.
+
 ## Portable 0.1.5 preparation (2026-12-18)
 
 Pins: public MCP 0.4.0, Runtime 0.8.0; canonical Skill snapshot 0.4.10 at

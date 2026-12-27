@@ -9,7 +9,14 @@
 
 ## 支持的 DSH 版本
 
-[Bundle 0.2.0-rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8) 已发布，支持 DSH `0.3.0-rc.3` 和 `0.3.0-rc.4`，配套 launcher `0.1.0-rc.16` 与 Runtime `0.8.0`。下方 Python/uvx overlay 仍只支持 DSH `0.3.0-rc.3`。请勿绕过版本检查；升级 DSH 前请先备份 profile。
+[Bundle 0.2.0-rc.10](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10) 已发布，支持 DSH `0.3.0-rc.3` 和 `0.3.0-rc.4`，配套 launcher `0.1.0-rc.18` 与 Runtime `0.8.1`。下方 Python/uvx overlay 仍只支持 DSH `0.3.0-rc.3`。请勿绕过版本检查；升级 DSH 前请先备份 profile。
+
+截至 2026-12-27，Bundle 的 npm `latest` 和 `next` 均指向 `0.2.0-rc.10`。
+DSH 宿主的 npm 渠道版本更新：`latest` 为 `0.3.0-rc.5`，`next` 为 `0.4.0-rc.1`，
+`alpha` 为 `0.4.0-alpha.3`。这些宿主版本不在 Bundle 声明的范围内，尚未验证。
+安装前请检查 `dsh --version`。之前的 Bundle `0.2.0-rc.8` 仍可安装，使用
+Launcher `0.1.0-rc.16` 和 Runtime `0.8.0`。Bundle `0.2.0-rc.9` 仅在 npm 上提供，
+使用 Launcher `0.1.0-rc.17`。
 
 **BLOCKED：请勿安装或更新到 npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`。**
 这个已弃用的压缩包缺少 `native/index.js`，无法加载。备份并保留现有可用 profile 及数据；
@@ -19,15 +26,30 @@
 它不提供原生自动记忆。不要在同一 profile 同时启用 overlay 和 Bundle。
 现有安装的恢复方法见 [Bundle 说明](../integrations/dsh/bundle/README.md)。
 
+## 安装已发布的 Bundle
+
+使用 Node.js `^24.22.3 || >=26.13.1`，并确保 `PATH` 中有 `pnpm`。
+先准备此 Bundle 选择的 Launcher，再将精确版本的 Bundle 安装到独立的 DSH profile：
+
+```sh
+npm install --global @cnkang/qdrant-memory-launcher@0.1.0-rc.18
+qdrant-memory-launcher prepare dsh
+dsh plugin --profile <name> add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.10
+```
+
+准备过程会下载私有 Python 依赖和 CPU embedding 模型。升级现有安装前，请备份
+profile 并停止 DSH。保留之前的 Launcher 以便回滚。Bundle 不会迁移数据，也不会升级
+单独配置的 Owner。
+
 ## Bundle 原生生命周期
 
-公开 Bundle 包含原生适配器。自动召回、注入和候选提取默认均关闭；真实模型、Cloud 和桌面 GUI 不在此发布验收范围。参见[原生设计](dsh-native/design.zh-CN.md)和[验证记录](dsh-validation.md)。
+公开 Bundle 包含原生生命周期适配器。默认模式为 `legacy`，只提供显式 MCP 工具。自动召回、注入和候选提取默认均关闭；真实模型、Cloud 和桌面 GUI 不在此发布验收范围。参见[原生设计](dsh-native/design.zh-CN.md)和[验证记录](dsh-validation.md)。
 
 ## 备选：Python/uvx overlay
 
-下文示例面向 qdrant-memory-mcp==0.4.0 和 Runtime 0.8.0。待 0.4.0 在
-[PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) 公开后再用
-`qdrant-memory-mcp-0.4.0.cordis.yml`。此前按[已发布的 0.3.7 指南](https://github.com/cnkang/qdrant-memory-mcp/blob/5e76ed098ed99b2e5206c413b65c61e57a792653/docs/dsh-integration.zh-CN.md)
+下文示例面向 qdrant-memory-mcp==0.4.0 和 Runtime 0.8.0。MCP 0.4.0 已在
+[PyPI](https://pypi.org/project/qdrant-memory-mcp/0.4.0/) 公开，请使用
+`qdrant-memory-mcp-0.4.0.cordis.yml`。现有安装可继续参考[之前的 0.3.7 指南](https://github.com/cnkang/qdrant-memory-mcp/blob/5e76ed098ed99b2e5206c413b65c61e57a792653/docs/dsh-integration.zh-CN.md)，
 使用 `qdrant-memory-mcp==0.3.7` 与 `qdrant-memory-mcp-0.3.7.cordis.yml`。
 此 overlay 路径无需检出源码。
 
@@ -412,7 +434,9 @@ Bundle 和 Python overlay。其他 profile 不受影响。
 
 ## 安装共用 Skill
 
-唯一权威来源是 [cnkang/skills 的 qdrant-memory](https://github.com/cnkang/skills/tree/main/qdrant-memory)。
+唯一权威来源是 [cnkang/skills 的 qdrant-memory](https://github.com/cnkang/skills/tree/skills-20261220.1/qdrant-memory)。
+已发布的 `skills-20261220.1` 快照包含 Skill 0.4.11。Bundle 不内嵌 Skill；
+Skill 辅助使用是可选的。
 把整个目录及其 references 安装到项目的 `.agents/skills/qdrant-memory`，或者用
 DSH 的 `customSkillDirs` 指向包含该目录的已审核 checkout。支持符号链接的系统
 可以链接到权威 checkout。DSH 会识别 `qdrant-memory/SKILL.md`，无需维护另一套

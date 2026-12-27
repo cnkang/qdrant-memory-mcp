@@ -11,18 +11,19 @@ advanced users and is not part of the ZIP.
 [WorkBuddy's connector specification](https://open.workbuddy.cn/en/docs/connector)
 requires at least 5.0.0 for managed Node.js and npm registry fields on stdio
 servers. This is a schema minimum, not a GUI acceptance result. The
-[published 0.2.6 ZIP](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.6)
+[published 0.2.7 ZIP](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.7)
 declares:
 
 ```json
 "command": "npx",
-"args": ["-y", "@cnkang/qdrant-memory-launcher@0.1.0-rc.10", "mcp", "workbuddy", "--auto-setup"],
+"args": ["-y", "@cnkang/qdrant-memory-launcher@0.1.0-rc.16", "mcp", "workbuddy", "--auto-setup"],
 "runtime": {"type": "node", "version": "20"},
 "npmRegistries": ["https://registry.npmjs.org"]
 ```
 
-That ZIP uses Runtime 0.6.2 and Skill 0.4.4. The unpublished 0.2.7 [source preview](../integrations/workbuddy/mcp.json)
-uses launcher `0.1.0-rc.15`, Runtime 0.7.3 and Skill 0.4.9. Check the ZIP's
+That ZIP uses Runtime 0.8.0 and Skill 0.4.10. The unpublished 0.2.8 [source draft](../integrations/workbuddy/mcp.json)
+uses launcher `0.1.0-rc.18`, Runtime 0.8.1 and Skill 0.4.11. The earlier published
+0.2.6 ZIP uses launcher `0.1.0-rc.10`, Runtime 0.6.2 and Skill 0.4.4. Check the ZIP's
 `provenance.json` and `mcp.json` together; the connector version alone does
 not identify the tested bytes.
 
@@ -69,9 +70,12 @@ and collection files remain in place. Incompatible data must fail closed.
 
 ## Release boundary
 
-The 0.2.7 candidate uses a published Runtime wheel but pins Skill 0.4.9
-at [merged commit `4220a1b`](https://github.com/cnkang/skills/commit/4220a1b39bed505a824c3f6741afea88f5cc2451),
-not the [published 0.4.9 snapshot](https://github.com/cnkang/skills/releases/tag/skills-20261128.1).
+The published 0.2.7 connector uses a published Runtime wheel and pins Skill 0.4.10
+at [merged commit `85f50ff`](https://github.com/cnkang/skills/commit/85f50ff8a880538031f27cab42c9976f571f9b2b).
+That commit is distinct from the
+[published Skill 0.4.10 snapshot](https://github.com/cnkang/skills/releases/tag/skills-20261219.1).
+The 0.2.8 draft selects Skill 0.4.11 from
+[`skills-20261220.1`](https://github.com/cnkang/skills/releases/tag/skills-20261220.1).
 Check the exact commit, not just the version. The release workflow checks
 the launcher's public registry integrity and the exact Skill checkout. It
 does not verify that the Skill commit has its own published snapshot.
