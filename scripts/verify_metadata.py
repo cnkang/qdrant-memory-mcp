@@ -1,6 +1,7 @@
 """Check packaging, ownership, schema and source-free wheel before installation."""
 
 import configparser
+import importlib.util
 import json
 import re
 import subprocess
@@ -60,6 +61,16 @@ def verify():
     assert project["scripts"] == {"qdrant-memory-mcp": "qdrant_memory.standalone:main"}
     marker = f"<!-- mcp-name: {server['name']} -->"
     assert marker in (ROOT / "README.md").read_text(encoding="utf-8")
+    spec = importlib.util.spec_from_file_location(
+        "check_release_pins",
+        Path(__file__).resolve().with_name("check_release_pins.py"),
+    )
+    pins = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pins)
+    try:
+        pins.check(ROOT)
+    except SystemExit as error:
+        raise AssertionError(str(error)) from error
     tracked = (
         subprocess.check_output(
             [

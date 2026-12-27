@@ -4,7 +4,7 @@ Validation is separated into protocol tests, real dependency/model preparation,
 and actual desktop conversations. No synthetic model fixture is described as a
 real model/GUI acceptance result.
 
-## Current DSH support (2026-12-27)
+## DSH support (2026-12-27)
 
 The [published Bundle 0.2.0-rc.10](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10)
 supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`, with Launcher `0.1.0-rc.18` and
