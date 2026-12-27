@@ -14,8 +14,7 @@ every conversation.
 [Bundle 0.2.0-rc.10](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10) is published for DSH `0.3.0-rc.3` and `0.3.0-rc.4`, with launcher `0.1.0-rc.18` and Runtime `0.8.1`. The separate Python/uvx overlay below still supports only DSH `0.3.0-rc.3`. Do not bypass the host check; back up the profile before upgrading DSH.
 
 As of 2026-12-27, npm `latest` and `next` for the Bundle both point to
-`0.2.0-rc.10`. The DSH host's npm channels are newer: `latest` is `0.3.0-rc.5`,
-`next` is `0.4.0-rc.1`, and `alpha` is `0.4.0-alpha.3`. These host versions are
+`0.2.0-rc.10`. The DSH host's npm channels are newer: `latest` and `next` are `0.4.0-rc.1`, and `alpha` is `0.4.0-alpha.3`. These host versions are
 outside the Bundle's declared range and are not verified. Check `dsh --version`
 before installing. The previous Bundle `0.2.0-rc.8` remains installable with
 Launcher `0.1.0-rc.16` and Runtime `0.8.0`. Bundle `0.2.0-rc.9` is available on
