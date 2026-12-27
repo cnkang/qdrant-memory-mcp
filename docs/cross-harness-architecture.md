@@ -66,7 +66,7 @@ Never remove locks or change fingerprints to force compatibility.
 | Python MCP | 0.4.0 | Public release pins Runtime 0.8.0; 0.3.7 remains available |
 | Runtime | 0.8.0 | Public PyPI release pinned by Python MCP 0.4.0 and Launcher rc.16 |
 | Latest Runtime | 0.8.1 | Public GitHub and PyPI release; also selected by the official Hermes Plugin Catalog. Requires Hermes 1.0.1 or later for native use |
-| Node launcher | 0.1.0-rc.18 | Public npm prerelease on `latest` and `next` with Runtime 0.8.1. Published DSH Bundle rc.10 and the unpublished WorkBuddy 0.2.8 draft use rc.18. Published WorkBuddy 0.2.7 and DSH Bundle rc.8 use rc.16 with Runtime 0.8.0. The Launcher source on `main` remains rc.16. |
+| Node launcher | 0.1.0-rc.18 | Public npm prerelease on `latest` and `next` with Runtime 0.8.1. Published DSH Bundle rc.10 and the unpublished WorkBuddy 0.2.8 draft use rc.18. Published WorkBuddy 0.2.7 and DSH Bundle rc.8 use rc.16 with Runtime 0.8.0. The Launcher source on `main` remains 0.1.0-rc.16. |
 | DSH bundle | 0.2.0-rc.10 | Published npm prerelease for DSH `0.3.0-rc.3` and `0.3.0-rc.4`. BLOCKED: the deprecated npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js` and cannot load. See the [DSH guide](dsh-integration.md). |
 | Bootstrap | uv 0.13.1 / Python 3.11.15 | Fixed platform artifacts, verified uv hash |
 | Codex plugin | 0.1.5 | Installable from the `cnkang` Marketplace at `118543bdb760d88ca0cf687c85bac032f29f68a3`; MCP 0.4.0, Runtime 0.8.0, Skill 0.4.10. OpenAI public directory: `NOT_SUBMITTED` |
