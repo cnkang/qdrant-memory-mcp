@@ -216,7 +216,7 @@ def test_published_workbuddy_can_replace_draft_documentation(tmp_path):
                     f"Runtime {receipt['runtime_version']}, Skill {skill['version']} | Published |\n"
                 )
         path.write_text("".join(lines), encoding="utf-8")
-    with pytest.raises(SystemExit, match="published status for"):
+    with pytest.raises(SystemExit, match="expected published status"):
         checker().check(root)
 
     # Remove remaining draft labels from the synthetic published release.
