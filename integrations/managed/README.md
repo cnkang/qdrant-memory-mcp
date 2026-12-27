@@ -112,7 +112,7 @@ fingerprints or ownership records to force compatibility.
 
 `runtime.json`, `requirements.lock` and `bootstrap.mjs` record the exact
 versions and integrity checks. See [third-party notices](THIRD_PARTY_NOTICES.md).
-The private MCP SDK uses HTTPX2 2.18.1, which includes the
+The private MCP SDK uses HTTPX2 2.18.2, which includes the
 [upstream redirect fix](https://github.com/pydantic/httpx2/security/advisories/GHSA-5r6f-m46c-mphm).
 The launcher continues to use the Runtime's compatible local stdio entry point.
 Runtime and qdrant-client still install standard HTTPX; the HTTPX2 update does
