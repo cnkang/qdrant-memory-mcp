@@ -1,4 +1,4 @@
-# Requires the unreleased preview Runtime checkout, not the current PyPI pin.
+# Opt-in Shared Owner configuration for published Runtime 0.8.0 or 0.8.1.
 [mcp_servers.qdrant-memory-shared]
 command = "/absolute/path/shared-runtime-env/bin/qdrant-memory"
 args = ["shared-mcp", "--url", "http://127.0.0.1:8765"]

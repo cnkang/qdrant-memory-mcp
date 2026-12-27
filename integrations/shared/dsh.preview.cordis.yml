@@ -1,4 +1,4 @@
-# Unreleased checkout preview. Does not install/modify the managed DSH bundle.
+# Opt-in Shared Owner configuration; does not install or modify the managed DSH bundle.
 # Host operator injects a distinct credential; no database/model profile in client.
 - insert:
     - id: cnkang-qdrant-memory-shared-preview

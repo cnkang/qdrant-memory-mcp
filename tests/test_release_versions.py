@@ -28,13 +28,19 @@ def _bundle_launcher_receipt():
         for token in host.replace("'", " ").replace('"', " ").split()
         if token.startswith("@cnkang/qdrant-memory-launcher@")
     )
-    return json.loads((ROOT / f"launcher-releases/{pin}.json").read_text(encoding="utf-8"))
+    return json.loads(
+        (ROOT / f"launcher-releases/{pin}.json").read_text(encoding="utf-8")
+    )
 
 
 def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
     """Keep stable installation first and host artifact claims separate."""
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    runtime = json.loads((ROOT / "runtime-source.json").read_text(encoding="utf-8"))["version"]
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]
+    runtime = json.loads((ROOT / "runtime-source.json").read_text(encoding="utf-8"))[
+        "version"
+    ]
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     chinese = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
     for name, text, quickstart in (
@@ -45,8 +51,14 @@ def test_readmes_prioritize_stable_stdio_and_label_host_candidates():
         assert f"qdrant-memory-mcp=={project['version']}" in text
         assert f"Runtime {runtime}" in text
         assert "0.2.0-rc.6" in text
-        dsh_row = next(line for line in text.splitlines() if line.startswith("| [DSH Bundle]"))
-        workbuddy_row = next(line for line in text.splitlines() if line.startswith("| [WorkBuddy connector]"))
+        dsh_row = next(
+            line for line in text.splitlines() if line.startswith("| [DSH Bundle]")
+        )
+        workbuddy_row = next(
+            line
+            for line in text.splitlines()
+            if line.startswith("| [WorkBuddy connector]")
+        )
         published_bundle = CHANNELS["dsh_bundle"]
         published_workbuddy = CHANNELS["workbuddy"]
         for value in (
@@ -136,23 +148,26 @@ def test_current_workbuddy_and_dsh_instructions_track_project_version():
         contents = (ROOT / relative).read_text(encoding="utf-8")
         assert requirement in contents, relative
         if relative == "integrations/workbuddy/README.md":
-            assert f"uvx --from {requirement} qdrant-memory-mcp mcp" in contents, relative
+            assert f"uvx --from {requirement} qdrant-memory-mcp mcp" in contents, (
+                relative
+            )
         if relative.startswith("docs/dsh-integration"):
             assert published_requirement in contents, relative
             assert (
                 f"qdrant-memory-mcp-{published_requirement.rsplit('==', 1)[1]}.cordis.yml"
                 in contents
             ), relative
-            assert contents.count(
-                f"https://raw.githubusercontent.com/cnkang/qdrant-memory-mcp/main/{overlay_path}"
-            ) == 2, relative
+            assert (
+                contents.count(
+                    f"https://raw.githubusercontent.com/cnkang/qdrant-memory-mcp/main/{overlay_path}"
+                )
+                == 2
+            ), relative
 
     # The DSH source overlay and WorkBuddy uvx alternative use the public
     # package version that the setup instructions document.
     overlay = (ROOT / overlay_path).read_text(encoding="utf-8")
-    active_pins = re.findall(
-        r"(?m)^\s+- (qdrant-memory-mcp==\S+)\s*$", overlay
-    )
+    active_pins = re.findall(r"(?m)^\s+- (qdrant-memory-mcp==\S+)\s*$", overlay)
     assert active_pins == [requirement]
     legacy_overlay = (ROOT / "integrations/dsh/qdrant-memory.cordis.yml").read_text(
         encoding="utf-8"
@@ -177,11 +192,14 @@ def test_current_dsh_contract_pin_docs_match_the_test_lock():
     lock = json.loads(
         (ROOT / "integrations/dsh/package.json").read_text(encoding="utf-8")
     )["devDependencies"]
-    pins = {lock[name] for name in (
-        "@deepseek-ai/dsh",
-        "@deepseek-ai/dsh-mcp-client",
-        "@deepseek-ai/dsh-skill-filesystem",
-    )}
+    pins = {
+        lock[name]
+        for name in (
+            "@deepseek-ai/dsh",
+            "@deepseek-ai/dsh-mcp-client",
+            "@deepseek-ai/dsh-skill-filesystem",
+        )
+    }
     assert len(pins) == 1, pins
     (pin,) = pins
     prerelease = re.compile(r"\b\d+\.\d+\.\d+-(?:rc|alpha)\.\d+\b")
@@ -189,7 +207,9 @@ def test_current_dsh_contract_pin_docs_match_the_test_lock():
     architecture = (ROOT / "docs/cross-harness-architecture.md").read_text(
         encoding="utf-8"
     )
-    rows = re.findall(r"(?m)^\| DSH contract-test packages \| ([^|]+?) \|", architecture)
+    rows = re.findall(
+        r"(?m)^\| DSH contract-test packages \| ([^|]+?) \|", architecture
+    )
     assert rows == [pin]
 
     ci = (ROOT / "docs/ci.md").read_text(encoding="utf-8")
@@ -225,25 +245,36 @@ def _blocked_dsh_install(contents, candidate):
     )
 
 
-@pytest.mark.parametrize("command", [
-    "dsh plugin add @cnkang/qdrant-memory-dsh-bundle",
-    "dsh plugin update @cnkang/qdrant-memory-dsh-bundle@latest",
-    "`dsh plugin add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`",
-    "dsh plugin --profile demo add '@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.99'",
-])
+@pytest.mark.parametrize(
+    "command",
+    [
+        "dsh plugin add @cnkang/qdrant-memory-dsh-bundle",
+        "dsh plugin update @cnkang/qdrant-memory-dsh-bundle@latest",
+        "`dsh plugin add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`",
+        "dsh plugin --profile demo add '@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.99'",
+    ],
+)
 def test_dsh_blocked_install_syntax(command):
     assert _blocked_dsh_install(command, "0.2.0-rc.99")
 
 
-@pytest.mark.parametrize("relative", [
-    "README.md", "README.zh-CN.md",
-    "docs/dsh-integration.md", "docs/dsh-integration.zh-CN.md",
-    "integrations/dsh/README.md", "integrations/dsh/bundle/README.md",
-    "docs/cross-harness-architecture.md",
-    "integrations/dsh/native/README.md", "integrations/dsh/native/README.zh-CN.md",
-    "docs/dsh-native/validation.md", "docs/dsh-native/validation.zh-CN.md",
-    "docs/dsh-native/release-readiness.md",
-])
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "README.md",
+        "README.zh-CN.md",
+        "docs/dsh-integration.md",
+        "docs/dsh-integration.zh-CN.md",
+        "integrations/dsh/README.md",
+        "integrations/dsh/bundle/README.md",
+        "docs/cross-harness-architecture.md",
+        "integrations/dsh/native/README.md",
+        "integrations/dsh/native/README.zh-CN.md",
+        "docs/dsh-native/validation.md",
+        "docs/dsh-native/validation.zh-CN.md",
+        "docs/dsh-native/release-readiness.md",
+    ],
+)
 def test_dsh_incomplete_npm_bundle_is_not_an_install_target(relative):
     """Reject instructions for the missing-module archive, including aliases."""
     contents = (ROOT / relative).read_text(encoding="utf-8")
@@ -257,7 +288,9 @@ def test_dsh_incomplete_npm_bundle_is_not_an_install_target(relative):
     assert "published Bundle and Python/uvx overlay remain" not in contents
     assert "已发布的 Bundle 和 Python/uvx overlay 继续" not in contents
     assert "Host bundle candidate" not in contents
-    candidate = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text())["version"]
+    candidate = json.loads((ROOT / "integrations/dsh/bundle/package.json").read_text())[
+        "version"
+    ]
     assert not _blocked_dsh_install(contents, candidate)
     assert f"qdrant-memory-dsh-bundle-{BLOCKED_DSH_BUNDLE}.tgz" not in contents
     if candidate != PUBLIC_DSH_BUNDLE:
@@ -272,7 +305,10 @@ def test_dsh_release_guides_verify_the_exact_draft_archive(guide):
     assert "package/native/index.js" in text
     assert "96a17cda9af31b3204a71e4587cdbfddaa7b1d1bd384ba86009e8bebbb641cea" in text
     assert 'test -f "$TGZ" && test ! -L "$TGZ" &&' in text
-    assert 'python scripts/pack_dsh_bundle.py --verify-archive "$APPROVED_SHA256" < "$TGZ"' in text
+    assert (
+        'python scripts/pack_dsh_bundle.py --verify-archive "$APPROVED_SHA256" < "$TGZ"'
+        in text
+    )
     assert "dist.integrity" in text
 
 
@@ -291,8 +327,14 @@ def test_dsh_documented_install_commands_keep_public_and_candidate_pins_separate
     assert f"@cnkang/qdrant-memory-launcher@{launcher['version']}" in (
         ROOT / "integrations/dsh/bundle/index.js"
     ).read_text(encoding="utf-8")
-    package_guide = (ROOT / "integrations/dsh/bundle/README.md").read_text(encoding="utf-8")
-    assert f"`{candidate}` candidate" in package_guide
+    package_guide = (ROOT / "integrations/dsh/bundle/README.md").read_text(
+        encoding="utf-8"
+    )
+    if candidate == PUBLIC_DSH_BUNDLE:
+        state = "published prerelease" if "-" in candidate else "published release"
+    else:
+        state = "candidate"
+    assert f"`{candidate}` {state}" in package_guide
     assert f"Launcher `{launcher['version']}`" in package_guide
     assert f"Runtime `{launcher['runtime_version']}`" in package_guide
 
@@ -307,10 +349,16 @@ def test_dsh_documented_install_commands_keep_public_and_candidate_pins_separate
         contents = (ROOT / relative).read_text(encoding="utf-8")
         assert f"/releases/tag/dsh-bundle-v{PUBLIC_DSH_BUNDLE}" in contents, relative
         assert f"launcher `{published_launcher['version']}`" in contents, relative
-        assert f"Runtime `{published_launcher['runtime_version']}`" in contents, relative
+        assert f"Runtime `{published_launcher['runtime_version']}`" in contents, (
+            relative
+        )
         overview = contents.split("**BLOCKED", 1)[0]
-        assert all(version in overview for version in ("0.3.0-rc.3", "0.3.0-rc.4")), relative
-        assert re.search(r"(?:still supports only DSH |仍只支持 DSH )`0\.3\.0-rc\.3`", overview), relative
+        assert all(version in overview for version in ("0.3.0-rc.3", "0.3.0-rc.4")), (
+            relative
+        )
+        assert re.search(
+            r"(?:still supports only DSH |仍只支持 DSH )`0\.3\.0-rc\.3`", overview
+        ), relative
         assert not _blocked_dsh_install(contents, candidate), relative
 
 
@@ -319,20 +367,34 @@ def test_managed_launcher_tracks_its_own_release_receipt():
     managed = ROOT / "integrations/managed"
     package = json.loads((managed / "package.json").read_text(encoding="utf-8"))
     version = package["version"]
-    pin = json.loads((ROOT / f"launcher-releases/{version}.json").read_text(encoding="utf-8"))
+    pin = json.loads(
+        (ROOT / f"launcher-releases/{version}.json").read_text(encoding="utf-8")
+    )
     runtime = json.loads((managed / "runtime.json").read_text(encoding="utf-8"))
     assert (pin["name"], pin["version"], pin["runtime_version"]) == (
-        package["name"], version, runtime["version"]
+        package["name"],
+        version,
+        runtime["version"],
     )
-    assert f"| Node launcher | {version} |" in (
-        ROOT / "docs/cross-harness-architecture.md"
-    ).read_text(encoding="utf-8")
+    architecture = (ROOT / "docs/cross-harness-architecture.md").read_text(
+        encoding="utf-8"
+    )
+    public_launcher = CHANNELS["launcher"]["published"]
+    row = next(
+        line
+        for line in architecture.splitlines()
+        if line.startswith("| Node launcher |")
+    )
+    assert row.startswith(f"| Node launcher | {public_launcher} |")
+    assert version in row
 
 
 def test_workbuddy_readme_tracks_published_pins_and_preserves_historical_provenance():
     """Check the current example against the release and keep historical pins distinct."""
     guide = (ROOT / "integrations/workbuddy/README.md").read_text(encoding="utf-8")
-    mcp = json.loads((ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8"))
+    mcp = json.loads(
+        (ROOT / "integrations/workbuddy/mcp.json").read_text(encoding="utf-8")
+    )
     published = json.loads(guide.split("```json\n", 1)[1].split("\n```", 1)[0])
     name, version = published["mcpServers"]["qdrant-memory"]["args"][1].rsplit("@", 1)
     published_workbuddy = CHANNELS["workbuddy"]
@@ -340,9 +402,17 @@ def test_workbuddy_readme_tracks_published_pins_and_preserves_historical_provena
         "@cnkang/qdrant-memory-launcher",
         published_workbuddy["published_launcher"],
     )
-    receipt = json.loads((ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8"))
-    skill = json.loads((ROOT / "integrations/workbuddy/skill-source.json").read_text(encoding="utf-8"))
-    connector = json.loads((ROOT / "integrations/workbuddy/connector-meta.json").read_text(encoding="utf-8"))
+    receipt = json.loads(
+        (ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8")
+    )
+    skill = json.loads(
+        (ROOT / "integrations/workbuddy/skill-source.json").read_text(encoding="utf-8")
+    )
+    connector = json.loads(
+        (ROOT / "integrations/workbuddy/connector-meta.json").read_text(
+            encoding="utf-8"
+        )
+    )
     assert (receipt["name"], receipt["version"]) == (name, version)
     assert f"/releases/tag/workbuddy-v{published_workbuddy['published']}" in guide
     assert (
@@ -352,11 +422,20 @@ def test_workbuddy_readme_tracks_published_pins_and_preserves_historical_provena
     assert "The 0.2.6 ZIP records Runtime 0.6.2 through launcher\n0.1.0-rc.10" in guide
     assert "pinned Skill 0.4.4 source" in guide
     assert "at commit `85f50ff8a880538031f27cab42c9976f571f9b2b`" in guide
-    candidate = guide.split(f"### {connector['version']} source candidate", 1)[1].split("## Requirements", 1)[0]
+    candidate = guide.split(f"### {connector['version']} source candidate", 1)[1].split(
+        "## Requirements", 1
+    )[0]
     name, version = mcp["mcpServers"]["qdrant-memory"]["args"][1].rsplit("@", 1)
-    receipt = json.loads((ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8"))
+    receipt = json.loads(
+        (ROOT / "launcher-releases" / f"{version}.json").read_text(encoding="utf-8")
+    )
     assert connector["version"] != published_workbuddy["published"]
-    for value in (version, receipt["runtime_version"], skill["version"], skill["commit"]):
+    for value in (
+        version,
+        receipt["runtime_version"],
+        skill["version"],
+        skill["commit"],
+    ):
         assert f"`{value}`" in candidate
     assert "Runtime `0.8.0`" in candidate
     assert "MCP `0.4.0`" in candidate
@@ -376,14 +455,20 @@ def test_dsh_tarball_fallback_uses_the_npm_registry():
         "integrations/dsh/bundle/README.md",
     ):
         contents = (ROOT / relative).read_text(encoding="utf-8")
-        if "dist.tarball" in contents or "dsh plugin --profile <name> add ./" in contents:
+        if (
+            "dist.tarball" in contents
+            or "dsh plugin --profile <name> add ./" in contents
+        ):
             assert tarball in contents, relative
             assert "dist.tarball dist.integrity" in contents, relative
             assert (
                 f"dsh plugin --profile <name> add "
                 f"./qdrant-memory-dsh-bundle-{version}.tgz"
             ) in contents, relative
-        assert f"/releases/download/dsh-bundle-v{version}/qdrant-memory-dsh-bundle-" not in contents, relative
+        assert (
+            f"/releases/download/dsh-bundle-v{version}/qdrant-memory-dsh-bundle-"
+            not in contents
+        ), relative
 
 
 def test_workbuddy_migration_confirms_empty_exports_on_shell_and_powershell():
