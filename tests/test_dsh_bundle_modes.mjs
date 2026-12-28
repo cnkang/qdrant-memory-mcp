@@ -78,6 +78,17 @@ const withOwnerTargetEnv = (tests) => {
 }
 
 withOwnerTargetEnv(() => {
+  test('the bundle enforces its Node.js version boundary', () => {
+    for (const version of ['22.23.2', '24.21.9', '24.22.2', '25.0.0', '26.12.9', '26.13.0']) {
+      assert.throws(() => bundle.validateNodeVersion(version), /Qdrant Memory for DSH requires Node.js \^24\.22\.3 or >=26\.13\.1/u, version)
+    }
+    for (const version of ['24.22.3', '24.23.0', '26.13.1', '26.14.0', '27.0.0']) {
+      assert.doesNotThrow(() => bundle.validateNodeVersion(version), version)
+    }
+    // The actual running Node is checked at import through the same function.
+    assert.doesNotThrow(() => bundle.validateNodeVersion())
+  })
+
   test('the bundle defaults to legacy mode with all three switches off', () => {
     assert.equal(bundle.Config({}).mode, 'legacy')
     const config = bundle.Config({})
