@@ -41,9 +41,13 @@ MCP 0.4.0 and Runtime 0.8.0 installed from the existing hashed CI requirements.
 The 0.4 lock SHA-256 is
 `e3a21db5fdcd3ac8ea5a68dbfeb8bd2c9d0e96e8a884b55d41e0f1496bb9ecce`.
 The locally packed candidate SHA-256
-`54d2d779a5296e5975198374221bec4600c81f4b88b78a01d8b96845f24ccaae`
+`032b37c71bdca6ac463b02e58abbaae515ddb5a2b9e79ed42bc592986a63cd94`
 passed the independent npm production audit (four resolved packages, zero
-findings); the release workflow must rebuild and verify its own artifact.
+findings). The three exact packed Host tests were repeated after extracting
+the unchanged Node engine check into a testable function. Node 24.22.3 ran
+all 63 Bundle/Native unit tests, including supported and rejected version
+boundaries; all changed Bundle source lines were covered in local LCOV.
+The release workflow must rebuild and verify its own artifact.
 
 A separate disposable, no-overrides public DSH 0.4 resolution (lock SHA-256
 `76bd3963951539b5407921a6ef005c244b7e670de0dfea3d4dfc2709acc66f2f`)

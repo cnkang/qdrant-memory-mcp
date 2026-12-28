@@ -2,12 +2,16 @@ import Schema from '@deepseek-ai/schemastery'
 import * as McpClient from '@deepseek-ai/dsh-mcp-client'
 import * as Native from '#qdrant-native'
 
-const [major, minor, patch] = process.versions.node.split('.').map(Number)
-const supportedNode = (major === 24 && (minor > 22 || (minor === 22 && patch >= 3)))
-  || major > 26 || (major === 26 && (minor > 13 || (minor === 13 && patch >= 1)))
-if (!supportedNode) {
-  throw new Error('Qdrant Memory for DSH requires Node.js ^24.22.3 or >=26.13.1')
+/** Reject a Node release outside the Bundle's engine contract before activation. */
+export function validateNodeVersion(version = process.versions.node) {
+  const [major, minor, patch] = version.split('.').map(Number)
+  const supportedNode = (major === 24 && (minor > 22 || (minor === 22 && patch >= 3)))
+    || major > 26 || (major === 26 && (minor > 13 || (minor === 13 && patch >= 1)))
+  if (!supportedNode) {
+    throw new Error('Qdrant Memory for DSH requires Node.js ^24.22.3 or >=26.13.1')
+  }
 }
+validateNodeVersion()
 
 export const name = 'qdrant-memory-dsh-bundle'
 export const inject = ['tools']
