@@ -148,14 +148,23 @@ def test_published_exception_is_narrow(tmp_path, monkeypatch):
         ("integrations/managed/package.json", "0.1.0-rc.16", "0.1.0-rc.17"),
     ):
         path = tmp_path / relative
-        original = path.read_text(encoding="utf-8")
-        assert before in original
-        path.write_text(original.replace(before, after), encoding="utf-8")
+        # Restore exact bytes rather than applying platform newline conversions.
+        original = path.read_bytes()
+        assert before.encode("utf-8") in original
+        path.write_bytes(
+            original.replace(before.encode("utf-8"), after.encode("utf-8"))
+        )
         with pytest.raises(AssertionError):
             check()
-        path.write_text(original, encoding="utf-8")
+        path.write_bytes(original)
+        check()
 
     managed = tmp_path / PUBLISHED_MANAGED_LOCK
-    managed.write_bytes(managed.read_bytes() + b"\n# changed\n")
-    with pytest.raises(AssertionError):
+    original = managed.read_bytes()
+    for changed in (original + b"\n# changed\n", original.replace(b"\n", b"\r\n")):
+        assert changed != original
+        managed.write_bytes(changed)
+        with pytest.raises(AssertionError):
+            check()
+        managed.write_bytes(original)
         check()

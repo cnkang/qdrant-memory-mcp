@@ -1,2 +1,4 @@
 plugins/qdrant-memory/** text eol=lf
 docs/codex-plugin-verification.md text eol=lf
+# The published launcher lock is checked against its exact SHA-256.
+integrations/managed/requirements.lock text eol=lf
