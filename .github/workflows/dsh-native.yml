@@ -20,6 +20,7 @@ on:
       - '.github/workflows/dsh-native.yml'
       - '.github/ci-deps/dsh-native/**'
       - '.github/ci-deps/dsh-native-rc4/**'
+      - '.github/ci-deps/dsh-native-04rc1/**'
   workflow_dispatch:
 
 permissions:
@@ -108,6 +109,8 @@ jobs:
             dependency-dir: .github/ci-deps/dsh-native
           - dsh: '0.3.0-rc.4'
             dependency-dir: .github/ci-deps/dsh-native-rc4
+          - dsh: '0.4.0-rc.1'
+            dependency-dir: .github/ci-deps/dsh-native-04rc1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

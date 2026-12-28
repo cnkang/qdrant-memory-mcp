@@ -9,12 +9,17 @@ cannot fix missing files. Use an exact Bundle version tested with your DSH host.
 Keep working installations and their data in place. Do not downgrade, change
 providers or migrate a profile to work around this packaging issue.
 
-This document describes the `0.2.0-rc.10` candidate. Keep using the
-published `0.2.0-rc.8` archive on DSH `0.3.0-rc.3` and `0.3.0-rc.4`
-until the candidate is released. The npm-only rc.9 candidate was not promoted.
+This document describes the unpublished `0.2.0-rc.11` candidate, which adds
+exact DSH `0.4.0-rc.1` compatibility while retaining `0.3.0-rc.3` and
+`0.3.0-rc.4`. The [published rc.10 archive](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10)
+is the current release for the two 0.3 hosts; the older `0.2.0-rc.8` archive
+remains available. Do not install rc.10 on DSH 0.4 or bypass its requirements.
+The 0.4 qualification is for candidate source only; it does not broaden
+any published overlay installer policy.
 Back up the profile before upgrading DSH separately. Installing the Bundle
-does not upgrade DSH. The official DSH MCP adapter is resolved from the
-Host and used only for stdio. Unified Owner uses the Runtime's verified-TLS
+does not upgrade DSH. The Host supplies the official DSH MCP adapter (used only for stdio),
+LLM message factory and SessionStore. The packed Bundle does not install
+private copies of these Host services. Unified Owner uses the Runtime's verified-TLS
 stdio-to-HTTPS bridge; an unavailable Owner fails the tool call rather than
 blocking startup. See the [release assessment](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-native/release-readiness.md).
 Legacy MCP remains the default and pins Launcher `0.1.0-rc.18`, which
@@ -69,13 +74,14 @@ Only the staged build from `python scripts/pack_dsh_bundle.py --output-dir
 dist/dsh-bundle` (repository root) includes the sibling Native module.
 A direct directory pack is not a release artifact. See the
 [release verification procedure](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/publishing.md#adapter-attachments).
-A corrected public package requires a separately authorized **new version**.
-Protected Cloud and Desktop acceptance remain incomplete.
+The candidate has not been published. See [rc.11 release readiness](../../../docs/dsh-native/release-readiness.md)
+for the fixed-host test matrix, scope and remaining gates. Protected Cloud
+and Desktop acceptance remain incomplete.
 
 ## Requirements
 
-- DeepSeek Harness `0.3.0-rc.3` or `0.3.0-rc.4`, exactly, enforced by the
-  staged `engines.dsh`. DSH refuses to install this candidate on other versions and
+- DeepSeek Harness `0.3.0-rc.3`, `0.3.0-rc.4` or `0.4.0-rc.1`, exactly,
+  enforced by the staged candidate `engines.dsh`. DSH refuses to install this candidate on other versions and
   skips it at startup if the host changes ("is incompatible with dsh").
   Other DSH prereleases are not supported. DSH lets a user
   grant an exact-version exemption with `dsh plugin allow-version`; that is an

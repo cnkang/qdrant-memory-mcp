@@ -10,7 +10,10 @@ import { createAcceptanceChildEnvironment } from '../public-launcher-env.mjs'
 import '../../integrations/dsh/native/scripts/validate-node.mjs'
 
 // Resolve every Host service from the exact, locked official CLI installation.
-const require = createRequire(new URL('../../.github/ci-deps/dsh-native/package.json', import.meta.url))
+const require = createRequire(process.env.DSH_TEST_MODULES
+  ? join(process.env.DSH_TEST_MODULES, '@deepseek-ai/dsh/package.json')
+  : new URL('../../.github/ci-deps/dsh-native/package.json', import.meta.url))
+const hostVersion = require('@deepseek-ai/dsh/package.json').version
 const load = async (name) => import(pathToFileURL(require.resolve(`@deepseek-ai/${name}`)))
 const { Context } = await load('cordis')
 const { default: LlmRuntime, LlmAdapter, createUserMessage } = await load('dsh-llm')
@@ -23,14 +26,17 @@ const { default: ToolRuntime } = await load('dsh-tools')
 const NativeRegistry = await load('dsh-tool-registry-native')
 const { default: Agents } = await load('dsh-agent')
 const { default: AgentLoop } = await load('dsh-agent-loop')
-const Persistence = await load('dsh-session-persistence-jsonl')
+const Persistence = await load(hostVersion === '0.4.0-rc.1'
+  ? 'dsh-session-persistence-sqlite'
+  : 'dsh-session-persistence-jsonl')
 const Query = await load('dsh-session-query')
 const Boot = await load('dsh-app-boot')
 const resolutionHome = await mkdtemp(join(tmpdir(), 'dsh-acceptance-resolution-'))
 const resolutionContext = new Context()
-const sourceProfile = process.env.QM_DSH_BUNDLE_PROFILE || join(resolutionHome, 'profiles/source')
+const packedProfile = process.env.QM_DSH_BUNDLE_PROFILE || process.env.DSH_TEST_PACKED_PROFILE
+const sourceProfile = packedProfile || join(resolutionHome, 'profiles/source')
 const sourcePackage = fileURLToPath(new URL('../../integrations/dsh/native/', import.meta.url))
-if (!process.env.QM_DSH_BUNDLE_PROFILE) {
+if (!packedProfile) {
   await mkdir(join(sourceProfile, 'node_modules/@cnkang'), { recursive: true })
   await symlink(sourcePackage, join(sourceProfile, 'node_modules/@cnkang/qdrant-memory-dsh-native'), process.platform === 'win32' ? 'junction' : 'dir')
   await writeFile(join(sourceProfile, 'package.json'), JSON.stringify({
@@ -47,7 +53,7 @@ after(async () => {
   await resolutionContext.fiber.dispose()
   await rm(resolutionHome, { recursive: true, force: true })
 })
-const Native = await import(process.env.QM_DSH_BUNDLE_PROFILE
+const Native = await import(packedProfile
   ? pathToFileURL(join(sourceProfile, 'node_modules/@cnkang/qdrant-memory-dsh-bundle/native/index.js'))
   : new URL('../../integrations/dsh/native/index.js', import.meta.url))
 
@@ -222,6 +228,8 @@ test('complete DSH process restart resumes durable opt-in and uncaptured turns',
       TMP: directory,
       QM_DSH_PROCESS_PHASE: phase,
       QM_DSH_PROCESS_ROOT: directory,
+      ...(process.env.DSH_TEST_MODULES ? { DSH_TEST_MODULES: process.env.DSH_TEST_MODULES } : {}),
+      ...(process.env.DSH_TEST_PACKED_PROFILE ? { DSH_TEST_PACKED_PROFILE: process.env.DSH_TEST_PACKED_PROFILE } : {}),
     })
     const child = spawnSync(process.execPath, ['--test', '--test-name-pattern=persisted process fixture',
       fileURLToPath(new URL('./process-fixture.mjs', import.meta.url))], {
@@ -457,10 +465,17 @@ test('real fork excludes the inherited parent history from capture', { timeout: 
   await h.send(parent, captureFact)
   await until(() => h.receipts.length === 1, 'parent receipt')
   const seed = parent.session.snapshotEvents()
-  const child = await h.ctx.agents.create({ sessionId: SessionId('iris-real-child'), seed,
-    inheritedEventCount: seed.length, meta: { parentSession: parent.session.id, isSeeded: true },
-    agentOptions: { provider: 'acceptance', model: 'synthetic' },
-  })
+  const childId = SessionId('iris-real-child')
+  const agentOptions = { provider: 'acceptance', model: 'synthetic' }
+  // DSH 0.4 separates the empty-session API from persisted forks. Exercise its
+  // actual fork operation rather than simulating inherited history in the test.
+  const child = hostVersion === '0.4.0-rc.1'
+    ? await h.ctx.agents.createFromData(await parent.session.readonlyView().fork(childId, {
+      at: seed.at(-1).seq, meta: { parentSession: parent.session.id },
+    }), { agentOptions })
+    : await h.ctx.agents.create({ sessionId: childId, seed,
+      inheritedEventCount: seed.length, meta: { parentSession: parent.session.id, isSeeded: true }, agentOptions,
+    })
   await h.send(child.agent, captureFact)
   await until(() => h.receipts.length === 2, 'child new turn receipt')
   assert.equal(h.receipts[1].event_id, Native.compileTurn(child.agent.session.snapshotEvents(), child.agent.session.id, 2).event_id)

@@ -6,7 +6,7 @@ const [major, minor, patch] = process.versions.node.split('.').map(Number)
 const supportedNode = (major === 24 && (minor > 22 || (minor === 22 && patch >= 3)))
   || major > 26 || (major === 26 && (minor > 13 || (minor === 13 && patch >= 1)))
 if (!supportedNode) {
-  throw new Error('Qdrant Memory for DSH 0.3 requires Node.js ^24.22.3 or >=26.13.1')
+  throw new Error('Qdrant Memory for DSH requires Node.js ^24.22.3 or >=26.13.1')
 }
 
 export const name = 'qdrant-memory-dsh-bundle'
@@ -27,7 +27,7 @@ function isMcpRuntime(runtime) {
 
 /**
  * Whether the legacy qdrant-memory route is still active in this profile.
- * DSH 0.3 lists the selected registry through getAll(). Do not silently
+ * The supported DSH hosts list the selected registry through getAll(). Do not silently
  * treat an unavailable registry as empty. A reconnecting MCP client may
  * retain registered fibers even while its tools are temporarily absent.
  */
