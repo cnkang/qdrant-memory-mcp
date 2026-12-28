@@ -194,37 +194,24 @@ def test_official_dsh_cli_installs_the_packed_bundle(tmp_path):
     report = json.loads(packed.stdout)
     tgz = Path(report['archive'])
     assert tgz.is_file()
-    legacy = subprocess.run(
-        [shutil.which('npm') or shutil.which('npm.cmd'), 'pack', '@cnkang/qdrant-memory-dsh-bundle@0.1.6',
-         '--ignore-scripts', '--json', '--pack-destination', str(output)],
-        env=env, capture_output=True, text=True, timeout=120, check=False,
-    )
-    # A failing registry pack must surface its output; check=True would hide
-    # the diagnostic behind a bare exception.
-    assert legacy.returncode == 0, legacy.stdout + legacy.stderr
-    legacy_report = json.loads(legacy.stdout)
-    legacy_report = list(legacy_report.values())[0] if isinstance(legacy_report, dict) else legacy_report[0]
-    legacy_tgz = output / legacy_report['filename']
-    def install(archive):
-        result = subprocess.run([*node, 'plugin', '--profile', 'memory-test', 'add', str(archive)],
-                                env=env, capture_output=True, text=True, timeout=300)
-        assert result.returncode == 0, result.stderr
-    install(legacy_tgz)
-    sentinel = tmp_path / 'dsh-home/profiles/memory-test/prepared-memory-sentinel'
-    sentinel.write_text('synthetic existing profile data')
-    profile = tmp_path / 'dsh-home/profiles/memory-test'
-    profile_manifest = profile / 'package.json'
-    profile_manifest_before = profile_manifest.read_bytes()
-    config_before = subprocess.run(
-        [*node, '--profile', 'memory-test', '--dump-config'],
-        env=env, capture_output=True, text=True, timeout=60,
-    )
-    assert config_before.returncode == 0, config_before.stderr
-    add = subprocess.run([*node, 'plugin', '--profile', 'memory-test', 'add', str(tgz)],
-                         env=env, capture_output=True, text=True, timeout=300)
-    bundle_engine = json.loads(
+    def registry_pack(version):
+        result = subprocess.run(
+            [shutil.which('npm') or shutil.which('npm.cmd'), 'pack', f'@cnkang/qdrant-memory-dsh-bundle@{version}',
+             '--ignore-scripts', '--json', '--pack-destination', str(output)],
+            env=env, capture_output=True, text=True, timeout=120, check=False,
+        )
+        # A failing registry pack must surface its output; check=True would
+        # hide the diagnostic behind a bare exception.
+        assert result.returncode == 0, result.stdout + result.stderr
+        report = json.loads(result.stdout)
+        report = list(report.values())[0] if isinstance(report, dict) else report[0]
+        return output / report['filename']
+
+    legacy_tgz = registry_pack('0.1.6')
+    bundle_manifest = json.loads(
         (root / 'integrations/dsh/bundle/package.json').read_text(encoding='utf-8'),
-    )['engines']['dsh']
+    )
+    bundle_engine = bundle_manifest['engines']['dsh']
     dsh_package = json.loads(
         (Path(os.environ['DSH_TEST_MODULES']) / '@deepseek-ai/dsh/package.json').read_text(encoding='utf-8'),
     )
@@ -235,25 +222,57 @@ def test_official_dsh_cli_installs_the_packed_bundle(tmp_path):
         os.environ.get('DSH_EXPECT_INCOMPATIBLE_BUNDLE') == '1'
         and dsh_version not in supported_engines
     )
+    profile = tmp_path / 'dsh-home/profiles/memory-test'
+    init = subprocess.run([*node, 'plugin', '--profile', 'memory-test', 'list'],
+                          env=env, capture_output=True, text=True, timeout=60)
+    assert init.returncode == 0, init.stderr
+    sentinel = profile / 'prepared-memory-sentinel'
+    sentinel.write_text('synthetic existing profile data')
+
+    def install(archive):
+        return subprocess.run([*node, 'plugin', '--profile', 'memory-test', 'add', str(archive)],
+                              env=env, capture_output=True, text=True, timeout=300)
+
+    def snapshot():
+        dump = subprocess.run([*node, '--profile', 'memory-test', '--dump-config'],
+                              env=env, capture_output=True, text=True, timeout=60)
+        assert dump.returncode == 0, dump.stderr
+        lock = profile / 'pnpm-lock.yaml'
+        return ((profile / 'package.json').read_bytes(), dump.stdout, sentinel.read_bytes(),
+                lock.read_bytes() if lock.exists() else None)
+
+    def assert_rejection(result, requirement, before, version):
+        assert result.returncode != 0, 'the official CLI installed an incompatible Bundle'
+        assert 'is incompatible with dsh' in result.stderr
+        assert f'@cnkang/qdrant-memory-dsh-bundle@{version}' in result.stderr
+        assert requirement in result.stderr
+        assert dsh_version in result.stderr
+        assert snapshot() == before, 'incompatible installation modified the profile'
+
+    # Historical 0.1.6 predates both the exact engine pin and DSH 0.4. Its
+    # rejection on a future host must not mask whether today's Bundle loads.
+    before = snapshot()
+    legacy_install = install(legacy_tgz)
+    legacy_compatible = legacy_install.returncode == 0
+    if dsh_version in ('0.3.0-rc.3', '0.3.0-rc.4'):
+        assert legacy_compatible, legacy_install.stderr
+    if dsh_version == '0.4.0-rc.1':
+        assert not legacy_compatible, '0.4 must reject the historical MCP client requirement'
+    if not legacy_compatible:
+        assert_rejection(legacy_install, '@deepseek-ai/dsh-mcp-client', before, '0.1.6')
+
+    before = snapshot()
+    add = install(tgz)
     if expected_rejection:
-        assert add.returncode != 0, 'the official CLI installed a Bundle outside its exact DSH engine pin'
-        assert 'is incompatible with dsh' in add.stderr
-        assert bundle_engine in add.stderr
-        assert dsh_version in add.stderr
-        assert profile_manifest.read_bytes() == profile_manifest_before
-        config_after = subprocess.run(
-            [*node, '--profile', 'memory-test', '--dump-config'],
-            env=env, capture_output=True, text=True, timeout=60,
-        )
-        assert config_after.returncode == 0, config_after.stderr
-        assert config_after.stdout == config_before.stdout
-        assert sentinel.read_text() == 'synthetic existing profile data'
+        assert_rejection(add, bundle_engine, before, bundle_manifest['version'])
         return
     assert add.returncode == 0, add.stderr
     # The official Plugin Manager resolves the Bundle into the profile lock.
     # Its stdio adapter must come from the running Host, never from the Bundle.
     profile_lock = (profile / 'pnpm-lock.yaml').read_text(encoding='utf-8')
-    assert '@modelcontextprotocol/client@' not in profile_lock
+    for name in ('@modelcontextprotocol/client', '@deepseek-ai/dsh-mcp-client',
+                 '@deepseek-ai/dsh-session-store', '@deepseek-ai/dsh-llm'):
+        assert f'{name}@' not in profile_lock, f'{name} must come from the running Host'
     manifest = json.loads((tmp_path / 'dsh-home/profiles/memory-test/package.json').read_text(encoding='utf-8'))
     assert '@cnkang/qdrant-memory-dsh-bundle' in manifest['dsh']['profile']['bundles']
     dump = subprocess.run([*node, '--profile', 'memory-test', '--dump-config'], env=env, capture_output=True, text=True, timeout=60)
@@ -269,13 +288,35 @@ def test_official_dsh_cli_installs_the_packed_bundle(tmp_path):
     checked = subprocess.run(['node', str(root / 'tests/dsh_native_e2e/bundle-config.mjs'), str(host), str(tmp_path / 'dsh-home/profiles/memory-test')],
                              env=env, capture_output=True, text=True, timeout=30)
     assert checked.returncode == 0, checked.stderr
-    # Roll back the actual npm tarball in place and compose its original MCP row.
-    install(legacy_tgz)
-    rollback = subprocess.run([*node, '--profile', 'memory-test', '--dump-config'],
-                              env=env, capture_output=True, text=True, timeout=60)
-    assert rollback.returncode == 0, rollback.stderr
-    assert rollback.stdout.count('id: cnkang-qdrant-memory-mcp') == 1
-    assert "name: '@deepseek-ai/dsh-mcp-client'" in rollback.stdout
+    # DSH itself loads the installed Native payload with the real AgentLoop,
+    # SessionStore and the Host's persistence backend. No model or Owner
+    # credentials are passed; synthetic receipts exercise the lifecycle.
+    lifecycle = subprocess.run(
+        ['node', '--test', '--test-reporter=tap', str(root / 'tests/dsh_native_e2e/agent-loop.test.mjs')],
+        env={**env, 'DSH_TEST_PACKED_PROFILE': str(profile)}, capture_output=True, text=True, timeout=120,
+    )
+    assert lifecycle.returncode == 0, lifecycle.stdout + lifecycle.stderr
+    counts = dict(re.findall(r'^# (tests|pass|fail|cancelled|skipped|todo) (\d+)$', lifecycle.stdout, re.MULTILINE))
+    assert int(counts['tests']) >= 19 and counts['tests'] == counts['pass'], lifecycle.stdout
+    assert all(counts[key] == '0' for key in ('fail', 'cancelled', 'skipped', 'todo')), lifecycle.stdout
+
+    # Restore the historical npm tarball when the Host supports it. If it is
+    # incompatible, the real CLI must refuse rollback and preserve the
+    # candidate installation, config, and unrelated synthetic profile data.
+    before = snapshot()
+    rollback_install = install(legacy_tgz)
+    if legacy_compatible:
+        assert rollback_install.returncode == 0, rollback_install.stderr
+        rollback = snapshot()[1]
+        assert rollback.count('id: cnkang-qdrant-memory-mcp') == 1
+        assert "name: '@deepseek-ai/dsh-mcp-client'" in rollback
+    else:
+        assert_rejection(rollback_install, '@deepseek-ai/dsh-mcp-client', before, '0.1.6')
+    if dsh_version == '0.4.0-rc.1':
+        # The actual preceding public release also rejects 0.4. Do not let a
+        # rollback to rc.10 silently install after the host has been upgraded.
+        assert_rejection(install(registry_pack('0.2.0-rc.10')),
+                         '0.3.0-rc.3 || 0.3.0-rc.4', before, '0.2.0-rc.10')
     assert sentinel.read_text() == 'synthetic existing profile data'
     remove = subprocess.run([*node, 'plugin', '--profile', 'memory-test', 'remove', '@cnkang/qdrant-memory-dsh-bundle'],
                             env=env, capture_output=True, text=True, timeout=300)

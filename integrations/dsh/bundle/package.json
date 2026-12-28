@@ -1,6 +1,6 @@
 {
   "name": "@cnkang/qdrant-memory-dsh-bundle",
-  "version": "0.2.0-rc.10",
+  "version": "0.2.0-rc.11",
   "type": "module",
   "description": "DSH Qdrant Memory: legacy MCP tools and opt-in unified Owner lifecycle",
   "main": "./index.js",
@@ -12,7 +12,7 @@
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "0.3.0-rc.3 || 0.3.0-rc.4"
+    "dsh": "0.3.0-rc.3 || 0.3.0-rc.4 || 0.4.0-rc.1"
   },
   "license": "MIT",
   "repository": {
@@ -34,7 +34,6 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.3",
     "@deepseek-ai/schemastery": "3.20.1"
   },
   "overrides": {
@@ -43,14 +42,18 @@
     "cross-spawn": "7.1.2"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-session-store": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.3 || 0.3.0-rc.4"
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.3 || 0.3.0-rc.4 || 0.4.0-rc.1",
+    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.3 || 0.3.0-rc.4 || 0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.3 || 0.3.0-rc.4 || 0.4.0-rc.1"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-session-store": {
       "optional": true
     },
     "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-llm": {
       "optional": true
     }
   }

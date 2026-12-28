@@ -14,6 +14,12 @@ await root.plugin(Boot.PluginPackages, { resolution: await Boot.createRuntimeRes
   installAnchor, home: process.env.DSH_HOME,
   profile: Boot.loadProfileDirectory('dsh', process.argv[3], installAnchor),
 }) })
+// No private copies of the DSH service packages may cross the profile boundary.
+for (const peer of ['dsh-mcp-client', 'dsh-session-store', 'dsh-llm']) {
+  const name = `@deepseek-ai/${peer}`
+  const resolved = root.pluginPackages.packageOf(name, pathToFileURL(process.argv[2]).href)
+  assert.equal(resolved.manifestPath, require.resolve(`${name}/package.json`), `${peer} is not the running Host's copy`)
+}
 const Bundle = await import(pathToFileURL(process.argv[2]))
 const config = Bundle.Config({})
 assert.equal(config.mode, 'legacy')

@@ -92,6 +92,11 @@ def test_fixed_packed_host_matrix_matches_the_exact_bundle_allowlist():
         host = lock["packages"]["node_modules/@deepseek-ai/dsh"]
         assert host["version"] == entry["dsh"]
         assert host["integrity"].startswith("sha512-")
+        # The packed Bundle uses the running Host's ABI, not private copies.
+        for name in ("dsh-llm", "dsh-mcp-client", "dsh-session-store"):
+            peer = lock["packages"][f"node_modules/@deepseek-ai/{name}"]
+            assert peer["version"] == entry["dsh"]
+            assert peer["integrity"].startswith("sha512-")
     assert workflow["on"]["push"]["branches"] == ["main"]
     assert workflow["permissions"] == {"contents": "read"}
     assert "if" not in job and "continue-on-error" not in job

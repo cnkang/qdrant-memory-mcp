@@ -1,20 +1,79 @@
 # Unified DSH bundle release acceptance
 
-## 0.2.0-rc.10 candidate (unpublished)
+## 0.2.0-rc.11 candidate (unpublished)
 
-The default Legacy route selects the public
-[Launcher 0.1.0-rc.18](../../launcher-releases/0.1.0-rc.18.json) and Runtime
-`0.8.1`. The Launcher's exact lock contains `grpcio==1.86.1`, which fixes
-[GHSA-7cp4-9h55-9589](https://github.com/advisories/GHSA-7cp4-9h55-9589).
-Supported DSH versions remain `0.3.0-rc.3` and `0.3.0-rc.4`. The Bundle
-does not upgrade a separately configured Owner or migrate profile data.
+The candidate adds exactly DSH `0.4.0-rc.1` and retains `0.3.0-rc.3` and
+`0.3.0-rc.4`. Its MCP client, LLM message factory and SessionStore are
+resolved from the running Host via exact optional peer declarations, rather
+than installing an incompatible 0.3 LLM copy beside the 0.4 Host. The default
+Legacy mode still selects [Launcher 0.1.0-rc.18](../../launcher-releases/0.1.0-rc.18.json)
+and Runtime `0.8.1`; no Runtime pin, storage target, scope or profile data
+is changed. Automatic memory remains explicitly opt-in.
 
-The Launcher's Runtime path still installs standard HTTPX `0.28.1`.
-Runtime guards affected behavior on its own HTTP paths; the dependency
-finding remains and the guards do not cover independently configured host
-HTTP clients. The rc.9 release exception does not transfer to this candidate.
-The packed Bundle and its selected Launcher environment require their own
-release checks. Continue recommending the published rc.8 pending release.
+The fixed packed-Host matrix installs the reviewed archive in a disposable
+profile on all three exact versions, checks real CLI composition and Host
+peer resolution, and exercises the installed Native payload through the real
+AgentLoop, Provider and SessionStore with synthetic receipts. The 0.4 lane
+uses SQLite session persistence and its public fork API. Unlike 0.3, DSH 0.4
+refuses historical Bundle 0.1.6; tests require an actual rejection of that
+incompatible install/rollback and unchanged profile data, then test the
+candidate's install, configuration and removal. No `allow-version` grant
+is used. Fixed Host test locks have test-only dependency overrides, not
+changes to the distributed Host or Bundle's production graph.
+
+The [2026-12-28 floating probe](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/52271051740)
+resolved DSH, its MCP Client and Skill provider at `0.4.0-rc.1`. The packed
+rc.10 npm audit passed; 25 advisory sources were attributed only to the Host.
+The independent Host policy failed and the isolated compatibility test had
+four passes and one failure at the historical Bundle install. The floating
+security probe remains independent and visible; no host advisory is waived
+by this candidate. The official Host's own MCP Client relies on
+`@modelcontextprotocol/client` 2.2.0; test-workspace overrides are not a fix
+for the public Host. Bundle MCP transport remains stdio only.
+
+Local qualification on 2026-12-28 (macOS arm64, Node 26.15.1, pnpm 12.30.1,
+Python 3.11.15) used the three exact fixed Host locks. All three packed
+install/configuration/rollback-or-rejection/removal tests passed, including
+19 executed lifecycle tests per Host (57 total, zero failures or skips). On
+0.4 the public rc.10 archive also failed closed at rollback. The full
+five-test official client/Skill/CLI/Office/Bundle suite passed with published
+MCP 0.4.0 and Runtime 0.8.0 installed from the existing hashed CI requirements.
+The 0.4 lock SHA-256 is
+`e3a21db5fdcd3ac8ea5a68dbfeb8bd2c9d0e96e8a884b55d41e0f1496bb9ecce`.
+The locally packed candidate SHA-256
+`54d2d779a5296e5975198374221bec4600c81f4b88b78a01d8b96845f24ccaae`
+passed the independent npm production audit (four resolved packages, zero
+findings); the release workflow must rebuild and verify its own artifact.
+
+A separate disposable, no-overrides public DSH 0.4 resolution (lock SHA-256
+`76bd3963951539b5407921a6ef005c244b7e670de0dfea3d4dfc2709acc66f2f`)
+retained the Host's actual MCP Client 2.2.0. The four real stdio/Skill,
+CLI composition, profile preservation and packed Bundle acceptance cases
+passed, including the 19 Native lifecycle fixtures. The Office ZIP probe
+was not repeated against this unpatched Host graph. Its npm audit reported
+21 affected packages (6 high, 15 moderate), with 27 advisory sources;
+the existing attribution script classified all 27 as Host-only, none as
+Bundle-only, shared or unattributed. This isolated compatibility result
+is not a security clearance for the DSH Host.
+
+The private Native source package's original validation lane remains pinned
+to DSH 0.3.0-rc.3; the installed Bundle lanes qualify other precise Host
+versions separately.
+
+The candidate does not claim protected Cloud, Desktop GUI or real-Owner
+acceptance on 0.4 from those deterministic lifecycle tests. The Launcher
+lock's standard HTTPX finding remains; the previous version's exception
+never transfers to rc.11. Require the existing release gates and any
+separately authorized security decision before publication.
+
+## 0.2.0-rc.10 published prerelease
+
+The default Legacy route selects public Launcher 0.1.0-rc.18 and Runtime
+0.8.1, with the fixed `grpcio==1.86.1`. The supported DSH versions are
+`0.3.0-rc.3` and `0.3.0-rc.4`. The [rc.10 release](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10)
+records its one-time maintainer-approved HTTPX exception. Both npm `latest`
+and `next` point to rc.10 as of 2026-12-28. No other version should reuse
+this exception. No separately configured Owner or profile is migrated.
 
 ## 0.2.0-rc.9 (npm candidate only)
 
