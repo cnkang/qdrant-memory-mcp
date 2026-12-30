@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Align English and Chinese documentation with published versions as of
-  2026-12-27, including the Hermes Plugin Catalog, DSH, Codex, Pi, WorkBuddy,
+  2026-12-30, including the Hermes Plugin Catalog, DSH, Codex, Pi, WorkBuddy,
   Shared Owner and MCP Registry. Add checks for documentation and release
   metadata drift. Installation pins remain unchanged.
 - Prepare WorkBuddy Connector 0.2.8 as an unpublished draft with public Launcher

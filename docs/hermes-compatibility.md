@@ -9,7 +9,7 @@ hermes plugins enable qdrant-memory
 hermes memory setup
 ```
 
-As of 2026-12-27, the live Catalog and the catalog bundled with Hermes 1.1.1
+As of 2026-12-30, the live Catalog and the catalog bundled with Hermes 1.1.2
 install Qdrant Memory 0.8.1 from commit
 [`7d015a3892fa865d9c0e22700c8576e9575681c3`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/7d015a3892fa865d9c0e22700c8576e9575681c3).
 This native plugin requires Hermes 1.0.1 or later. Hermes 1.0.1 bundles an older

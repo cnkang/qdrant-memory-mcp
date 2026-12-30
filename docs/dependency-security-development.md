@@ -1,7 +1,7 @@
 # Development dependency security updates
 
 This document describes development changes based on
-`59eaae7`. It does not change a published release or its pins.
+`930c004`. It does not change a published release or its pins.
 
 ## Updated development and CI locks
 

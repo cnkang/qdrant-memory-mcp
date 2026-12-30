@@ -31,7 +31,7 @@ Runtime 提供显式启用的单 owner 共享服务和 stdio 桥接。见[共享
 
 | 路径 | 已发布产物与固定依赖 | 当前状态与验收边界 |
 |---|---|---|
-| [Hermes Native Provider](docs/hermes-compatibility.md) | 官方 Hermes Plugin Catalog 0.8.1，提交 [`7d015a3892fa865d9c0e22700c8576e9575681c3`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/7d015a3892fa865d9c0e22700c8576e9575681c3) | 需要 Hermes 1.0.1 或更高版本。在线 Catalog 和 Hermes 1.1.1 内置 Catalog 选择 0.8.1；Hermes 1.0.1 内置的备用 Catalog 选择 0.7.3。 |
+| [Hermes Native Provider](docs/hermes-compatibility.md) | 官方 Hermes Plugin Catalog 0.8.1，提交 [`7d015a3892fa865d9c0e22700c8576e9575681c3`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/7d015a3892fa865d9c0e22700c8576e9575681c3) | 需要 Hermes 1.0.1 或更高版本。在线 Catalog 和 Hermes 1.1.2 内置 Catalog 选择 0.8.1；Hermes 1.0.1 内置的备用 Catalog 选择 0.7.3。 |
 | [稳定 stdio MCP](docs/quickstart.zh-CN.md) | PyPI `qdrant-memory-mcp==0.4.0`，Runtime 0.8.0 | 0.4.0 已公开发布，也是 [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0) 中 active/latest 的条目；发布验收使用隔离 profile 和确定性 embedding fixture，不代表所有真实模型/Provider 组合均已验收 |
 | [Codex 插件](plugins/qdrant-memory/README.zh-CN.md) | 自有 Marketplace 0.1.5，提交 [`118543bdb760d88ca0cf687c85bac032f29f68a3`](https://github.com/cnkang/qdrant-memory-mcp/tree/118543bdb760d88ca0cf687c85bac032f29f68a3/plugins/qdrant-memory)；MCP 0.4.0、Runtime 0.8.0（`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`）、Skill 0.4.10（`85f50ff8a880538031f27cab42c9976f571f9b2b`） | 精确版本 CLI 与受保护源码/ZIP Cloud 验收通过。尚未提交 OpenAI 公共插件目录（`NOT_SUBMITTED`）；Desktop GUI 与原生记忆接管仍未验证 |
 | [DSH Bundle](docs/dsh-integration.zh-CN.md) | 已发布 npm 和 GitHub 预发行包 `0.2.0-rc.10`，支持 DSH `0.3.0-rc.3` 和 `0.3.0-rc.4`；launcher 0.1.0-rc.18、Runtime 0.8.1。**BLOCKED：** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` 缺少 `native/index.js`。 | 两个受支持的 DSH 版本均通过隔离安装、回滚和卸载检查；真实模型/Cloud 与 Desktop GUI 验收尚未完成 |
@@ -39,17 +39,17 @@ Runtime 提供显式启用的单 owner 共享服务和 stdio 桥接。见[共享
 | [托管启动器](docs/desktop-only-compatibility-and-upgrade.md#managed-launcher-versions-and-installation) | npm `latest` 和 `next`：`0.1.0-rc.18`，Runtime 0.8.1 | 已发布的预发行包；各适配器保留自己的 Launcher 固定版本 |
 | [Agent Skill](https://github.com/cnkang/skills/tree/skills-20261220.1/qdrant-memory) | Skill 0.4.11，见 [`skills-20261220.1`](https://github.com/cnkang/skills/releases/tag/skills-20261220.1) | 可选的使用指导；Codex 和 WorkBuddy 内嵌各自固定的 Skill 快照 |
 
-分发状态核对于 2026-12-27。宿主适配包各自独立版本。已发布的预发行包可以安装，
+分发状态核对于 2026-12-30。宿主适配包各自独立版本。已发布的预发行包可以安装，
 但发布不等于真实模型、Cloud、Desktop 或市场验收完成；选择前请读各自宿主指南和证据。
 `release-channels.json` 记录此文档快照。
 
 最新发布的 Runtime 是
 [0.8.1](https://github.com/cnkang/hermes-plugin-qdrant-memory/releases/tag/v0.8.1)。
 MCP 0.4.0 仍安装 Runtime 0.8.0。Runtime
-[`main` 提交 `ac38e4b`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/ac38e4b255ab0bc848ddadb9c34c90b02c5bb91b)
+[`main` 提交 `c87402d`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/c87402dfad559c44fd92f037ccbe45f01782ce1f)
 包含未发布的更改，包括会改变 CPU embedding fingerprint 的 FastEmbed 0.10.0，
 以及共享 HTTP 响应辅助模块。已发布的 Runtime 0.8.1 的 local extra 使用 FastEmbed 0.9.1。
-MCP [`main` 提交 `59eaae7`](https://github.com/cnkang/qdrant-memory-mcp/tree/59eaae7c57ca5293faa4128a3baa1417b0862f91)
+MCP [`main` 提交 `930c004`](https://github.com/cnkang/qdrant-memory-mcp/tree/930c0043ac35080bb2605c963dd30f53ec5c76a1)
 包含未发布的 WorkBuddy 0.2.8 草稿和较早的 Launcher 源码（0.1.0-rc.16）；
 最新公开 Launcher 是 0.1.0-rc.18。请安装精确的已发布版本；`main`、Git tag 和目录条目
 不一定选择同一个产物。

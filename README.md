@@ -33,7 +33,7 @@ MCP, the managed launcher and the canonical Skill.
 
 | Path | Published artifact and pin | Current status and acceptance boundary |
 |---|---|---|
-| [Hermes Native Provider](docs/hermes-compatibility.md) | Official Hermes Plugin Catalog 0.8.1 at [`7d015a3892fa865d9c0e22700c8576e9575681c3`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/7d015a3892fa865d9c0e22700c8576e9575681c3) | Requires Hermes 1.0.1 or later. The live Catalog and Hermes 1.1.1 bundled catalog select 0.8.1; the bundled fallback catalog in Hermes 1.0.1 selects 0.7.3. |
+| [Hermes Native Provider](docs/hermes-compatibility.md) | Official Hermes Plugin Catalog 0.8.1 at [`7d015a3892fa865d9c0e22700c8576e9575681c3`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/7d015a3892fa865d9c0e22700c8576e9575681c3) | Requires Hermes 1.0.1 or later. The live Catalog and Hermes 1.1.2 bundled catalog select 0.8.1; the bundled fallback catalog in Hermes 1.0.1 selects 0.7.3. |
 | [Stable stdio MCP](docs/quickstart.md) | PyPI `qdrant-memory-mcp==0.4.0`, Runtime 0.8.0 | 0.4.0 is publicly available and is the active latest entry in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.cnkang%2Fqdrant-memory/versions/0.4.0). Release acceptance uses isolated profiles and a deterministic embedding fixture. This does not establish every live model/provider combination. |
 | [Codex plugin](plugins/qdrant-memory/README.md) | cnkang Marketplace 0.1.5 at [`118543bdb760d88ca0cf687c85bac032f29f68a3`](https://github.com/cnkang/qdrant-memory-mcp/tree/118543bdb760d88ca0cf687c85bac032f29f68a3/plugins/qdrant-memory); MCP 0.4.0, Runtime 0.8.0 (`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`), Skill 0.4.10 (`85f50ff8a880538031f27cab42c9976f571f9b2b`) | Exact CLI and protected source/ZIP Cloud acceptance passed. Not submitted to the OpenAI public plugin directory (`NOT_SUBMITTED`); Desktop GUI and native-memory adoption remain unverified. |
 | [DSH Bundle](docs/dsh-integration.md) | Published npm and GitHub prerelease `0.2.0-rc.10` supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`; launcher 0.1.0-rc.18, Runtime 0.8.1. **BLOCKED:** `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` lacks `native/index.js`. | Isolated installation, rollback and removal passed on both supported DSH versions. Protected live-model/Cloud and Desktop GUI acceptance remain incomplete. |
@@ -41,7 +41,7 @@ MCP, the managed launcher and the canonical Skill.
 | [Managed launcher](docs/desktop-only-compatibility-and-upgrade.md#managed-launcher-versions-and-installation) | npm `latest` and `next`: `0.1.0-rc.18`, Runtime 0.8.1 | Published prerelease. Each adapter retains its own Launcher pin. |
 | [Agent Skill](https://github.com/cnkang/skills/tree/skills-20261220.1/qdrant-memory) | Skill 0.4.11 in [`skills-20261220.1`](https://github.com/cnkang/skills/releases/tag/skills-20261220.1) | Optional usage guidance. Codex and WorkBuddy embed their own pinned Skill snapshots. |
 
-Distribution status was checked on 2026-12-27. The host adapters keep independent
+Distribution status was checked on 2026-12-30. The host adapters keep independent
 versions. A published prerelease is installable, but publication does not imply
 model, Cloud, Desktop or marketplace acceptance. See each linked host guide and
 its evidence before choosing an adapter. `release-channels.json` records this
@@ -50,11 +50,11 @@ documentation snapshot.
 The latest published Runtime is
 [0.8.1](https://github.com/cnkang/hermes-plugin-qdrant-memory/releases/tag/v0.8.1).
 MCP 0.4.0 continues to install Runtime 0.8.0. Runtime
-[`main` at `ac38e4b`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/ac38e4b255ab0bc848ddadb9c34c90b02c5bb91b)
+[`main` at `c87402d`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/c87402dfad559c44fd92f037ccbe45f01782ce1f)
 contains unpublished changes, including FastEmbed 0.10.0, which changes the CPU
 embedding fingerprint, and a shared HTTP response helper. Published Runtime
 0.8.1 uses FastEmbed 0.9.1 for its local extra. MCP
-[`main` at `59eaae7`](https://github.com/cnkang/qdrant-memory-mcp/tree/59eaae7c57ca5293faa4128a3baa1417b0862f91)
+[`main` at `930c004`](https://github.com/cnkang/qdrant-memory-mcp/tree/930c0043ac35080bb2605c963dd30f53ec5c76a1)
 contains the unpublished WorkBuddy 0.2.8 draft and older Launcher source
 (0.1.0-rc.16); the latest public Launcher is 0.1.0-rc.18. Install exact published
 versions rather than assuming that `main`, a Git tag or a catalog entry selects
