@@ -8,9 +8,9 @@ and the [locked Pi SDK](../agent-hosts/package.json) on Node.js 24.
 
 | Runtime | Pi compatibility evidence |
 | --- | --- |
-| Published 0.8.0 | The [Linux CI run for MCP `main` `59eaae7`](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/51027798454) passed the Owner lifecycle job and the OpenCode/Pi compatibility job with Pi 1.10.0 and deterministic fixtures. |
+| Published 0.8.0 | The [Linux CI run at commit `59eaae7`](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/51027798454) passed the Owner lifecycle job and the OpenCode/Pi compatibility job with Pi 1.10.0 and deterministic fixtures. |
 | Published 0.8.1 | Provides the same `remote-call` and `remote-event` command interfaces. The changes from 0.8.0 do not modify those interfaces, but no separate Pi end-to-end run with 0.8.1 is recorded here. |
-| Runtime `main` `c87402d` | Unpublished changes include remote and shared HTTP response handling. Not verified with this adapter. |
+| Checked on 2026-12-30: Runtime development commit `076c4b8` | Unpublished changes include remote and shared HTTP response handling. Not verified with this adapter. |
 
 For explicit MCP tools without this adapter, Pi 1.10.0 can register the published
 MCP package with `pi mcp add`; see the [client examples](../../README.md#connect-a-client).

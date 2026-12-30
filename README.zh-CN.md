@@ -45,11 +45,12 @@ Runtime 提供显式启用的单 owner 共享服务和 stdio 桥接。见[共享
 
 最新发布的 Runtime 是
 [0.8.1](https://github.com/cnkang/hermes-plugin-qdrant-memory/releases/tag/v0.8.1)。
-MCP 0.4.0 仍安装 Runtime 0.8.0。Runtime
-[`main` 提交 `c87402d`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/c87402dfad559c44fd92f037ccbe45f01782ce1f)
+MCP 0.4.0 仍安装 Runtime 0.8.0。2026-12-30 核对：开发提交
+[`076c4b8`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/076c4b876b3b7eb0b3724b0a49dfed25c0aaf15f)
 包含未发布的更改，包括会改变 CPU embedding fingerprint 的 FastEmbed 0.10.0，
 以及共享 HTTP 响应辅助模块。已发布的 Runtime 0.8.1 的 local extra 使用 FastEmbed 0.9.1。
-MCP [`main` 提交 `930c004`](https://github.com/cnkang/qdrant-memory-mcp/tree/930c0043ac35080bb2605c963dd30f53ec5c76a1)
+2026-12-30 核对：开发提交
+[`930c004`](https://github.com/cnkang/qdrant-memory-mcp/tree/930c0043ac35080bb2605c963dd30f53ec5c76a1)
 包含未发布的 WorkBuddy 0.2.8 草稿和较早的 Launcher 源码（0.1.0-rc.16）；
 最新公开 Launcher 是 0.1.0-rc.18。请安装精确的已发布版本；`main`、Git tag 和目录条目
 不一定选择同一个产物。

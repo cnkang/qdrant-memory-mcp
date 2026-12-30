@@ -4,8 +4,9 @@
 
 - Align English and Chinese documentation with published versions as of
   2026-12-30, including the Hermes Plugin Catalog, DSH, Codex, Pi, WorkBuddy,
-  Shared Owner and MCP Registry. Add checks for documentation and release
-  metadata drift. Installation pins remain unchanged.
+  Shared Owner and MCP Registry. Record unpublished development commits as
+  dated snapshots. Add checks for documentation and release metadata drift.
+  Installation pins remain unchanged.
 - Prepare WorkBuddy Connector 0.2.8 as an unpublished draft with public Launcher
   0.1.0-rc.18 (managed Runtime 0.8.1 and patched grpcio) and the canonical
   published Skill 0.4.11 snapshot. Keep the separate Python/uvx route on

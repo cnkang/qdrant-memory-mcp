@@ -1,7 +1,7 @@
 # Development dependency security updates
 
-This document describes development changes based on
-`930c004`. It does not change a published release or its pins.
+Checked on 2026-12-30: development commit `930c004` contains the changes
+described here. It does not change a published release or its pins.
 
 ## Updated development and CI locks
 

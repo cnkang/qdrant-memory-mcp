@@ -49,12 +49,14 @@ documentation snapshot.
 
 The latest published Runtime is
 [0.8.1](https://github.com/cnkang/hermes-plugin-qdrant-memory/releases/tag/v0.8.1).
-MCP 0.4.0 continues to install Runtime 0.8.0. Runtime
-[`main` at `c87402d`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/c87402dfad559c44fd92f037ccbe45f01782ce1f)
+MCP 0.4.0 continues to install Runtime 0.8.0. Checked on 2026-12-30:
+development commit
+[`076c4b8`](https://github.com/cnkang/hermes-plugin-qdrant-memory/commit/076c4b876b3b7eb0b3724b0a49dfed25c0aaf15f)
 contains unpublished changes, including FastEmbed 0.10.0, which changes the CPU
 embedding fingerprint, and a shared HTTP response helper. Published Runtime
-0.8.1 uses FastEmbed 0.9.1 for its local extra. MCP
-[`main` at `930c004`](https://github.com/cnkang/qdrant-memory-mcp/tree/930c0043ac35080bb2605c963dd30f53ec5c76a1)
+0.8.1 uses FastEmbed 0.9.1 for its local extra. Checked on 2026-12-30:
+development commit
+[`930c004`](https://github.com/cnkang/qdrant-memory-mcp/tree/930c0043ac35080bb2605c963dd30f53ec5c76a1)
 contains the unpublished WorkBuddy 0.2.8 draft and older Launcher source
 (0.1.0-rc.16); the latest public Launcher is 0.1.0-rc.18. Install exact published
 versions rather than assuming that `main`, a Git tag or a catalog entry selects
