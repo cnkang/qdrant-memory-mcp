@@ -6,6 +6,11 @@
   2026-12-27, including the Hermes Plugin Catalog, DSH, Codex, Pi, WorkBuddy,
   Shared Owner and MCP Registry. Add checks for documentation and release
   metadata drift. Installation pins remain unchanged.
+- Note unpublished DSH Bundle candidate `0.2.0-rc.11` (adds exact DSH
+  `0.4.0-rc.1` only, retaining `0.3.0-rc.3` and `0.3.0-rc.4`) separately from
+  published `0.2.0-rc.10` (`0.3.0-rc.3` and `0.3.0-rc.4` only). As of
+  2026-12-30, live npm `@deepseek-ai/dsh` `latest`/`next` (`0.4.0-rc.2`) and
+  `alpha` (`0.4.1-alpha.1`) remain outside both declared ranges.
 - Prepare WorkBuddy Connector 0.2.8 as an unpublished draft with public Launcher
   0.1.0-rc.18 (managed Runtime 0.8.1 and patched grpcio) and the canonical
   published Skill 0.4.11 snapshot. Keep the separate Python/uvx route on

@@ -11,12 +11,13 @@
 
 [Bundle 0.2.0-rc.10](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10) 已发布，支持 DSH `0.3.0-rc.3` 和 `0.3.0-rc.4`，配套 launcher `0.1.0-rc.18` 与 Runtime `0.8.1`。下方 Python/uvx overlay 仍只支持 DSH `0.3.0-rc.3`。请勿绕过版本检查；升级 DSH 前请先备份 profile。
 
-截至 2026-12-27，Bundle 的 npm `latest` 和 `next` 均指向 `0.2.0-rc.10`。
-DSH 宿主的 npm 渠道版本更新：`latest` 和 `next` 均为 `0.4.0-rc.1`，
-`alpha` 为 `0.4.0-alpha.3`。这些宿主版本不在 Bundle 声明的范围内，尚未验证。
-安装前请检查 `dsh --version`。之前的 Bundle `0.2.0-rc.8` 仍可安装，使用
-Launcher `0.1.0-rc.16` 和 Runtime `0.8.0`。Bundle `0.2.0-rc.9` 仅在 npm 上提供，
-使用 Launcher `0.1.0-rc.17`。
+截至 2026-12-30，Bundle 的 npm `latest` 和 `next` 均指向 `0.2.0-rc.10`
+（仅支持 `0.3.0-rc.3` 和 `0.3.0-rc.4`）。未发布的源码候选版 `0.2.0-rc.11` 仅额外支持
+DSH `0.4.0-rc.1`。DSH 宿主的实时 npm 渠道版本更新：`latest` 和 `next` 均为
+`0.4.0-rc.2`，`alpha` 为 `0.4.1-alpha.1`；两者均超出 `0.2.0-rc.10` 和 `0.2.0-rc.11`
+声明的范围，尚未验证。安装前请检查 `dsh --version`。之前的 Bundle `0.2.0-rc.8`
+仍可安装，使用 Launcher `0.1.0-rc.16` 和 Runtime `0.8.0`。Bundle `0.2.0-rc.9`
+仅在 npm 上提供，使用 Launcher `0.1.0-rc.17`。
 
 **BLOCKED：请勿安装或更新到 npm `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`。**
 这个已弃用的压缩包缺少 `native/index.js`，无法加载。备份并保留现有可用 profile 及数据；

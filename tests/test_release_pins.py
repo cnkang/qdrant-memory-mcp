@@ -114,15 +114,27 @@ def _set_bundle_version(root, version):
 def test_published_bundle_described_as_candidate_fails(tmp_path):
     """A published prerelease must not be documented as an unpublished candidate."""
     root = _copy_pin_tree(tmp_path)
-    version = json.loads((root / "release-channels.json").read_text())["dsh_bundle"][
+    published = json.loads((root / "release-channels.json").read_text())["dsh_bundle"][
         "published"
     ]
-    _replace(
-        root,
-        "integrations/dsh/bundle/README.md",
-        f"`{version}` published prerelease",
-        f"`{version}` candidate",
-    )
+    source = json.loads((root / "integrations/dsh/bundle/package.json").read_text())[
+        "version"
+    ]
+    _set_bundle_version(root, published)
+    if source == published:
+        _replace(
+            root,
+            "integrations/dsh/bundle/README.md",
+            f"`{published}` published prerelease",
+            f"`{published}` candidate",
+        )
+    else:
+        _replace(
+            root,
+            "integrations/dsh/bundle/README.md",
+            f"`{source}` candidate",
+            f"`{published}` candidate",
+        )
     with pytest.raises(SystemExit, match="bundle/README.md"):
         checker().check(root)
 
@@ -133,6 +145,19 @@ def test_future_bundle_candidate_requires_candidate_documentation(tmp_path):
     published = json.loads((root / "release-channels.json").read_text())["dsh_bundle"][
         "published"
     ]
+    source = json.loads((root / "integrations/dsh/bundle/package.json").read_text())[
+        "version"
+    ]
+    source_label = (
+        ("published prerelease" if "-" in source else "published release")
+        if source == published
+        else "candidate"
+    )
+    readiness_heading = (
+        f"## {source} {source_label}"
+        if source == published
+        else f"## {source} candidate (unpublished)"
+    )
     future = "0.2.0-rc.99"
     _set_bundle_version(root, future)
     with pytest.raises(SystemExit, match="bundle/README.md"):
@@ -141,13 +166,13 @@ def test_future_bundle_candidate_requires_candidate_documentation(tmp_path):
     _replace(
         root,
         "integrations/dsh/bundle/README.md",
-        f"`{published}` published prerelease",
+        f"`{source}` {source_label}",
         f"`{future}` candidate",
     )
     _replace(
         root,
         "docs/dsh-native/release-readiness.md",
-        f"## {published} published prerelease",
+        readiness_heading,
         f"## {future} candidate (unpublished)",
     )
     checker().check(root)

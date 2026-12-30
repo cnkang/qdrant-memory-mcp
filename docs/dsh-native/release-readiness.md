@@ -65,10 +65,12 @@ to DSH 0.3.0-rc.3; the installed Bundle lanes qualify other precise Host
 versions separately.
 
 The candidate does not claim protected Cloud, Desktop GUI or real-Owner
-acceptance on 0.4 from those deterministic lifecycle tests. The Launcher
-lock's standard HTTPX finding remains; the previous version's exception
-never transfers to rc.11. Require the existing release gates and any
-separately authorized security decision before publication.
+acceptance on 0.4 from those deterministic lifecycle tests. As of 2026-12-30,
+live npm `@deepseek-ai/dsh` `latest` and `next` are `0.4.0-rc.2` and `alpha`
+is `0.4.1-alpha.1`; both are outside the declared ranges for `0.2.0-rc.10` and
+`0.2.0-rc.11`. The Launcher lock's standard HTTPX finding remains; the previous
+version's exception never transfers to rc.11. Require the existing release
+gates and any separately authorized security decision before publication.
 
 ## 0.2.0-rc.10 published prerelease
 
@@ -85,7 +87,7 @@ production npm audit reported zero findings. Both supported DSH versions
 passed isolated package installation, storage-mode checks, rollback and
 removal without losing existing profile data. Protected DSH Cloud and Desktop
 GUI acceptance remain unverified. No separately configured Owner or profile is
-migrated. As of 2026-12-28, npm `latest` and `next` both point to rc.10.
+migrated. As of 2026-12-30, npm `latest` and `next` both point to rc.10.
 
 ## 0.2.0-rc.9 (npm only)
 
