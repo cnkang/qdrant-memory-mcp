@@ -10,8 +10,11 @@ The [published Bundle 0.2.0-rc.10](https://github.com/cnkang/qdrant-memory-mcp/r
 supports DSH `0.3.0-rc.3` and `0.3.0-rc.4`, with Launcher `0.1.0-rc.18` and
 Runtime `0.8.1`. Both host versions passed isolated installation, storage-mode,
 rollback and removal checks. Protected Cloud and Desktop GUI verification remain
-pending. DSH `0.3.0-rc.5`, `0.4.0-rc.1` and `0.4.0-alpha.3` are outside the
-declared range. The dated records below retain their original results.
+pending. DSH `0.3.0-rc.5`, `0.4.0-rc.1` and `0.4.0-alpha.3` are outside
+`0.2.0-rc.10`'s declared range. Unpublished source candidate `0.2.0-rc.11`
+adds exact `0.4.0-rc.1` only; as of 2026-12-30, live npm `@deepseek-ai/dsh`
+`latest`/`next` (`0.4.0-rc.2`) and `alpha` (`0.4.1-alpha.1`) remain outside
+both declared ranges. The dated records below retain their original results.
 
 Earlier baseline checks: 94 Python distribution tests, 22 Node tests and two explicit
 official DSH integration tests passed. WorkBuddy's deterministic connector build,
