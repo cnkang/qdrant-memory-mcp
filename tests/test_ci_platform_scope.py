@@ -34,6 +34,15 @@ def test_docs_and_generic_tests_do_not_need_native_platform():
         ["integrations/workbuddy/README.md"],
         ["scripts/prepare_runtime.py"],
         [".github/workflows/ci.yml"],
+        [".github/workflows/cross-harness.yml"],
+        [".github/workflows/codex-plugin.yml"],
+        [".github/workflows/managed-bootstrap.yml"],
+        [".github/workflows/dsh-native.yml"],
+        [".github/workflows/launcher-candidate.yml"],
+        [".github/scripts/ci_platform_scope.py"],
+        [".github/actions/setup/action.yml"],
+        [".github/workflows/unknown-workflow.yml"],
+        [".github/unknown-file.yml"],
         ["runtime.json"],
         ["unknown/new-file"],
         [],
@@ -42,6 +51,22 @@ def test_docs_and_generic_tests_do_not_need_native_platform():
 def test_native_or_unknown_changes_fail_closed(files):
     module = _load()
     assert module.classify("mcp", files) is True
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        [".github/CODEOWNERS"],
+        [".github/dependabot.yml"],
+        [".github/ISSUE_TEMPLATE/bug.yml"],
+        [".github/PULL_REQUEST_TEMPLATE.md"],
+        [".github/workflows/codeql.yml"],
+        [".github/workflows/dependency-review.yml"],
+    ],
+)
+def test_non_native_github_metadata_does_not_need_native_platform(files):
+    module = _load()
+    assert module.classify("mcp", files) is False
 
 
 def test_main_cli_fails_closed_when_git_diff_is_unavailable(tmp_path, capsys):
@@ -179,3 +204,66 @@ def test_arm_matrix_keeps_display_and_artifact_context_while_selecting_xcode():
             or "EXPECTED_ARCH" in step.get("env", {})
             for step in case["steps"]
         )
+
+
+def test_macos_workflows_harden_concurrency_schedule_and_scope_gates():
+    import yaml
+
+    def load_workflow(filename):
+        doc = yaml.safe_load(
+            (ROOT / ".github" / "workflows" / filename).read_text(encoding="utf-8")
+        )
+        if "on" not in doc and True in doc:
+            doc["on"] = doc.pop(True)
+        return doc
+
+    workflows = ("ci.yml", "cross-harness.yml", "codex-plugin.yml", "managed-bootstrap.yml")
+    seen_crons = set()
+    for filename in workflows:
+        wf = load_workflow(filename)
+        concurrency = wf["concurrency"]
+        assert "${{ github.event_name }}" in concurrency["group"], filename
+        assert (
+            concurrency["cancel-in-progress"]
+            == "${{ github.event_name == 'pull_request' }}"
+        ), filename
+
+        schedules = wf["on"].get("schedule")
+        assert isinstance(schedules, list) and len(schedules) == 1, filename
+        cron = schedules[0]["cron"]
+        assert cron not in seen_crons, f"duplicate schedule cron {cron!r} in {filename}"
+        seen_crons.add(cron)
+
+        scope_job = wf["jobs"]["scope"]
+        classify_step = next(
+            step for step in scope_job["steps"] if step.get("id") == "classify"
+        )
+        run = classify_step["run"]
+        if filename != "managed-bootstrap.yml":
+            assert '"$EVENT_NAME" = "schedule"' in run, filename
+            assert "full=true" in run, filename
+        assert "native=true" in run, filename
+
+    expected_success_gates = {
+        "codex-plugin.yml": ("lifecycle-e2e-macos", "archive-parity"),
+        "cross-harness.yml": ("cold-setup-macos", "public-launcher-macos"),
+        "managed-bootstrap.yml": ("bootstrap-macos",),
+    }
+    for filename, job_ids in expected_success_gates.items():
+        jobs = load_workflow(filename)["jobs"]
+        for job_id in job_ids:
+            expr = jobs[job_id]["if"]
+            assert "needs.scope.result == 'success'" in expr, (filename, job_id, expr)
+
+    ci_jobs = load_workflow("ci.yml")["jobs"]
+    for mac_id, (python, sdk) in {
+        "distribution-macos-py311-sdk2": ("3.11", "2.x"),
+        "distribution-macos-py311-sdk1": ("3.11", "1.x"),
+        "distribution-macos-py314-sdk1": ("3.14", "1.x"),
+        "distribution-macos-py314-sdk2": ("3.14", "2.x"),
+    }.items():
+        job = ci_jobs[mac_id]
+        assert job["name"] == f"Distribution (macos-latest, Python {python}, SDK {sdk})"
+        assert job["if"].startswith("${{ always() && (needs.scope.result != 'success' || "), mac_id
+        assert job["steps"][0]["if"] == "needs.scope.result != 'success'", mac_id
+

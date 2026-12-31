@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '41 2 * * 6'
   workflow_dispatch:
     inputs:
       full_native_qualification:
@@ -16,8 +18,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: managed-bootstrap-${{ github.ref }}
-  cancel-in-progress: true
+  group: managed-bootstrap-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   scope:
@@ -79,7 +81,7 @@ jobs:
   bootstrap-macos:
     name: Managed Python (macos-latest)
     needs: scope
-    if: ${{ needs.scope.outputs.native == 'true' || inputs.full_native_qualification == true }}
+    if: ${{ needs.scope.result == 'success' && (needs.scope.outputs.native == 'true' || inputs.full_native_qualification == true) }}
     # Preserve the existing check name; the real Runtime setup stays on Apple Silicon.
     runs-on: macos-26-intel
     timeout-minutes: 10

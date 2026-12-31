@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '47 4 * * 2'
   workflow_dispatch:
     inputs:
       cold_setup:
@@ -19,8 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: cross-harness-${{ github.ref }}
-  cancel-in-progress: true
+  group: cross-harness-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   scope:
@@ -46,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           full=false
-          if [ "$EVENT_NAME" = "push" ]; then
+          if [ "$EVENT_NAME" = "push" ] || [ "$EVENT_NAME" = "schedule" ]; then
             full=true
           fi
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REQUESTED_FULL" = "true" ]; then
@@ -308,7 +310,7 @@ jobs:
   cold-setup-macos:
     name: Managed CPU setup (macos-latest)
     needs: scope
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.cold_setup) && (needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true') }}
+    if: ${{ needs.scope.result == 'success' && (github.event_name != 'workflow_dispatch' || inputs.cold_setup) && (needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true') }}
     runs-on: xcode-27
     timeout-minutes: 90
     steps:
@@ -389,7 +391,7 @@ jobs:
   public-launcher-macos:
     name: Public npm acceptance (macos-latest)
     needs: scope
-    if: ${{ needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true' }}
+    if: ${{ needs.scope.result == 'success' && (needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true') }}
     runs-on: xcode-27
     timeout-minutes: 90
     steps:
