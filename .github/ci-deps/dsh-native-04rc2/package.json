@@ -1,0 +1,26 @@
+{
+  "name": "qdrant-memory-dsh-native-04rc2-ci",
+  "private": true,
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.4.0-rc.2"
+  },
+  "overrides": {
+    "@deepseek-ai/libreoffice-kit": {
+      "fflate": "0.8.3"
+    },
+    "@modelcontextprotocol/client": "2.3.0",
+    "@deepseek-ai/dsh-cua-mcp@0.4.0-rc.2": {
+      "@modelcontextprotocol/server": "2.3.0"
+    },
+    "@deepseek-ai/dsh-upstream-skills@0.4.0-rc.2": {
+      "tar": "8.2.3"
+    },
+    "cross-spawn": "7.1.2",
+    "undici": "8.12.3",
+    "ws": "8.23.4",
+    "zod": "4.6.7"
+  }
+}

@@ -10,7 +10,7 @@ Keep working installations and their data in place. Do not downgrade, change
 providers or migrate a profile to work around this packaging issue.
 
 This document describes the unpublished `0.2.0-rc.11` candidate source, which
-adds exact DSH `0.4.0-rc.1` compatibility while retaining `0.3.0-rc.3` and
+adds exact DSH `0.4.0-rc.1` and `0.4.0-rc.2` while retaining `0.3.0-rc.3` and
 `0.3.0-rc.4`. The current published release is `0.2.0-rc.10`, available on npm
 (`latest` and `next` as of 2026-12-30) and as a
 [GitHub prerelease](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10);
@@ -97,14 +97,14 @@ dsh plugin --profile <name> add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.10
 
 - DeepSeek Harness host compatibility, enforced by the staged `engines.dsh`:
   - Published `0.2.0-rc.10` supports `0.3.0-rc.3` or `0.3.0-rc.4` only.
-  - Unpublished candidate `0.2.0-rc.11` adds `0.4.0-rc.1` only (retaining
+  - Unpublished candidate `0.2.0-rc.11` adds `0.4.0-rc.1` and `0.4.0-rc.2` (retaining
     `0.3.0-rc.3` and `0.3.0-rc.4`).
   DSH refuses to install a Bundle on other versions and
   skips it at startup if the host changes ("is incompatible with dsh").
-  Other DSH prereleases are not supported. As of 2026-12-30, live npm
-  `@deepseek-ai/dsh` `latest` and `next` are `0.4.0-rc.2`, and `alpha` is
-  `0.4.1-alpha.1`; both are outside the declared ranges for `0.2.0-rc.10` and
-  `0.2.0-rc.11` (as are earlier `0.3.0-rc.5` and `0.4.0-alpha.3`). DSH lets a
+  Other DSH prereleases are unsupported. The `@deepseek-ai/dsh` npm tags
+  `latest` and `next` point to `0.4.0-rc.2`, which requires the unpublished
+  candidate. The `alpha` release `0.4.1-alpha.1` is outside both ranges.
+  DSH lets a
   user grant an exact-version exemption with `dsh plugin allow-version`; that is
   an explicit risk acceptance, not a supported configuration.
 - Node.js `^24.22.3 || >=26.13.1`, as required by the supported DSH hosts.

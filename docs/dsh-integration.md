@@ -15,10 +15,9 @@ every conversation.
 
 As of 2026-12-30, npm `latest` and `next` for the Bundle both point to
 `0.2.0-rc.10` (`0.3.0-rc.3` and `0.3.0-rc.4` only). Unpublished source
-candidate `0.2.0-rc.11` adds exact DSH `0.4.0-rc.1` compatibility only. Live
-npm `@deepseek-ai/dsh` channels are newer: `latest` and `next` are
-`0.4.0-rc.2`, and `alpha` is `0.4.1-alpha.1`; both are outside the declared
-ranges for `0.2.0-rc.10` and `0.2.0-rc.11` and are not verified. Check
+candidate `0.2.0-rc.11` adds exact DSH `0.4.0-rc.1` and `0.4.0-rc.2`.
+The latter is the current npm `latest` and `next` for `@deepseek-ai/dsh`.
+The `alpha` channel (`0.4.1-alpha.1`) remains unsupported. Check
 `dsh --version` before installing. The previous Bundle `0.2.0-rc.8` remains
 installable with Launcher `0.1.0-rc.16` and Runtime `0.8.0`. Bundle `0.2.0-rc.9`
 is available on npm only and uses Launcher `0.1.0-rc.17`.
