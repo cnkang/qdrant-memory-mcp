@@ -2,7 +2,7 @@
 
 ## 0.2.0-rc.11 candidate (unpublished)
 
-The candidate adds exactly DSH `0.4.0-rc.1` and retains `0.3.0-rc.3` and
+The candidate adds DSH `0.4.0-rc.1` and `0.4.0-rc.2` while retaining `0.3.0-rc.3` and
 `0.3.0-rc.4`. Its MCP client, LLM message factory and SessionStore are
 resolved from the running Host via exact optional peer declarations, rather
 than installing an incompatible 0.3 LLM copy beside the 0.4 Host. The default
@@ -11,7 +11,7 @@ and Runtime `0.8.1`; no Runtime pin, storage target, scope or profile data
 is changed. Automatic memory remains explicitly opt-in.
 
 The fixed packed-Host matrix installs the reviewed archive in a disposable
-profile on all three exact versions, checks real CLI composition and Host
+profile on all four exact versions, checks real CLI composition and Host
 peer resolution, and exercises the installed Native payload through the real
 AgentLoop, Provider and SessionStore with synthetic receipts. The 0.4 lane
 uses SQLite session persistence and its public fork API. Unlike 0.3, DSH 0.4
@@ -20,6 +20,17 @@ incompatible install/rollback and unchanged profile data, then test the
 candidate's install, configuration and removal. No `allow-version` grant
 is used. Fixed Host test locks have test-only dependency overrides, not
 changes to the distributed Host or Bundle's production graph.
+
+The Linux rc.2 check used Node 24.22.3, pnpm 12.14.0 and the public
+DSH CLI and MCP client at 0.4.0-rc.2 without overrides. The packed candidate
+installed, composed and uninstalled in an isolated profile. All 19 lifecycle
+cases passed and both 0.1.6 and rc.10 were rejected without profile changes.
+The packed Bundle production audit reported zero findings. The independent
+unmodified Host audit reported 6 high and 15 moderate affected packages,
+including transitive effects from the MCP SDK, tar and fflate. The new
+CI fixture uses test-only overrides including tar 8.2.3 and ws 8.23.4.
+Its clean lock audit does not resolve any finding in the public Host.
+No new risk acceptance is granted.
 
 The [2026-12-28 floating probe](https://github.com/cnkang/qdrant-memory-mcp/actions/runs/52271051740)
 resolved DSH, its MCP Client and Skill provider at `0.4.0-rc.1`. The packed
@@ -65,10 +76,11 @@ to DSH 0.3.0-rc.3; the installed Bundle lanes qualify other precise Host
 versions separately.
 
 The candidate does not claim protected Cloud, Desktop GUI or real-Owner
-acceptance on 0.4 from those deterministic lifecycle tests. As of 2026-12-30,
-live npm `@deepseek-ai/dsh` `latest` and `next` are `0.4.0-rc.2` and `alpha`
-is `0.4.1-alpha.1`; both are outside the declared ranges for `0.2.0-rc.10` and
-`0.2.0-rc.11`. The Launcher lock's standard HTTPX finding remains; the previous
+acceptance on 0.4 from those deterministic lifecycle tests.
+The DSH npm `latest` and `next` tags point to
+`0.4.0-rc.2`, which only the candidate supports. The `alpha` release
+`0.4.1-alpha.1` is outside both ranges.
+The Launcher lock's standard HTTPX finding remains; the previous
 version's exception never transfers to rc.11. Require the existing release
 gates and any separately authorized security decision before publication.
 

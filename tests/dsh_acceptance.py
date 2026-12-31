@@ -256,7 +256,7 @@ def test_official_dsh_cli_installs_the_packed_bundle(tmp_path):
     legacy_compatible = legacy_install.returncode == 0
     if dsh_version in ('0.3.0-rc.3', '0.3.0-rc.4'):
         assert legacy_compatible, legacy_install.stderr
-    if dsh_version == '0.4.0-rc.1':
+    if dsh_version in ('0.4.0-rc.1', '0.4.0-rc.2'):
         assert not legacy_compatible, '0.4 must reject the historical MCP client requirement'
     if not legacy_compatible:
         assert_rejection(legacy_install, '@deepseek-ai/dsh-mcp-client', before, '0.1.6')
@@ -312,7 +312,7 @@ def test_official_dsh_cli_installs_the_packed_bundle(tmp_path):
         assert "name: '@deepseek-ai/dsh-mcp-client'" in rollback
     else:
         assert_rejection(rollback_install, '@deepseek-ai/dsh-mcp-client', before, '0.1.6')
-    if dsh_version == '0.4.0-rc.1':
+    if dsh_version in ('0.4.0-rc.1', '0.4.0-rc.2'):
         # The actual preceding public release also rejects 0.4. Do not let a
         # rollback to rc.10 silently install after the host has been upgraded.
         assert_rejection(install(registry_pack('0.2.0-rc.10')),

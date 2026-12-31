@@ -14,6 +14,7 @@ const require = createRequire(process.env.DSH_TEST_MODULES
   ? join(process.env.DSH_TEST_MODULES, '@deepseek-ai/dsh/package.json')
   : new URL('../../.github/ci-deps/dsh-native/package.json', import.meta.url))
 const hostVersion = require('@deepseek-ai/dsh/package.json').version
+const usesSqliteSessions = ['0.4.0-rc.1', '0.4.0-rc.2'].includes(hostVersion)
 const load = async (name) => import(pathToFileURL(require.resolve(`@deepseek-ai/${name}`)))
 const { Context } = await load('cordis')
 const { default: LlmRuntime, LlmAdapter, createUserMessage } = await load('dsh-llm')
@@ -26,7 +27,7 @@ const { default: ToolRuntime } = await load('dsh-tools')
 const NativeRegistry = await load('dsh-tool-registry-native')
 const { default: Agents } = await load('dsh-agent')
 const { default: AgentLoop } = await load('dsh-agent-loop')
-const Persistence = await load(hostVersion === '0.4.0-rc.1'
+const Persistence = await load(usesSqliteSessions
   ? 'dsh-session-persistence-sqlite'
   : 'dsh-session-persistence-jsonl')
 const Query = await load('dsh-session-query')
@@ -469,7 +470,7 @@ test('real fork excludes the inherited parent history from capture', { timeout: 
   const agentOptions = { provider: 'acceptance', model: 'synthetic' }
   // DSH 0.4 separates the empty-session API from persisted forks. Exercise its
   // actual fork operation rather than simulating inherited history in the test.
-  const child = hostVersion === '0.4.0-rc.1'
+  const child = usesSqliteSessions
     ? await h.ctx.agents.createFromData(await parent.session.readonlyView().fork(childId, {
       at: seed.at(-1).seq, meta: { parentSession: parent.session.id },
     }), { agentOptions })
