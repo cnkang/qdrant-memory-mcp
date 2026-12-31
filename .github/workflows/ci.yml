@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '17 3 * * 0'
   workflow_dispatch:
     inputs:
       full_native_qualification:
@@ -13,8 +15,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   scope:
     name: Platform qualification scope
@@ -39,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           full=false
-          if [ "$EVENT_NAME" = "push" ]; then
+          if [ "$EVENT_NAME" = "push" ] || [ "$EVENT_NAME" = "schedule" ]; then
             full=true
           fi
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REQUESTED_FULL" = "true" ]; then
