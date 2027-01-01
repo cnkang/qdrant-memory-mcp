@@ -3,9 +3,12 @@
   "private": true,
   "overrides": {
     "cross-spawn": "7.1.2",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.33",
+    "@earendil-works/pi-coding-agent@1.10.0": {
+      "semver": "7.8.6"
+    },
     "undici": "8.12.4",
-    "ws": "8.23.2"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@earendil-works/pi-ai": "1.10.0",

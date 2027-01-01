@@ -76,7 +76,7 @@ published `0.2.0-rc.7` archive continues to require exactly rc.3; this is not
 a recommendation to override its engine requirement. The fixed packed-Host
 tests run on both versions from committed, CI-only npm locks. The rc.4 lock
 uses the same official CLI tarball with fixture-only overrides, including MCP
-Server 2.3.0 and tar 8.1.8. The separate floating probe does not use this lock
+Server 2.3.0 and tar 8.2.3. The separate floating probe does not use this lock
 and still reports upstream advisories. Neither fixture changes the Bundle's
 shipped dependency pins, the Launcher version, or a user's DSH installation.
 

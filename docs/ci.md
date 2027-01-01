@@ -122,7 +122,7 @@ Inspect its resolved tree before removing an override.
 
 A second test-only override selects `fflate 0.8.3` for `@deepseek-ai/libreoffice-kit`.
 It fixes the [malformed ZIP64 parser advisory](https://github.com/advisories/GHSA-px8p-9vwx-vf98).
-Additional test-only overrides pin `cross-spawn 7.1.2` and `ws 8.23.1` for
+Additional test-only overrides pin `cross-spawn 7.1.2` and `ws 8.23.4` for
 [Windows batch injection](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and
 [WebSocket pong exhaustion](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
 The three official DSH packages stay at `0.3.0-rc.3`.
