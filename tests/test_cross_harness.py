@@ -62,10 +62,10 @@ def test_dsh_native_bundle_pins_release_and_keeps_automation_disabled():
         '@deepseek-ai/libreoffice-kit': {'fflate': '0.8.3'},
         '@modelcontextprotocol/client': '2.3.0',
         '@deepseek-ai/dsh-cua-mcp@0.3.0-rc.3': {'@modelcontextprotocol/server': '2.3.0'},
-        '@deepseek-ai/dsh-upstream-skills@0.3.0-rc.3': {'tar': '8.1.8'},
+        '@deepseek-ai/dsh-upstream-skills@0.3.0-rc.3': {'tar': '8.2.3'},
         'cross-spawn': '7.1.2',
         'undici': '8.12.3',
-        'ws': '8.23.1',
+        'ws': '8.23.4',
         'zod': '4.6.7',
     }
     assert (ROOT / '.nvmrc').read_text().strip() == '24'

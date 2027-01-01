@@ -47,7 +47,7 @@ def test_dsh_lock_excludes_vulnerable_http_and_schema_versions():
             ("undici", (8, 12, 2), "GHSA-xjj6-f33q-929c"),
             ("zod", (4, 6, 6), "GHSA-mrhx-c7xc-m3w5"),
             ("cross-spawn", (7, 1, 2), "GHSA-ghv9-86vm-4v8m"),
-            ("ws", (8, 23, 1), "GHSA-37g9-w4hg-h9qr"),
+            ("ws", (8, 23, 4), "GHSA-8862-65x6-997w"),
         ):
             if path.endswith(f"node_modules/{name}"):
                 assert at_least(package["version"], floor), f"{path} retains {advisory}"
@@ -76,13 +76,13 @@ def test_next_dsh_archive_and_server_dependencies_are_patched():
     reviewed = ("0.3.0-rc.2", "0.3.0-rc.3")
     for version in reviewed:
         assert overrides[f"@deepseek-ai/dsh-cua-mcp@{version}"] == {"@modelcontextprotocol/server": "2.3.0"}
-        assert overrides[f"@deepseek-ai/dsh-upstream-skills@{version}"] == {"tar": "8.1.8"}
+        assert overrides[f"@deepseek-ai/dsh-upstream-skills@{version}"] == {"tar": "8.2.3"}
 
     packages = json.loads((directory / "package-lock.json").read_text(encoding="utf-8"))["packages"]
     if packages["node_modules/@deepseek-ai/dsh"]["version"] not in reviewed:
         return  # The checked-in stable-host lane does not use these RC graphs.
 
-    for name, floor in (("@modelcontextprotocol/server", (2, 3, 0)), ("tar", (8, 0, 2))):
+    for name, floor in (("@modelcontextprotocol/server", (2, 3, 0)), ("tar", (8, 2, 3))):
         copies = [p["version"] for path, p in packages.items() if path.endswith(f"node_modules/{name}")]
         assert copies, f"The DSH next graph must include {name}"
         assert all(at_least(version, floor) for version in copies), (name, copies)
