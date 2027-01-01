@@ -125,6 +125,9 @@ It fixes the [malformed ZIP64 parser advisory](https://github.com/advisories/GHS
 Additional test-only overrides pin `cross-spawn 7.1.2` and `ws 8.23.4` for
 [Windows batch injection](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and
 [WebSocket pong exhaustion](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+The WebSocket floor of 8.23.4 also addresses
+[continued decompression after the payload limit](https://github.com/advisories/GHSA-8862-65x6-997w)
+and [event loop blocking during frame parsing](https://github.com/advisories/GHSA-25qv-j4h4-x525).
 The three official DSH packages stay at `0.3.0-rc.3`.
 Remove these overrides after upstream packages resolve fixed transitive copies.
 Then repeat the clean installation, audit, and actual DSH acceptance tests.
