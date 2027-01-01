@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -477,9 +478,16 @@ test('real fork excludes the inherited parent history from capture', { timeout: 
     : await h.ctx.agents.create({ sessionId: childId, seed,
       inheritedEventCount: seed.length, meta: { parentSession: parent.session.id, isSeeded: true }, agentOptions,
     })
+  const inheritedCount = child.agent.session.snapshotEvents().length
   await h.send(child.agent, captureFact)
   await until(() => h.receipts.length === 2, 'child new turn receipt')
-  assert.equal(h.receipts[1].event_id, Native.compileTurn(child.agent.session.snapshotEvents(), child.agent.session.id, 2).event_id)
+  // Derive the expected identity from the two new fixture messages, independently of compileTurn.
+  const messages = child.agent.session.snapshotEvents().slice(inheritedCount)
+    .filter(({ type, data }) => (type === 'user/message' && data.source?.kind === 'user') || type === 'assistant/message')
+  assert.deepEqual(messages.map(({ type }) => type), ['user/message', 'assistant/message'])
+  const identity = JSON.stringify([childId, 2, messages.map(({ seq }) => seq)])
+  const expected = createHash('sha256').update(identity).digest('hex')
+  assert.equal(h.receipts[1].event_id, `dsh-native-${expected}`)
   await child.dispose()
 })
 
